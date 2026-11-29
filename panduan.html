@@ -137,6 +137,11 @@
     text-shadow: 0 3px 0 var(--cokelat);
   }
   .panduan .hero-p .tagline { margin-top: 8px; font-weight: 700; font-size: clamp(11px, 2.4vw, 17px); }
+  .panduan .hero-p { align-items: flex-start; }
+  .panduan .hero-p .teks { padding: clamp(12px, 2.4vw, 28px) 0 12px clamp(14px, 4vw, 40px); }
+  .panduan .baling { transform-box: fill-box; transform-origin: center; animation: pd-putar 40s linear infinite; }
+  @keyframes pd-putar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .panduan .baling { animation: none; } }
   .panduan .hero-p .maskot {
     position: absolute; z-index: 1; right: clamp(6px, 3vw, 40px); bottom: 0;
     height: 86%; width: auto; object-fit: contain;
@@ -251,30 +256,38 @@
   <div class="wrap page">
 
     <div class="hero-p">
-      <svg class="latar" viewBox="0 0 640 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+     <svg class="latar" viewBox="0 0 640 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="pd-bl"><rect x="-2" y="-50" width="4" height="48" fill="#7A4A20"/><polygon points="2,-12 14,-14 14,-48 2,-48" fill="#FFF8E9" stroke="#7A4A20" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 -26H14M2 -38H14M8 -13V-48" stroke="#7A4A20" stroke-width=".8"/><polygon points="2,-12 6,-13 6,-48 2,-48" fill="#9A6330" opacity=".25"/></g>
+        </defs>
         <rect width="640" height="400" fill="#B3E0EE"/>
         <g fill="#fff"><circle cx="80" cy="60" r="22"/><circle cx="108" cy="50" r="28"/><circle cx="140" cy="62" r="20"/><rect x="58" y="60" width="104" height="22" rx="11"/></g>
         <g fill="#fff"><circle cx="470" cy="46" r="16"/><circle cx="494" cy="38" r="22"/><circle cx="522" cy="48" r="15"/><rect x="454" y="46" width="82" height="16" rx="8"/></g>
-        <g fill="#fff"><circle cx="300" cy="222" r="12"/><circle cx="318" cy="214" r="16"/><circle cx="338" cy="223" r="11"/><rect x="288" y="222" width="62" height="12" rx="6"/></g>
-        <circle cx="40" cy="300" r="40" fill="#087A32"/><circle cx="96" cy="316" r="34" fill="#0EAC49"/><circle cx="592" cy="302" r="36" fill="#087A32"/>
+        <g fill="#fff"><circle cx="240" cy="222" r="12"/><circle cx="258" cy="214" r="16"/><circle cx="278" cy="223" r="11"/><rect x="228" y="222" width="62" height="12" rx="6"/></g>
         <path d="M0 292 Q160 242 320 286 T640 272 V400 H0Z" fill="#BDEBCB"/>
-        <rect x="386" y="236" width="10" height="72" fill="#9A6330"/>
-        <g fill="#9A6330" transform="translate(391 236)"><rect x="-3" y="-42" width="6" height="42" rx="2"/><rect x="0" y="-3" width="42" height="6" rx="2"/><rect x="-3" y="0" width="6" height="42" rx="2"/><rect x="-42" y="-3" width="42" height="6" rx="2"/></g>
-        <circle cx="391" cy="236" r="6" fill="#7A4A20"/>
-        <rect x="440" y="262" width="66" height="52" fill="#ED1A26"/>
-        <polygon points="432,266 473,230 514,266" fill="#346FB6"/>
-        <rect x="463" y="280" width="20" height="34" fill="#fff"/>
-        <path d="M463 280 L483 314 M483 280 L463 314" stroke="#ED1A26" stroke-width="3"/>
-        <path d="M0 336 Q180 296 360 330 T640 318 V400 H0Z" fill="#0EAC49"/>
-        <g fill="#9A6330"><polygon points="10,306 19,292 28,306 28,350 10,350"/><polygon points="38,306 47,292 56,306 56,350 38,350"/><polygon points="66,306 75,292 84,306 84,350 66,350"/><rect x="0" y="314" width="94" height="8"/><rect x="0" y="334" width="94" height="8"/></g>
-        <g fill="#fff"><circle cx="24" cy="374" r="6"/><circle cx="48" cy="384" r="6"/><circle cx="560" cy="368" r="6"/><circle cx="600" cy="378" r="6"/><circle cx="300" cy="384" r="6"/></g>
-        <g fill="#FFB705"><circle cx="24" cy="374" r="2.6"/><circle cx="48" cy="384" r="2.6"/><circle cx="560" cy="368" r="2.6"/><circle cx="600" cy="378" r="2.6"/><circle cx="300" cy="384" r="2.6"/></g>
+        <circle cx="40" cy="326" r="34" fill="#087A32"/><circle cx="92" cy="338" r="28" fill="#0EAC49"/><circle cx="596" cy="326" r="30" fill="#087A32"/>
+        <polygon points="383,262 401,262 408,336 374,336" fill="#9A6330"/>
+        <polygon points="383,262 392,262 392,336 374,336" fill="#7A4A20"/>
+        <path d="M382 276H402M380 292H404M378 308H406M376 324H408" stroke="#49351F" stroke-width="1.2" opacity=".35" fill="none"/>
+        <path d="M386 336V322a6 6 0 0 1 12 0V336Z" fill="#49351F"/>
+        <rect x="379" y="262" width="26" height="4" rx="2" fill="#7A4A20"/>
+        <polygon points="379,264 405,264 392,238" fill="#ED1A26"/>
+        <polygon points="379,264 392,264 392,238" fill="#49351F" opacity=".25"/>
+        <g transform="translate(392 252)"><g class="baling"><g transform="rotate(18)"><use href="#pd-bl"/><use href="#pd-bl" transform="rotate(90)"/><use href="#pd-bl" transform="rotate(180)"/><use href="#pd-bl" transform="rotate(270)"/><circle r="7" fill="#7A4A20"/><circle r="3" fill="#FFB705"/></g></g></g>
+        <rect x="452" y="272" width="66" height="50" fill="#ED1A26"/>
+        <polygon points="444,276 485,240 526,276" fill="#346FB6"/>
+        <rect x="475" y="290" width="20" height="32" fill="#fff"/>
+        <path d="M475 290 L495 322 M495 290 L475 322" stroke="#ED1A26" stroke-width="3"/>
+        <path d="M0 340 Q180 300 360 334 T640 322 V400 H0Z" fill="#0EAC49"/>
+        <g fill="#9A6330"><polygon points="10,326 19,312 28,326 28,368 10,368"/><polygon points="38,326 47,312 56,326 56,368 38,368"/><polygon points="66,326 75,312 84,326 84,368 66,368"/><rect x="0" y="334" width="94" height="8"/><rect x="0" y="352" width="94" height="8"/></g>
+        <g fill="#fff"><circle cx="24" cy="382" r="6"/><circle cx="52" cy="390" r="6"/><circle cx="560" cy="372" r="6"/><circle cx="604" cy="382" r="6"/><circle cx="300" cy="388" r="6"/></g>
+        <g fill="#FFB705"><circle cx="24" cy="382" r="2.6"/><circle cx="52" cy="390" r="2.6"/><circle cx="560" cy="372" r="2.6"/><circle cx="604" cy="382" r="2.6"/><circle cx="300" cy="388" r="2.6"/></g>
       </svg>
       <div class="teks">
         <h1><span class="sapaan">Panduan untuk</span><span class="judul">Orang Tua dan Guru</span></h1>
         <p class="tagline">Cara mendampingi anak membaca di RUBAKI dengan mudah dan aman.</p>
       </div>
-      <img class="maskot" src="img/maskot-pendamping-fit.png" width="466" height="600" alt="Maskot rubah RUBAKI sedang membaca buku" loading="lazy">
+      <img class="maskot" src="img/1795944908461.png" width="466" height="600" alt="Maskot rubah RUBAKI sedang membaca buku" loading="lazy">
     </div>
 
     <div class="susunan">
