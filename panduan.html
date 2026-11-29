@@ -107,14 +107,237 @@
 
   <main id="main" tabindex="-1">
     <!-- ===== ISI HALAMAN PANDUAN (bagian yang boleh kamu ubah) ===== -->
-    <section class="halaman">
-      <div class="wrap page">
-        <header class="page__head">
-          <h1 class="plank plank--lg"><svg aria-hidden="true"><use href="#i-people"/></svg>Panduan Orang Tua &amp; Guru</h1>
-          <p class="page__lead">Halaman ini masih dikerjakan.</p>
-        </header>
-      </div>
-    </section>
+    <style>
+  .panduan {
+    --biru-langit: #B3E0EE;
+    --krem-gelap: #FFEFD2;
+    --kayu: #9A6330;
+    --kayu-gelap: #7A4A20;
+    --biru: #346FB6;
+    --biru-gelap: #234E86;
+    --hijau: #0EAC49;
+    --kuning: #FFB705;
+    --oranye: #F78820;
+    --putih: #FFFFFF;
+    --cokelat: #49351F;
+    --badge-hijau: #BDEBCB;
+    --badge-kuning: #FFE08A;
+    --badge-oranye: #FFD2A6;
+    --font-judul: 'Fredoka', 'Comic Sans MS', sans-serif;
+    --radius-kartu: 24px;
+    --radius-tombol: 50px;
+    --bayangan-lembut: 0 2px 8px rgba(73, 53, 31, 0.12);
+  }
+
+  .panduan .susunan {
+    display: grid;
+    gap: 28px;
+    grid-template-columns: 1fr;
+    margin-top: 24px;
+  }
+  @media (min-width: 1024px) {
+    .panduan .susunan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panduan .lebar { grid-column: 1 / -1; }
+  }
+  .panduan .blok { display: flex; flex-direction: column; min-width: 0; }
+
+  .panduan .kepala-blok {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .panduan .ik {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--putih);
+  }
+  .panduan .ik svg { width: 28px; height: 28px; display: block; }
+  .panduan .ik-oranye { background: var(--oranye); }
+  .panduan .ik-hijau  { background: var(--hijau); }
+  .panduan .ik-biru   { background: var(--biru); }
+  .panduan .ik-kuning { background: var(--kuning); color: var(--cokelat); }
+
+  .panduan .papan {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-judul);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--putih);
+    background: var(--kayu);
+    border: 3px solid var(--kayu-gelap);
+    border-radius: 16px;
+    padding: 6px 18px;
+    box-shadow: var(--bayangan-lembut);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  }
+  @media (min-width: 768px) { .panduan .papan { font-size: 24px; } }
+
+  .panduan .kartu {
+    flex: 1;
+    min-width: 0;
+    background: var(--putih);
+    color: var(--cokelat);
+    border-radius: var(--radius-kartu);
+    box-shadow: var(--bayangan-lembut);
+    padding: 20px;
+  }
+  .panduan .kartu p + p { margin-top: 10px; }
+
+  .panduan .daftar { display: grid; gap: 14px; }
+  .panduan .item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+  .panduan .badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: var(--radius-tombol);
+    background: var(--biru-langit);
+    color: var(--cokelat);
+  }
+  .panduan .badge-hijau  { background: var(--badge-hijau); }
+  .panduan .badge-kuning { background: var(--badge-kuning); }
+  .panduan .badge-oranye { background: var(--badge-oranye); }
+  .panduan .badge-usia {
+    background: var(--putih);
+    border: 2px solid var(--biru);
+  }
+
+  .panduan .langkah {
+    list-style: none;
+    counter-reset: langkah;
+    display: grid;
+    gap: 10px;
+  }
+  .panduan .langkah li {
+    counter-increment: langkah;
+    position: relative;
+    background: var(--krem-gelap);
+    border-radius: 16px;
+    padding: 10px 14px 10px 56px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  .panduan .langkah li::before {
+    content: counter(langkah);
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--oranye);
+    color: var(--cokelat);
+    font-family: var(--font-judul);
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+
+  .panduan .butir { padding-left: 20px; list-style: disc; display: grid; gap: 6px; }
+  .panduan a { color: var(--biru-gelap); font-weight: 700; text-decoration: underline; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="pg-baca" viewBox="0 0 256 256"><path fill="currentColor" d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60ZM164,96h32a12,12,0,0,1,0,24H164a12,12,0,0,1,0-24Zm44,52a12,12,0,0,1-12,12H164a12,12,0,0,1,0-24h32A12,12,0,0,1,208,148Z"/></symbol>
+    <symbol id="pg-filter" viewBox="0 0 256 256"><path fill="currentColor" d="M234.29,47.91A20,20,0,0,0,216,36H40A20,20,0,0,0,25.2,69.45l.12.14L92,140.75V216a20,20,0,0,0,31.1,16.64l32-21.33A20,20,0,0,0,164,194.66V140.75l66.67-71.16.12-.14A20,20,0,0,0,234.29,47.91Zm-91,79.89A12,12,0,0,0,140,136v56.52l-24,16V136a12,12,0,0,0-3.25-8.2L49.23,60H206.77Z"/></symbol>
+    <symbol id="pg-kategori" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-width="20" stroke-linejoin="round"><rect x="40" y="40" width="76" height="76" rx="14"/><rect x="140" y="40" width="76" height="76" rx="14"/><rect x="40" y="140" width="76" height="76" rx="14"/><rect x="140" y="140" width="76" height="76" rx="14"/></g></symbol>
+    <symbol id="pg-lisensi" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 28l76 28v66c0 50-34 84-76 106c-42-22-76-56-76-106V56z"/><path d="M92 124l26 26 46-48"/></g></symbol>
+  </defs>
+</svg>
+
+<section class="halaman panduan">
+  <div class="wrap page">
+    <header class="page__head">
+      <h1 class="plank plank--lg"><svg aria-hidden="true"><use href="#i-heart"/></svg>Panduan Orang Tua dan Guru</h1>
+      <p class="page__lead">Cara mendampingi anak membaca di RUBAKI dengan mudah dan aman.</p>
+    </header>
+
+    <div class="susunan">
+
+      <section class="blok" aria-labelledby="judul-usia">
+        <div class="kepala-blok">
+          <span class="ik ik-oranye"><svg aria-hidden="true"><use href="#pg-baca"/></svg></span>
+          <h2 class="papan" id="judul-usia">Memilih Bacaan Sesuai Usia</h2>
+        </div>
+        <div class="kartu">
+          <div class="daftar">
+            <div class="item"><span class="badge badge-usia">Anak</span><span>Kalimat sederhana untuk yang baru belajar membaca.</span></div>
+            <div class="item"><span class="badge badge-usia">Anak Besar</span><span>Cerita lebih panjang untuk yang sudah lancar membaca.</span></div>
+            <div class="item"><span class="badge badge-usia">Remaja</span><span>Bahasa dan tema yang lebih mendalam.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="blok" aria-labelledby="judul-kategori">
+        <div class="kepala-blok">
+          <span class="ik ik-kuning"><svg aria-hidden="true"><use href="#pg-kategori"/></svg></span>
+          <h2 class="papan" id="judul-kategori">Penjelasan Kategori</h2>
+        </div>
+        <div class="kartu">
+          <div class="daftar">
+            <div class="item"><span class="badge">Dongeng</span><span>Cerita khayalan dengan tokoh dan dunia yang ajaib.</span></div>
+            <div class="item"><span class="badge badge-kuning">Cerita Rakyat</span><span>Cerita turun-temurun dari berbagai daerah.</span></div>
+            <div class="item"><span class="badge badge-oranye">Cerita Sehari-hari</span><span>Kisah tentang kegiatan di sekitar anak.</span></div>
+            <div class="item"><span class="badge badge-hijau">Sains, Alam, dan Pengetahuan</span><span>Bacaan untuk mengenal alam dan hal baru.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="blok" aria-labelledby="judul-filter">
+        <div class="kepala-blok">
+          <span class="ik ik-hijau"><svg aria-hidden="true"><use href="#pg-filter"/></svg></span>
+          <h2 class="papan" id="judul-filter">Cara Memakai Filter</h2>
+        </div>
+        <div class="kartu">
+          <ol class="langkah">
+            <li>Buka halaman <a href="koleksi.html">Koleksi</a>.</li>
+            <li>Ketik judul buku di kotak cari.</li>
+            <li>Pilih kategori dan usia. Keduanya bisa dipilih bersamaan.</li>
+            <li>Tekan Atur Ulang untuk menghapus semua pilihan.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="blok" aria-labelledby="judul-detail">
+        <div class="kepala-blok">
+          <h2 class="papan" id="judul-detail">Cara Membaca Detail Buku</h2>
+        </div>
+        <div class="kartu">
+          <p>Klik sebuah buku untuk membuka halaman detailnya. Di sana ada:</p>
+          <ul class="butir" style="margin-top:10px">
+            <li>Sampul, judul, dan kategori buku.</li>
+            <li>Penulis, ilustrator, usia, dan bahasa.</li>
+            <li>Isi cerita yang dibaca halaman demi halaman.</li>
+            <li>Tombol "Baca di Sumber Asli" yang membuka cerita di situs aslinya.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="blok lebar" aria-labelledby="judul-lisensi">
+        <div class="kepala-blok">
+          <span class="ik ik-biru"><svg aria-hidden="true"><use href="#pg-lisensi"/></svg></span>
+          <h2 class="papan" id="judul-lisensi">Sumber dan Lisensi</h2>
+        </div>
+        <div class="kartu">
+          <p>Cerita di RUBAKI berasal dari sumber terbuka berlisensi Creative Commons. Setiap buku mencantumkan penulis, sumber, dan lisensinya di halaman detail.</p>
+          <p>Cerita boleh dibaca dan dibagikan untuk keperluan non-komersial, misalnya di rumah atau di kelas, dengan tetap menyebut nama penulisnya. Buku berlisensi "ND" tidak boleh diubah atau diadaptasi.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
   </main>
 
   <!-- FOOTER: sama di semua halaman, jangan diubah -->
