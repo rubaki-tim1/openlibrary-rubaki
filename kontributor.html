@@ -406,7 +406,7 @@
       foto: "11-tazqia.png"
     },
     {
-      nama: "Aszidan",
+      nama: "Abdan Syakura Zidan",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
       foto: "14-abdan-syakura-zidan.png"
@@ -478,31 +478,20 @@
         li.className = "kartu-orang warna-" + d.warna;
 
         // Foto avatar
-        var img = document.createElement("img");
-        img.className = "avatar-orang";
-        img.src = "img/avatar/" + a.foto;
-        img.alt = "Avatar " + a.nama;
-        img.loading = "lazy";
+var img = document.createElement("img");
+img.className = "avatar-orang";
+img.src = "./img/avatar/" + a.foto;
+img.alt = "Avatar " + a.nama;
+img.loading = "lazy";
 
-        // Jika foto gagal dimuat, tampilkan inisial
-        img.onerror = function () {
-          img.style.display = "none";
-        };
+// Nama anggota
+var n = document.createElement("span");
+n.className = "nama-orang";
+n.textContent = a.nama;
 
-        // Huruf inisial dekoratif
-        var hb = document.createElement("span");
-        hb.className = "huruf-besar";
-        hb.setAttribute("aria-hidden", "true");
-        hb.textContent = a.nama.charAt(0);
-
-        // Nama anggota
-        var n = document.createElement("span");
-        n.className = "nama-orang";
-        n.textContent = a.nama;
-
-        li.appendChild(img);
-        li.appendChild(hb);
-        li.appendChild(n);
+// Masukkan avatar dan nama ke kartu
+li.appendChild(img);
+li.appendChild(n);
 
         // Badge ketua
         if (a.peran === "Ketua") {
