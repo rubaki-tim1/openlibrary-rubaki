@@ -135,6 +135,44 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
+      .kontributor .avatar-orang {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  flex-shrink: 0;
+  align-self: center;
+  margin: 0 auto 12px;
+}
+
+.kontributor .nama-orang {
+  position: relative;
+  z-index: 1;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kontributor .badge-ketua {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+}
+
+@media (min-width: 600px) {
+  .kontributor .nama-orang {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .kontributor .nama-orang {
+    font-size: 18px;
+  }
+}
     }
     @media (min-width: 600px) {
       .kontributor .grid-orang {
@@ -260,104 +298,230 @@
   </section>
 
   <script>
-    var DIVISI = [
-      { nama: "Pimpinan Project", warna: "krem", ikon: "pimpinan", desc: "Memimpin dan mengoordinasi seluruh divisi." },
-      { nama: "Divisi Riset", warna: "biru", ikon: "riset", desc: "Mencari dan menyeleksi cerita anak dari sumber terbuka." },
-      { nama: "Divisi Konten", warna: "hijau", ikon: "konten", desc: "Menyusun isi cerita dan data buku." },
-      { nama: "Divisi HTML & CSS", warna: "oranye", ikon: "kode", desc: "Membangun tampilan website." },
-      { nama: "Divisi Jaringan", warna: "kuning", ikon: "jaringan", desc: "Mengelola jaringan dan hosting website." }
-    ];
+     var DIVISI = [
+    {
+      nama: "Pimpinan Project",
+      warna: "krem",
+      desc: "Memimpin dan mengoordinasi seluruh divisi."
+    },
+    {
+      nama: "Divisi Riset",
+      warna: "biru",
+      desc: "Mencari dan menyeleksi cerita anak dari sumber terbuka."
+    },
+    {
+      nama: "Divisi Konten",
+      warna: "hijau",
+      desc: "Menyusun isi cerita dan data buku."
+    },
+    {
+      nama: "Divisi HTML & CSS",
+      warna: "oranye",
+      desc: "Membangun tampilan website."
+    },
+    {
+      nama: "Divisi Jaringan",
+      warna: "kuning",
+      desc: "Mengelola jaringan dan hosting website."
+    }
+  ];
 
-    var IKON = {
-      pimpinan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
-      riset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>',
-      konten: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>',
-      kode: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg>',
-      jaringan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M10 10.2L6.5 7.5M14 10.2l3.5-2.7M10 13.8l-3.5 2.7M14 13.8l3.5 2.7"/></svg>'
-    };
+  var ANGGOTA = [
+    {
+      nama: "Zahra Fadhilatunnisa",
+      peran: "Ketua",
+      divisi: "Pimpinan Project",
+      foto: "01-zahra.png"
+    },
+    {
+      nama: "Rahmi Nur'arifah",
+      peran: "Ketua",
+      divisi: "Divisi Riset",
+      foto: "05-rahmi.png"
+    },
+    {
+      nama: "Neshadzira Assyifa Yudha",
+      peran: "Anggota",
+      divisi: "Divisi Riset",
+      foto: "02-neshadzira.png"
+    },
+    {
+      nama: "Hasna Syakiran",
+      peran: "Anggota",
+      divisi: "Divisi Riset",
+      foto: "04-hasna.png"
+    },
+    {
+      nama: "Shahia Athifa Zarra",
+      peran: "Anggota",
+      divisi: "Divisi Riset",
+      foto: "03-shahia.png"
+    },
+    {
+      nama: "Fadzhyra Naurha",
+      peran: "Ketua",
+      divisi: "Divisi Konten",
+      foto: "07-fadzhyra.png"
+    },
+    {
+      nama: "Widya Pitaloka",
+      peran: "Anggota",
+      divisi: "Divisi Konten",
+      foto: "06-widya.png"
+    },
+    {
+      nama: "Aqila Naufal Rafif",
+      peran: "Anggota",
+      divisi: "Divisi Konten",
+      foto: "08-aqila.png"
+    },
+    {
+      nama: "Muhammad Mughny Assyidiqi",
+      peran: "Ketua",
+      divisi: "Divisi HTML & CSS",
+      foto: "12-mughny.png"
+    },
+    {
+      nama: "Muhamad Fauzan Habibie",
+      peran: "Anggota",
+      divisi: "Divisi HTML & CSS",
+      foto: "13-fauzan.png"
+    },
+    {
+      nama: "Hanifa Tazkiyah",
+      peran: "Anggota",
+      divisi: "Divisi HTML & CSS",
+      foto: "09-hanifa-t.png"
+    },
+    {
+      nama: "Nur Fadillah Azzakiyah",
+      peran: "Anggota",
+      divisi: "Divisi HTML & CSS",
+      foto: "10-nurfa.png"
+    },
+    {
+      nama: "Tazqia Dewi Stepani",
+      peran: "Anggota",
+      divisi: "Divisi HTML & CSS",
+      foto: "11-tazqia.png"
+    },
+    {
+      nama: "Aszidan",
+      peran: "Anggota",
+      divisi: "Divisi HTML & CSS",
+      foto: "14-abdan-syakura-zidan.png"
+    },
+    {
+      nama: "Zunita Rafa Ayu Cintya",
+      peran: "Ketua",
+      divisi: "Divisi Jaringan",
+      foto: "15-zunita.png"
+    },
+    {
+      nama: "Muhamad Febrian Azhar",
+      peran: "Anggota",
+      divisi: "Divisi Jaringan",
+      foto: "19-febrian.png"
+    },
+    {
+      nama: "Nur Afifah Ainul Mardhiyah",
+      peran: "Anggota",
+      divisi: "Divisi Jaringan",
+      foto: "17-afifah.png"
+    },
+    {
+      nama: "Hilyah Ajrillah",
+      peran: "Anggota",
+      divisi: "Divisi Jaringan",
+      foto: "16-hilyah.png"
+    },
+    {
+      nama: "Saihan Nawawi Alghifari",
+      peran: "Anggota",
+      divisi: "Divisi Jaringan",
+      foto: "18-saihan.png"
+    }
+  ];
 
-    /* Urutan data mengikuti daftar avatar dari kiri ke kanan, atas ke bawah.
-       Kartu tetap dikelompokkan berdasarkan divisi seperti tampilan sebelumnya. */
-    var ANGGOTA = [
-      { nama: "Zahra Fadhilatunnisa", peran: "Ketua", divisi: "Pimpinan Project", avatar: "img/avatar/01-zahra.png" },
-      { nama: "Neshadzira Assyifa Yudha", peran: "Anggota", divisi: "Divisi Riset", avatar: "img/avatar/02-neshadzira.png" },
-      { nama: "Shahia Athifa Zarra", peran: "Anggota", divisi: "Divisi Riset", avatar: "img/avatar/03-shahia.png" },
-      { nama: "Hasna Syakiran", peran: "Anggota", divisi: "Divisi Riset", avatar: "img/avatar/04-hasna.png" },
-      { nama: "Rahmi Nur'arifah", peran: "Ketua", divisi: "Divisi Riset", avatar: "img/avatar/05-rahmi.png" },
-      { nama: "Widya Pitaloka", peran: "Anggota", divisi: "Divisi Konten", avatar: "img/avatar/06-widya.png" },
-      { nama: "Fadzhyra Naurha", peran: "Ketua", divisi: "Divisi Konten", avatar: "img/avatar/07-fadzhyra.png" },
-      { nama: "Aqila Naufal Rafif", peran: "Anggota", divisi: "Divisi Konten", avatar: "img/avatar/08-aqila.png" },
-      { nama: "Hanifa Tazkiyah", peran: "Anggota", divisi: "Divisi HTML & CSS", avatar: "img/avatar/09-hanifa-t.png" },
-      { nama: "Nur Fadillah Azzakiyah", peran: "Anggota", divisi: "Divisi HTML & CSS", avatar: "img/avatar/10-nurfa.png" },
-      { nama: "Tazqia Dewi Stepani", peran: "Anggota", divisi: "Divisi HTML & CSS", avatar: "img/avatar/11-tazqia.png" },
-      { nama: "Muhammad Mughny Assyidiqi", peran: "Ketua", divisi: "Divisi HTML & CSS", avatar: "img/avatar/12-mughny.png" },
-      { nama: "Muhamad Fauzan Habibie", peran: "Anggota", divisi: "Divisi HTML & CSS", avatar: "img/avatar/13-fauzan.png" },
-      { nama: "Abdan Syakura Zidan", peran: "Anggota", divisi: "Divisi HTML & CSS", avatar: "img/avatar/14-abdan-syakura-zidan.png" },
-      { nama: "Zunita Rafa Ayu Cintya", peran: "Ketua", divisi: "Divisi Jaringan", avatar: "img/avatar/15-zunita.png" },
-      { nama: "Hilyah Ajrillah", peran: "Anggota", divisi: "Divisi Jaringan", avatar: "img/avatar/16-hilyah.png" },
-      { nama: "Nur Afifah Ainul Mardhiyah", peran: "Anggota", divisi: "Divisi Jaringan", avatar: "img/avatar/17-afifah.png" },
-      { nama: "Saihan Nawawi Alghifari", peran: "Anggota", divisi: "Divisi Jaringan", avatar: "img/avatar/18-saihan.png" },
-      { nama: "Muhamad Febrian Azhar", peran: "Anggota", divisi: "Divisi Jaringan", avatar: "img/avatar/19-febrian.png" }
-    ];
+  (function () {
+    var root = document.getElementById("daftar-kontributor");
 
-    (function () {
-      var root = document.getElementById("daftar-kontributor");
+    if (!root) return;
 
-      DIVISI.forEach(function (d) {
-        var sec = document.createElement("section");
-        sec.className = "divisi";
+    DIVISI.forEach(function (d) {
+      var sec = document.createElement("section");
+      sec.className = "divisi";
 
-        var h = document.createElement("h2");
-        h.textContent = d.nama;
+      var h = document.createElement("h2");
+      h.textContent = d.nama;
 
-        var p = document.createElement("p");
-        p.className = "divisi-desc";
-        p.textContent = d.desc;
+      var p = document.createElement("p");
+      p.className = "divisi-desc";
+      p.textContent = d.desc;
 
-        var ul = document.createElement("ul");
-        ul.className = "grid-orang";
+      var ul = document.createElement("ul");
+      ul.className = "grid-orang";
 
-        ANGGOTA.filter(function (a) {
+      // Mengambil anggota sesuai divisi
+      // Ketua selalu ditempatkan paling awal
+      var anggotaDivisi = ANGGOTA
+        .filter(function (a) {
           return a.divisi === d.nama;
-        }).forEach(function (a) {
-          var li = document.createElement("li");
-          li.className = "kartu-orang warna-" + d.warna;
-
-          var avatar = document.createElement("img");
-          avatar.className = "avatar-orang";
-          avatar.src = a.avatar;
-          avatar.alt = "";
-          avatar.setAttribute("aria-hidden", "true");
-
-          var ikon = document.createElement("span");
-          ikon.className = "ikon-besar";
-          ikon.setAttribute("aria-hidden", "true");
-          ikon.innerHTML = IKON[d.ikon];
-
-          var nama = document.createElement("span");
-          nama.className = "nama-orang";
-          nama.textContent = a.nama;
-
-          li.appendChild(avatar);
-          li.appendChild(ikon);
-          li.appendChild(nama);
-
-          if (a.peran === "Ketua") {
-            var badge = document.createElement("span");
-            badge.className = "badge-ketua";
-            badge.textContent = "Ketua";
-            li.appendChild(badge);
-          }
-
-          ul.appendChild(li);
+        })
+        .sort(function (a, b) {
+          return (a.peran === "Ketua" ? 0 : 1) -
+                 (b.peran === "Ketua" ? 0 : 1);
         });
 
-        sec.appendChild(h);
-        sec.appendChild(p);
-        sec.appendChild(ul);
-        root.appendChild(sec);
+      anggotaDivisi.forEach(function (a) {
+        var li = document.createElement("li");
+        li.className = "kartu-orang warna-" + d.warna;
+
+        // Foto avatar
+        var img = document.createElement("img");
+        img.className = "avatar-orang";
+        img.src = "img/avatar/" + a.foto;
+        img.alt = "Avatar " + a.nama;
+        img.loading = "lazy";
+
+        // Jika foto gagal dimuat, tampilkan inisial
+        img.onerror = function () {
+          img.style.display = "none";
+        };
+
+        // Huruf inisial dekoratif
+        var hb = document.createElement("span");
+        hb.className = "huruf-besar";
+        hb.setAttribute("aria-hidden", "true");
+        hb.textContent = a.nama.charAt(0);
+
+        // Nama anggota
+        var n = document.createElement("span");
+        n.className = "nama-orang";
+        n.textContent = a.nama;
+
+        li.appendChild(img);
+        li.appendChild(hb);
+        li.appendChild(n);
+
+        // Badge ketua
+        if (a.peran === "Ketua") {
+          var b = document.createElement("span");
+          b.className = "badge-ketua";
+          b.textContent = "Ketua";
+          li.appendChild(b);
+        }
+
+        ul.appendChild(li);
       });
-    })();
+
+      sec.appendChild(h);
+      sec.appendChild(p);
+      sec.appendChild(ul);
+
+      root.appendChild(sec);
+    });
+  })();
   </script>
   </main>
 
