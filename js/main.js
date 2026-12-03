@@ -26,10 +26,10 @@ const state = {
   favorit: new Set(simpan.ambil("favorit", [])),
   progres: simpan.ambil("progres", {}),        // { idBuku: indeksHalaman }
   terakhir: simpan.ambil("terakhir", null),    // id buku terakhir dibaca
-  agenda: simpan.ambil("agenda", null) || agendaAwal()
+   /* data/agenda.js hanya dimuat di agenda.html; halaman lain tidak menyentuh agenda */
+  agenda: typeof agendaAwal === "function" ? (simpan.ambil("agenda", null) || agendaAwal()) : []
 };
-simpan.taruh("agenda", state.agenda);
-
+if (typeof agendaAwal === "function") simpan.taruh("agenda", state.agenda);
 const cariBuku = (id) => BUKU.find((b) => b.id === id);
 const hariIni = () => tanggalLokal(new Date());
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -183,27 +183,22 @@ function renderCari() {
   const q = inputCari.value.trim().toLowerCase();
   const box = $("#searchResults");
   if (!q) {
-    box.innerHTML = `<p class="sr-empty">Ketik judul buku, topik seperti <strong>planet</strong>, atau nama kegiatan.</p>`;
+    box.innerHTML = `<p class="sr-empty">Ketik judul buku atau topik seperti <strong>planet</strong>.</p>`;
     return;
   }
   const buku = BUKU.filter((b) => (b.judul + " " + b.sinopsis + " " + KATEGORI[b.kategori].label).toLowerCase().includes(q));
-  const agenda = state.agenda.filter((a) => (a.judul + " " + a.jenis + " " + a.ket).toLowerCase().includes(q));
 
-  if (!buku.length && !agenda.length) {
+  if (!buku.length) {
     box.innerHTML = `<p class="sr-empty">Tidak ada hasil untuk "<strong>${esc(q)}</strong>". Coba kata yang lebih pendek.</p>`;
     return;
   }
-  box.innerHTML =
-    (buku.length ? `<h3>Buku</h3>` + buku.map((b) => `
+  box.innerHTML = `<h3>Buku</h3>` + buku.map((b) => `
       <button type="button" class="sr-item" data-sr-buku="${b.id}">
         <span class="sr-item__thumb" aria-hidden="true">${sampulSVG(b.id, b.judul)}</span>
         <span><span class="sr-item__title">${tandai(b.judul, q)}</span><br><span class="sr-item__sub">${KATEGORI[b.kategori].label} · usia ${b.umur}+</span></span>
-      </button>`).join("") : "") +
-    (agenda.length ? `<h3>Agenda</h3>` + agenda.map((a) => `
-      <a class="sr-item" href="agenda.html">
-        <svg width="28" height="28" aria-hidden="true" style="color:#B8540A"><use href="#i-cal"/></svg>
-        <span><span class="sr-item__title">${tandai(a.judul, q)}</span><br><span class="sr-item__sub">${a.tanggal.split("-").reverse().join("/")} · ${esc(a.jenis)}</span></span>
-      </a>`).join("") : "");
+      </button>`).join("");
+}
+    
 }
 
 function bukaCari() {
