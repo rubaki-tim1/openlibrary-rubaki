@@ -557,3 +557,22 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 @media (prefers-reduced-motion: reduce) {
   .nav__link:active, .pill-link:active, .theme-btn:active, .musik-btn:active, .to-top:active, .pengumuman-info:active { transform: none; }
 }
+
+/* ---------- Progres membaca di kartu buku (Koleksi dan Beranda) ---------- */
+.progres-baca { margin: -2px 0 12px; }
+.progres-baca__teks { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; color: var(--ink-soft); margin-bottom: 5px; }
+.progres-baca__teks b { color: var(--ink); font-weight: 800; }
+.progres-baca__teks span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 760px) { .progres-baca__teks { font-size: .78rem; } }
+.progres-baca__jalur { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; }
+.progres-baca__jalur span { display: block; height: 100%; border-radius: inherit; background: var(--orange-deep); }
+.progres-baca--selesai .progres-baca__teks b { color: #2B6119; }
+.progres-baca--selesai .progres-baca__jalur span { background: #3B7A21; }
+@media (prefers-reduced-motion: no-preference) {
+  .progres-baca__jalur span { animation: progres-isi .7s ease-out both; transform-origin: left; }
+  @keyframes progres-isi { from { transform: scaleX(0); } }
+}
+[data-tema="gelap"] .progres-baca__jalur { background: var(--sand-line); }
+[data-tema="gelap"] .progres-baca__jalur span { background: #F7A04B; }
+[data-tema="gelap"] .progres-baca--selesai .progres-baca__teks b { color: #9BD67A; }
+[data-tema="gelap"] .progres-baca--selesai .progres-baca__jalur span { background: #7FC05A; }

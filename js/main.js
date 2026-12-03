@@ -56,9 +56,22 @@ function kartuBuku(b) {
   const kat = KATEGORI[b.kategori];
   const fav = state.favorit.has(b.id);
   const hal = state.progres[b.id];
-  const progres = hal !== undefined
-    ? `<p class="progress-tag">${hal >= b.halaman.length ? "Sudah selesai dibaca" : `Lanjut di halaman ${hal + 1}`}</p>`
-    : "";
+  /* bar progres membaca: halaman terakhir yang dibuka dibagi jumlah halaman.
+     Buku yang belum pernah dibuka tidak menampilkan bar. */
+  let progres = "";
+  if (hal !== undefined) {
+    const total = b.halaman.length;
+    const selesai = hal >= total;
+    const persen = selesai ? 100 : Math.round(((hal + 1) / total) * 100);
+    const teks = selesai ? "Selesai dibaca" : `Halaman ${hal + 1} dari ${total}`;
+    progres = `
+      <div class="progres-baca${selesai ? " progres-baca--selesai" : ""}">
+        <div class="progres-baca__teks"><span>${teks}</span><b>${persen}%</b></div>
+        <div class="progres-baca__jalur" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${persen}" aria-label="Progres membaca ${esc(b.judul)}">
+          <span style="width:${persen}%"></span>
+        </div>
+      </div>`;
+  }
   return `
     <article class="book">
       <div class="book__media">
