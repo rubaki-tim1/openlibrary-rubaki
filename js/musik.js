@@ -9,8 +9,9 @@
    - Pengunjung yang mematikan musik tidak diputarkan lagi (disimpan di localStorage).
    - Musik dijeda saat tab tidak dilihat, lalu lanjut saat kembali. */
 (function () {
-  var SUMBER = "audio/latar.mp3?v=2"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
-  var VOLUME = 0.4;
+  var SUMBER = "audio/latar.mp3?v=3"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
+  /* file lagu sudah dilembutkan (nada tinggi diredam, kekerasan diratakan), volume ini menjaganya tetap di belakang */
+  var VOLUME = 0.5;
   var KUNCI_PILIHAN = "rubaki-musik";       // "nyala" atau "mati"
   var KUNCI_DETIK = "rubaki-musik-detik";
 
@@ -41,19 +42,28 @@
   tampil(false);
 
   /* lanjut dari detik terakhir di halaman sebelumnya */
-  var detikAwal = parseFloat(ambil(sessionStorage, KUNCI_DETIK));
+  /* disimpan sebagai "detik|waktu", jadi saat lanjut, lama perpindahan halaman ikut dihitung
+     dan lagu terdengar terus berjalan, bukan mundur sedikit */
+  var simpanan = (ambil(sessionStorage, KUNCI_DETIK) || "").split("|");
+  var detikAwal = parseFloat(simpanan[0]);
+  var waktuSimpan = parseFloat(simpanan[1]);
+  var sedangMain = simpanan[2] === "1";
   audio.addEventListener("loadedmetadata", function () {
-    if (detikAwal > 0 && detikAwal < audio.duration) audio.currentTime = detikAwal;
+    if (!(detikAwal > 0)) return;
+    var t = detikAwal;
+    var selisih = (Date.now() - waktuSimpan) / 1000;
+    if (sedangMain && selisih > 0 && selisih < 10) t += selisih;
+    audio.currentTime = t % audio.duration;
   }, { once: true });
 
+  function catat() {
+    simpan(sessionStorage, KUNCI_DETIK, audio.currentTime.toFixed(2) + "|" + Date.now() + "|" + (audio.paused ? "0" : "1"));
+  }
   var terakhirSimpan = 0;
   audio.addEventListener("timeupdate", function () {
-    var t = audio.currentTime;
-    if (Math.abs(t - terakhirSimpan) >= 1) { terakhirSimpan = t; simpan(sessionStorage, KUNCI_DETIK, t.toFixed(2)); }
+    if (Math.abs(audio.currentTime - terakhirSimpan) >= 1) { terakhirSimpan = audio.currentTime; catat(); }
   });
-  window.addEventListener("pagehide", function () {
-    if (!audio.paused || audio.currentTime > 0) simpan(sessionStorage, KUNCI_DETIK, audio.currentTime.toFixed(2));
-  });
+  window.addEventListener("pagehide", function () { if (audio.currentTime > 0) catat(); });
 
   var fade = null;
   function naikPelan(lama) {
@@ -67,7 +77,7 @@
   }
 
   function putar() {
-    naikPelan(detikAwal > 0 ? 600 : 2000);
+    naikPelan(detikAwal > 0 ? 250 : 2000);
     tampil(true);
     var p = audio.play();
     if (p && p.catch) {
