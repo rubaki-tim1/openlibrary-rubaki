@@ -100,3 +100,27 @@
   .perk br { display: none; }
   .book-grid--home { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 }
+
+/* ---------- Pengumuman ---------- */
+.pengumuman-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; }
+.pengumuman-kosong { grid-column: 1 / -1; }
+.pengumuman-kartu { min-width: 0; padding: 14px; background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-md); }
+.pengumuman-kartu__atas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.pengumuman-kartu__judul { font: 600 1.12rem/1.3 var(--font-head); overflow-wrap: anywhere; }
+.pengumuman-kartu__tanggal { margin-top: 2px; font-size: .92rem; font-weight: 700; color: var(--ink-soft); }
+.pengumuman-kartu__ringkas { margin-top: 6px; font-size: .98rem; overflow-wrap: anywhere; }
+.pengumuman-info {
+  width: 48px; height: 48px; padding: 0; display: grid; place-items: center;
+  border: 2px solid #2F63A8; border-radius: 50%;
+  background: #DCEFFC; color: #2F63A8; transition: background-color .15s;
+}
+.pengumuman-info svg { width: 24px; height: 24px; }
+.pengumuman-info:hover { background: #C6E3F8; }
+.pengumuman-info[aria-expanded="true"] { background: #B9D6F2; }
+.pengumuman-info:focus-visible { border-radius: 50%; outline: 3px solid var(--focus); outline-offset: 3px; }
+.pengumuman-isi { margin-top: 12px; padding: 14px 16px; background: var(--sand); border-radius: var(--r-md); display: grid; gap: 10px; overflow-wrap: anywhere; }
+.pengumuman-isi[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pengumuman-isi:not([hidden]) { animation: rise .25s ease both; }
+}
+@media (max-width: 599px) { .pengumuman-list { grid-template-columns: 1fr; } }
