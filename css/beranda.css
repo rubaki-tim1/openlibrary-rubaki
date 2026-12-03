@@ -173,13 +173,15 @@
 @media (max-width: 599px) { .event-scroll { max-height: 300px; } }
 
 /* ---------- Urutan Beranda di HP dan tablet ----------
-   Di layar sampai 1020px, papan Pengumuman tampil paling atas, lalu sorotan, keunggulan, dan buku favorit.
+   Di layar sampai 1020px, papan Pengumuman tampil tepat di bawah slider, lalu keunggulan dan buku favorit.
    Di laptop urutannya tetap seperti semula. */
 @media (max-width: 1020px) {
   [data-halaman="beranda"] .halaman { display: flex; flex-direction: column; }
   [data-halaman="beranda"] .halaman > .wrap,
   [data-halaman="beranda"] .home-grid { display: contents; }
-  [data-halaman="beranda"] .panel--pengumuman { order: -1; width: min(1180px, 100% - 40px); margin: 20px auto 16px; }
+  [data-halaman="beranda"] .panel--pengumuman { order: 1; width: min(1180px, 100% - 40px); margin: 24px auto 0; }
+  [data-halaman="beranda"] .perks { order: 2; }
+  [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { order: 3; }
   [data-halaman="beranda"] .perks,
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { width: min(1180px, 100% - 40px); margin-inline: auto; }
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { margin-top: 24px; margin-bottom: 64px; }
