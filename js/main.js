@@ -230,7 +230,6 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.detail) bukaDetail(t.dataset.detail);
   else if (t.hasAttribute("data-close")) t.closest("dialog").close();
   else if (t.dataset.srBuku) { modalCari.close(); bukaDetail(t.dataset.srBuku); }
-  else if (t.dataset.social) toast(`Akun ${t.dataset.social} RUBAKI belum ditautkan.`);
 });
 
 /* Klik di luar kotak dialog menutup dialog */

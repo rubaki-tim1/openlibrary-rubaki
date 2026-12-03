@@ -128,6 +128,7 @@
 /* ---------- Event di dalam Pengumuman ---------- */
 .event-mini-list { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .event-mini {
+  position: relative;
   display: grid; grid-template-columns: 56px minmax(0, 1fr) 22px; gap: 12px; align-items: center;
   min-height: 64px; padding: 10px 12px; color: var(--ink); text-decoration: none;
   background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-md);
@@ -150,6 +151,7 @@
 
 /* Papan pengumuman bisa digulir: kira-kira dua kartu terlihat, sisanya digulir */
 .event-scroll {
+  position: relative; /* menahan teks pembaca layar (.sr) tetap di dalam papan */
   grid-column: 1 / -1;
   max-height: clamp(250px, 40vh, 330px);
   overflow-y: auto; overscroll-behavior: contain;
