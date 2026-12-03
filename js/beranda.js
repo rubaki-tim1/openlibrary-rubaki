@@ -87,7 +87,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (data.length === 0) {
     var kosong = el("div", "empty pengumuman-kosong");
-    kosong.appendChild(el("p", "empty__title", "Belum ada pengumuman."));
+        var pilihan = [
+      { judul: "Belum ada kabar baru nih!", teks: "Rubah lagi sibuk nyari kabar seru buat kalian. Nanti kalau ada pengumuman, langsung muncul di sini." },
+      { judul: "Pengumumannya lagi main petak umpet.", teks: "Sebentar lagi muncul, tunggu ya!" }
+    ];
+    var dipilih = pilihan[Math.floor(Math.random() * pilihan.length)];
+    kosong.appendChild(el("p", "empty__title", dipilih.judul));
+    kosong.appendChild(el("p", "empty__text", dipilih.teks));
     wadah.appendChild(kosong);
     return;
   }
