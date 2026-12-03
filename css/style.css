@@ -522,3 +522,13 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 [data-tema="gelap"] .musik-btn { background: var(--paper); color: #CFE0F5; }
 [data-tema="gelap"] .musik-btn:hover { background: #2C4560; }
 [data-tema="gelap"] .musik-btn[aria-pressed="true"] { background: var(--orange-deep); color: #fff; }
+
+/* Garis tipis di atas layar saat halaman baru sedang diambil (js/navigasi.js) */
+.pindah-garis {
+  position: fixed; top: 0; left: 0; z-index: 100; height: 3px; width: 100%;
+  background: var(--orange-deep); transform-origin: left; transform: scaleX(0); opacity: 0;
+  pointer-events: none;
+}
+.pindah-garis.is-on { opacity: 1; animation: pindah-jalan 1.2s ease-out forwards; }
+@keyframes pindah-jalan { from { transform: scaleX(.05); } to { transform: scaleX(.85); } }
+@media (prefers-reduced-motion: reduce) { .pindah-garis.is-on { animation: none; transform: scaleX(1); } }

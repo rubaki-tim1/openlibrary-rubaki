@@ -96,9 +96,10 @@
     lepasPemicu();
     if (audio.paused) putar().catch(function () {});
   }
+  /* dipasang lewat EventTarget.prototype supaya tidak ikut dicabut navigasi.js saat pindah halaman */
   function pasangPemicu() {
-    document.addEventListener("pointerdown", pemicu, true);
-    document.addEventListener("keydown", pemicu, true);
+    EventTarget.prototype.addEventListener.call(document, "pointerdown", pemicu, true);
+    EventTarget.prototype.addEventListener.call(document, "keydown", pemicu, true);
   }
   function lepasPemicu() {
     document.removeEventListener("pointerdown", pemicu, true);
