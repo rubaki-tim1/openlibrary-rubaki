@@ -6,10 +6,16 @@
 .event-hero__fox { width: 160px; height: 160px; }
 .event-hero__text { margin-top: 16px; font-size: 1.1rem; max-width: 58ch; }
 
-.event-list { list-style: none; margin: 28px 0 64px; padding: 0; display: grid; gap: 16px; }
+/* kisi: 3 kolom di laptop, 2 kolom di tablet, 1 kolom di HP */
+.event-list {
+  list-style: none; margin: 28px 0 64px; padding: 0;
+  display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch;
+}
+@media (max-width: 1020px) { .event-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .event-list { grid-template-columns: 1fr; } }
 .event-card {
-  display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 20px; align-items: start;
-  padding: 20px; background: var(--paper);
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 18px; background: var(--paper); min-width: 0;
   border: 2px solid var(--sand-line); border-radius: var(--r-lg);
   scroll-margin-top: calc(var(--header-h) + 24px);
   transition: box-shadow .2s ease, border-color .2s ease;
@@ -18,19 +24,22 @@
 /* event terdekat ditandai bingkai oranye, satu-satunya aksen di daftar */
 .event-card--dekat { border-color: var(--orange); }
 
+/* tanggal jadi pita di atas kartu supaya isi kartu sempit tetap lega */
 .event-card__tgl {
-  display: grid; justify-items: center; padding: 12px 6px;
-  background: var(--orange-soft); border-radius: var(--r-md); text-align: center;
+  display: flex; align-items: baseline; gap: 8px; padding: 8px 14px;
+  background: var(--orange-soft); border-radius: var(--r-md);
 }
-.event-card__tgl b { font: 700 2.2rem/1 var(--font-head); color: var(--orange-deep); }
-.event-card__tgl span { margin-top: 4px; font-weight: 800; font-size: .9rem; color: var(--ink-soft); }
+.event-card__tgl b { font: 700 1.7rem/1 var(--font-head); color: var(--orange-deep); }
+.event-card__tgl span { font-weight: 800; font-size: .95rem; color: var(--ink-soft); }
+.event-card__badan { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 
 .event-card__atas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .event-card__kategori { background: var(--sky); color: var(--blue-deep); }
 .event-card__dekat { background: #DDF0D2; color: #2B6119; }
-.event-card__nama { font: 600 1.35rem/1.25 var(--font-head); }
+.event-card__nama { font: 600 1.25rem/1.25 var(--font-head); overflow-wrap: anywhere; }
 .event-card__isi { margin-top: 8px; max-width: 70ch; }
-.event-card__dasar { margin-top: 10px; font-size: .95rem; color: var(--ink-soft); }
+/* dasar penetapan selalu di dasar kartu, jadi kartu sebaris terlihat rata */
+.event-card__dasar { margin-top: auto; padding-top: 12px; font-size: .92rem; color: var(--ink-soft); }
 
 /* event yang dibuka dari Beranda */
 .event-card.is-sorot { border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft), 0 10px 24px rgba(184, 84, 10, .18); }
@@ -46,9 +55,7 @@
 @media (max-width: 599px) {
   .event-hero { grid-template-columns: 1fr; text-align: center; padding: 20px; }
   .event-hero__fox { width: 110px; height: 110px; margin-inline: auto; }
-  .event-card { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
-  .event-card__tgl { grid-auto-flow: column; justify-content: start; gap: 8px; align-items: baseline; padding: 8px 14px; }
-  .event-card__tgl b { font-size: 1.6rem; }
+  .event-card { padding: 16px; }
 }
 
 [data-tema="gelap"] .event-hero { background: var(--sand); }
