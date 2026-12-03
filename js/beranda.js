@@ -85,7 +85,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var data = (typeof PENGUMUMAN !== "undefined" && Array.isArray(PENGUMUMAN)) ? PENGUMUMAN : [];
   data = data.filter(function (p) { return p && p.judul; });
 
-  if (data.length === 0) {
+  var daftarEvent = (typeof EVENT !== "undefined" && Array.isArray(EVENT)) ? EVENT : [];
+
+  if (data.length === 0 && daftarEvent.length === 0) {
     var kosong = el("div", "empty pengumuman-kosong");
         var pilihan = [
       { judul: "Belum ada kabar baru nih!", teks: "Rubah lagi sibuk nyari kabar seru buat kalian. Nanti kalau ada pengumuman, langsung muncul di sini." },
@@ -153,4 +155,56 @@ document.addEventListener("DOMContentLoaded", function () {
     kartu.appendChild(isi);
     wadah.appendChild(kartu);
   });
+
+  /* Event: urut dari yang paling dekat, tiap kartu membuka event.html#id */
+  if (daftarEvent.length === 0) return;
+  var BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+  function berikutnya(ev) {
+    var d = new Date(hariIni.getFullYear(), ev.bulan - 1, ev.hari);
+    if (d < hariIni) d.setFullYear(d.getFullYear() + 1);
+    return d;
+  }
+  var urut = daftarEvent.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b); });
+
+  var daftar = el("ol", "event-mini-list");
+  daftar.setAttribute("aria-label", "Event literasi terdekat");
+  urut.forEach(function (ev, i) {
+    var li = el("li");
+    var a = el("a", "event-mini" + (i === 0 ? " event-mini--dekat" : ""));
+    a.href = "event.html#" + ev.id;
+
+    var tgl = el("span", "event-mini__tgl");
+    tgl.setAttribute("aria-hidden", "true");
+    tgl.appendChild(el("b", "", String(ev.hari)));
+    tgl.appendChild(el("span", "", BULAN[ev.bulan - 1]));
+
+    var teks = el("span", "event-mini__teks");
+    if (i === 0) teks.appendChild(el("span", "event-mini__label", "Berikutnya"));
+    teks.appendChild(el("span", "event-mini__nama", ev.nama));
+    teks.appendChild(el("span", "event-mini__ringkas", ev.ringkas));
+
+    var sr = el("span", "sr", ", " + ev.hari + " " + BULAN[ev.bulan - 1]);
+    a.appendChild(tgl);
+    a.appendChild(teks);
+    a.appendChild(sr);
+    a.insertAdjacentHTML("beforeend", '<svg class="event-mini__panah" aria-hidden="true"><use href="#i-arrow"/></svg>');
+    li.appendChild(a);
+    daftar.appendChild(li);
+  });
+  var gulir = el("div", "event-scroll");
+  gulir.tabIndex = 0;
+  gulir.setAttribute("role", "region");
+  gulir.setAttribute("aria-label", "Daftar event, gulir untuk melihat semuanya");
+  gulir.appendChild(daftar);
+  wadah.appendChild(gulir);
+
+  /* bayangan atas dan bawah hanya muncul kalau masih ada isi yang tersembunyi */
+  function cekUjung() {
+    gulir.classList.toggle("ada-atas", gulir.scrollTop > 4);
+    gulir.classList.toggle("ada-bawah", gulir.scrollTop + gulir.clientHeight < gulir.scrollHeight - 4);
+  }
+  gulir.addEventListener("scroll", cekUjung, { passive: true });
+  window.addEventListener("resize", cekUjung);
+  cekUjung();
 });
