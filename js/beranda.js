@@ -208,3 +208,67 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("resize", cekUjung);
   cekUjung();
 });
+
+/* ---------- Rubah menyapa ----------
+   Saat Beranda dibuka, rubah melambai, berkedip, dan balon "Halo!" muncul.
+   Suara "Halo!" memakai suara bawaan perangkat (Web Speech), karena browser baru mengizinkan suara
+   setelah pengunjung berinteraksi: suara ikut saat rubah diketuk, atau sekali pada sentuhan pertama
+   di bagian atas Beranda. Tidak bersuara kalau pengunjung sudah mematikan musik latar. */
+(function () {
+  var rubah = document.getElementById("rubahSapa");
+  if (!rubah) return;
+
+  function suaraHalo() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var ucap = new SpeechSynthesisUtterance("Halo!");
+      ucap.lang = "id-ID";
+      ucap.pitch = 1.7;
+      ucap.rate = 1.05;
+      ucap.volume = 0.9;
+      var suaraId = window.speechSynthesis.getVoices().filter(function (v) { return /^id/i.test(v.lang); })[0];
+      if (suaraId) ucap.voice = suaraId;
+      window.speechSynthesis.speak(ucap);
+    } catch (e) {}
+  }
+
+  function sapa(denganSuara) {
+    rubah.classList.remove("menyapa");
+    void rubah.offsetWidth;            /* mulai ulang animasi */
+    rubah.classList.add("menyapa");
+    if (denganSuara) setTimeout(suaraHalo, 450);
+  }
+
+  function bolehBersuaraOtomatis() {
+    var musikMati = false;
+    try { musikMati = localStorage.getItem("rubaki-musik") === "mati"; } catch (e) {}
+    var sudah = false;
+    try { sudah = sessionStorage.getItem("rubaki-rubah-halo") === "1"; } catch (e) {}
+    return !musikMati && !sudah;
+  }
+  function tandaiSudah() { try { sessionStorage.setItem("rubaki-rubah-halo", "1"); } catch (e) {} }
+
+  rubah.addEventListener("click", function () { tandaiSudah(); sapa(true); });
+
+  var sudahAktif = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
+  if (sudahAktif && bolehBersuaraOtomatis()) {
+    tandaiSudah();
+    sapa(true);
+  } else {
+    sapa(false);
+    if (bolehBersuaraOtomatis()) {
+      /* sentuhan pertama di bagian atas Beranda: sapa sekali lagi, kali ini dengan suara */
+      var pertama = function (e) {
+        document.removeEventListener("pointerdown", pertama, true);
+        document.removeEventListener("keydown", pertama, true);
+        if (e.target.closest && e.target.closest("#rubahSapa")) return;
+        if (window.scrollY > 400 || !document.body.contains(rubah)) return;
+        tandaiSudah();
+        sapa(true);
+      };
+      document.addEventListener("pointerdown", pertama, true);
+      document.addEventListener("keydown", pertama, true);
+    }
+  }
+})();
