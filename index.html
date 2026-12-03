@@ -163,7 +163,47 @@
               <p class="slide__lead">Tempat membaca, belajar, dan berimajinasi bersama.</p>
               <a class="btn btn--primary" href="koleksi.html">Mulai Membaca <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
-            <svg class="slide__art slide__art--fox" viewBox="0 0 220 220" aria-hidden="true"><use href="#fox"/></svg>
+            <!-- Maskot menyapa: digambar langsung (bukan <use>) supaya mata, kepala, dan tangannya bisa dianimasikan. Animasi di js/beranda.js dan css/beranda.css -->
+            <button type="button" class="slide__art slide__art--fox rubah-sapa" id="rubahSapa" aria-label="Sapa si rubah">
+              <svg viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+                <path d="M150 196 C204 190 218 140 192 112 C186 150 166 162 138 168Z" fill="#E9761A"/>
+                <path d="M192 112 C208 134 204 162 186 176 C182 152 186 132 192 112Z" fill="#FFF3E2"/>
+                <ellipse cx="110" cy="176" rx="56" ry="44" fill="#E9761A"/>
+                <ellipse cx="110" cy="184" rx="32" ry="30" fill="#FFF3E2"/>
+                <g class="rs-lengan"><ellipse cx="166" cy="168" rx="9" ry="22" fill="#E9761A"/></g>
+                <g class="rs-kepala">
+                  <path d="M50 74 L40 10 L98 46Z" fill="#E9761A"/>
+                  <path d="M56 60 L51 26 L84 47Z" fill="#FFDDBC"/>
+                  <g class="rs-telinga"><path d="M170 74 L180 10 L122 46Z" fill="#E9761A"/><path d="M164 60 L169 26 L136 47Z" fill="#FFDDBC"/></g>
+                  <path d="M110 30 C162 30 188 60 188 96 C188 130 152 148 110 148 C68 148 32 130 32 96 C32 60 58 30 110 30Z" fill="#F28C28"/>
+                  <path d="M32 96 C52 102 72 108 86 120 C96 130 100 142 110 148 C78 149 42 136 32 96Z" fill="#FFF3E2"/>
+                  <path d="M188 96 C168 102 148 108 134 120 C124 130 120 142 110 148 C142 149 178 136 188 96Z" fill="#FFF3E2"/>
+                  <ellipse cx="110" cy="124" rx="26" ry="20" fill="#FFF3E2"/>
+                  <g class="rs-mata-tutup">
+                    <path d="M70 94 q11 -13 22 0" stroke="#3B2A1A" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                    <path d="M128 94 q11 -13 22 0" stroke="#3B2A1A" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                  </g>
+                  <g class="rs-mata-buka">
+                    <ellipse cx="81" cy="90" rx="7" ry="9" fill="#3B2A1A"/><circle cx="83.5" cy="86.5" r="2.6" fill="#fff"/>
+                    <ellipse cx="139" cy="90" rx="7" ry="9" fill="#3B2A1A"/><circle cx="141.5" cy="86.5" r="2.6" fill="#fff"/>
+                  </g>
+                  <circle class="rs-pipi" cx="64" cy="114" r="10" fill="#F4A08C" opacity=".7"/>
+                  <circle class="rs-pipi" cx="156" cy="114" r="10" fill="#F4A08C" opacity=".7"/>
+                  <ellipse cx="110" cy="112" rx="8" ry="6" fill="#3B2A1A"/>
+                  <path class="rs-mulut" d="M98 122 q12 16 24 0" stroke="#3B2A1A" stroke-width="4" fill="#C9483A" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <path d="M58 150 L108 162 L108 216 L58 204Z" fill="#4A86C8"/>
+                <path d="M162 150 L112 162 L112 216 L162 204Z" fill="#3B74B4"/>
+                <path d="M106 162 L110 158 L114 162 L114 216 L106 216Z" fill="#FFFFFF"/>
+                <path d="M137 180 c-4 -7 -15 -4 -13 5 c1 5 13 13 13 13 s12 -8 13 -13 c2 -9 -9 -12 -13 -5z" fill="#FFFFFF"/>
+                <ellipse cx="60" cy="178" rx="11" ry="13" fill="#7A4A26"/>
+                <g class="rs-tangan"><ellipse cx="160" cy="178" rx="11" ry="13" fill="#7A4A26"/></g>
+                <g class="rs-balon">
+                  <path d="M-38 34 h66 a12 12 0 0 1 12 12 v18 a12 12 0 0 1 -12 12 h-30 l-10 12 l-2 -12 h-24 a12 12 0 0 1 -12 -12 v-18 a12 12 0 0 1 12 -12z" fill="#FFFFFF" stroke="#3B2A1A" stroke-width="3" stroke-linejoin="round"/>
+                  <text x="-5" y="62" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="20" fill="#B8540A">Halo!</text>
+                </g>
+              </svg>
+            </button>
           </article>
 
           <article class="slide" data-slide="1" aria-roledescription="slide" aria-label="2 dari 3" hidden>
