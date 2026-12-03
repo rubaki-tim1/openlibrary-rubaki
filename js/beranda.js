@@ -61,3 +61,90 @@ const carousel = (() => {
 RUBAKI.saatFavoritBerubah = renderBeranda;
 renderBeranda();
 carousel.mulai();
+
+/* ---------- Pengumuman ---------- */
+document.addEventListener("DOMContentLoaded", function () {
+  var wadah = document.getElementById("daftarPengumuman");
+  if (!wadah) return;
+
+  function el(tag, kelas, teks) {
+    var e = document.createElement(tag);
+    if (kelas) e.className = kelas;
+    if (teks) e.textContent = teks;
+    return e;
+  }
+
+  function formatTanggal(t) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t || ""));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (isNaN(d) || d.getMonth() !== +m[2] - 1) return null;
+    return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  var data = (typeof PENGUMUMAN !== "undefined" && Array.isArray(PENGUMUMAN)) ? PENGUMUMAN : [];
+  data = data.filter(function (p) { return p && p.judul; });
+
+  if (data.length === 0) {
+    var kosong = el("div", "empty pengumuman-kosong");
+    kosong.appendChild(el("p", "empty__title", "Belum ada pengumuman."));
+    wadah.appendChild(kosong);
+    return;
+  }
+
+  data.forEach(function (p, i) {
+    var idIsi = "pengumuman-isi-" + i;
+    var idJudul = "pengumuman-judul-" + i;
+
+    var kartu = el("article", "pengumuman-kartu");
+    var atas = el("div", "pengumuman-kartu__atas");
+    var teks = el("div", "pengumuman-kartu__teks");
+
+    var judul = el("h3", "pengumuman-kartu__judul", p.judul);
+    judul.id = idJudul;
+    teks.appendChild(judul);
+
+    if (p.tanggal) {
+      var tg = el("p", "pengumuman-kartu__tanggal");
+      var fmt = formatTanggal(p.tanggal);
+      if (fmt) {
+        var waktu = document.createElement("time");
+        waktu.dateTime = p.tanggal;
+        waktu.textContent = fmt;
+        tg.appendChild(waktu);
+      } else {
+        tg.textContent = p.tanggal;
+      }
+      teks.appendChild(tg);
+    }
+    if (p.ringkas) teks.appendChild(el("p", "pengumuman-kartu__ringkas", p.ringkas));
+
+    var tombol = el("button", "pengumuman-info");
+    tombol.type = "button";
+    tombol.setAttribute("aria-label", "Info: " + p.judul);
+    tombol.setAttribute("aria-expanded", "false");
+    tombol.setAttribute("aria-controls", idIsi);
+    tombol.innerHTML = '<svg aria-hidden="true"><use href="#i-info"/></svg>';
+
+    var isi = el("div", "pengumuman-isi");
+    isi.id = idIsi;
+    isi.hidden = true;
+    isi.setAttribute("role", "region");
+    isi.setAttribute("aria-labelledby", idJudul);
+    String(p.isi || p.ringkas || "").split(/\n{2,}/).forEach(function (para) {
+      if (para.trim()) isi.appendChild(el("p", "", para.trim()));
+    });
+
+    tombol.addEventListener("click", function () {
+      var buka = tombol.getAttribute("aria-expanded") !== "true";
+      tombol.setAttribute("aria-expanded", String(buka));
+      isi.hidden = !buka;
+    });
+
+    atas.appendChild(teks);
+    atas.appendChild(tombol);
+    kartu.appendChild(atas);
+    kartu.appendChild(isi);
+    wadah.appendChild(kartu);
+  });
+});
