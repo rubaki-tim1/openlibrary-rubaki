@@ -9,8 +9,8 @@
    - Pengunjung yang mematikan musik tidak diputarkan lagi (disimpan di localStorage).
    - Musik dijeda saat tab tidak dilihat, lalu lanjut saat kembali. */
 (function () {
-  var SUMBER = "audio/latar.mp3";
-  var VOLUME = 0.35;
+  var SUMBER = "audio/latar.mp3?v=2"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
+  var VOLUME = 0.4;
   var KUNCI_PILIHAN = "rubaki-musik";       // "nyala" atau "mati"
   var KUNCI_DETIK = "rubaki-musik-detik";
 
