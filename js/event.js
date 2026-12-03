@@ -74,6 +74,25 @@ document.addEventListener("DOMContentLoaded", function () {
     target.scrollIntoView({ behavior: gerakHalus ? "smooth" : "auto", block: "center" });
     target.focus({ preventScroll: true });
   }
+  /* kisi bertumpuk: setiap kartu memakai baris setinggi isinya (baris kisi = 1px) */
+  function tataKisi() {
+    var gaya = getComputedStyle(wadah);
+    var satuKolom = gaya.gridTemplateColumns.split(" ").length < 2;
+    wadah.querySelectorAll(".event-card").forEach(function (kartu) {
+      if (satuKolom) { kartu.style.gridRowEnd = ""; return; }
+      var jarak = parseFloat(getComputedStyle(kartu).marginBottom) || 0;
+      kartu.style.gridRowEnd = "span " + Math.ceil(kartu.getBoundingClientRect().height + jarak);
+    });
+  }
+  tataKisi();
+  if (window.ResizeObserver) {
+    var pengamat = new ResizeObserver(function () { tataKisi(); });
+    wadah.querySelectorAll(".event-card").forEach(function (k) { pengamat.observe(k); });
+  } else {
+    window.addEventListener("resize", tataKisi);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(tataKisi);
+
   sorot();
   window.addEventListener("hashchange", sorot);
 });
