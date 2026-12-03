@@ -198,8 +198,6 @@ function renderCari() {
         <span><span class="sr-item__title">${tandai(b.judul, q)}</span><br><span class="sr-item__sub">${KATEGORI[b.kategori].label} · usia ${b.umur}+</span></span>
       </button>`).join("");
 }
-    
-}
 
 function bukaCari() {
   inputCari.value = "";
