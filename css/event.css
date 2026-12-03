@@ -10,18 +10,13 @@
 .event-card {
   display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 20px; align-items: start;
   padding: 20px; background: var(--paper);
-  border: 2px solid var(--sand-line); border-left-width: 8px; border-radius: var(--r-lg);
+  border: 2px solid var(--sand-line); border-radius: var(--r-lg);
   scroll-margin-top: calc(var(--header-h) + 24px);
   transition: box-shadow .2s ease, border-color .2s ease;
 }
-.event-card:focus { outline: none; }
 .event-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.event-card--anak { border-left-color: var(--orange); }
-.event-card--remaja { border-left-color: #7B5CC4; }
-.event-card--pendidikan { border-left-color: var(--blue); }
-.event-card--perpustakaan { border-left-color: var(--wood); }
-.event-card--literasi { border-left-color: #2E8B57; }
-.event-card--internasional { border-left-color: #4A8FA8; }
+/* event terdekat ditandai bingkai oranye, satu-satunya aksen di daftar */
+.event-card--dekat { border-color: var(--orange); }
 
 .event-card__tgl {
   display: grid; justify-items: center; padding: 12px 6px;
@@ -58,4 +53,9 @@
 
 [data-tema="gelap"] .event-hero { background: var(--sand); }
 [data-tema="gelap"] .event-card__dekat { background: #24401A; color: #CDEBBE; }
-.event-card.is-sorot:focus-visible { outline: none; }
+/* oranye tua hanya 2,5:1 di latar gelap, jadi angka tanggal memakai oranye terang menu aktif (6:1) */
+[data-tema="gelap"] .event-card__tgl b { color: #F7A04B; }
+
+.event-kosong { padding: 24px; text-align: center; background: var(--paper); border: 2px dashed var(--sand-line); border-radius: var(--r-lg); }
+.event-kosong__judul { font: 600 1.25rem/1.3 var(--font-head); }
+.event-kosong__teks { margin-top: 6px; color: var(--ink-soft); }

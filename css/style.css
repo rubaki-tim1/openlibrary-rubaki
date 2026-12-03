@@ -356,6 +356,12 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 @media (max-width: 1020px) {
   .nav__link span { font-size: .98rem; }
   .nav__link { padding: 8px 10px; }
+  /* empat menu + dua tombol harus muat di layar tablet tanpa geser ke samping */
+  .topbar { gap: 12px; }
+}
+@media (max-width: 900px) {
+  .nav__link { padding: 8px 8px; gap: 6px; }
+  .brand__name { font-size: 1.8rem; }
 }
 /* Ponsel: navigasi pindah ke bawah layar */
 @media (max-width: 760px) {

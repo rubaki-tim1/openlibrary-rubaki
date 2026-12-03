@@ -3,7 +3,19 @@
    halaman langsung menggulir ke event itu dan menyorotnya. */
 document.addEventListener("DOMContentLoaded", function () {
   var wadah = document.getElementById("daftarEvent");
-  if (!wadah || typeof EVENT === "undefined") return;
+  if (!wadah) return;
+
+  /* data/event.js gagal dimuat atau isinya kosong: beri tahu, jangan biarkan halaman kosong */
+  var dataAda = typeof EVENT !== "undefined" && Array.isArray(EVENT);
+  if (!dataAda || EVENT.length === 0) {
+    var pesan = document.createElement("li");
+    pesan.className = "event-kosong";
+    pesan.innerHTML = dataAda
+      ? '<p class="event-kosong__judul">Belum ada event baru.</p><p class="event-kosong__teks">Rubah sedang menyiapkan hari-hari seru berikutnya. Mampir lagi nanti, ya!</p>'
+      : '<p class="event-kosong__judul">Daftar event belum bisa dimuat.</p><p class="event-kosong__teks">Coba muat ulang halaman ini.</p>';
+    wadah.appendChild(pesan);
+    return;
+  }
 
   var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
@@ -24,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var urutKalender = EVENT.slice().sort(function (a, b) { return a.bulan - b.bulan || a.hari - b.hari; });
 
   urutKalender.forEach(function (ev) {
-    var li = el("li", "event-card event-card--" + ev.kategori.toLowerCase());
+    var li = el("li", "event-card" + (ev === terdekat ? " event-card--dekat" : ""));
     li.id = ev.id;
     li.tabIndex = -1;
 

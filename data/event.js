@@ -79,14 +79,14 @@ const EVENT = [
     dasar: "Keppres Nomor 316 Tahun 1959"
   },
   {
-    /* Tahun dan tokoh pencanangan belum ketemu sumber resminya. Minta Divisi Riset cek. */
+    /* Tahun dan tokoh pencanangan (disebut 2003, masa Presiden Megawati) belum ketemu sumber resminya,
+       jadi belum ditampilkan. Kalau Divisi Riset sudah menemukan sumbernya, tambahkan ke isi dan kolom dasar. */
     id: "hari-gerakan-nasional-membaca",
     bulan: 11, hari: 12,
     kategori: "Literasi",
     nama: "Hari Gerakan Nasional Membaca",
     ringkas: "Hari untuk mengajak semua orang lebih sering membaca.",
-    isi: "Dicanangkan pada 12 November 2003 di masa Presiden Megawati Soekarnoputri sebagai komitmen nasional untuk menaikkan minat baca masyarakat.",
-    dasar: "Pencanangan 12 November 2003"
+    isi: "Diperingati setiap 12 November sebagai ajakan bersama untuk menaikkan minat baca masyarakat Indonesia, dimulai dari rumah, sekolah, dan perpustakaan."
   },
   {
     id: "hari-dongeng-nasional",
