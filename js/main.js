@@ -260,6 +260,29 @@ function pasangTema(tema) {
 
 pasangTema(document.documentElement.dataset.tema || "terang");
 
+/* Bingkai animasi ganti tema: lingkaran bertepi ombak yang meluas dari tombol tema.
+   Tepinya bergelombang dan ombaknya ikut berputar selama meluas, lalu merata menutup layar. */
+function gelombangTema(x, y, jari) {
+  const TITIK = 90, BINGKAI = 18, LEKUK = 9;
+  const akhir = jari * 1.15 + 40;
+  const bingkai = [];
+  for (let f = 0; f <= BINGKAI; f++) {
+    const t = f / BINGKAI;
+    const mulus = 1 - Math.pow(1 - t, 3);              /* cepat di awal, melambat di akhir */
+    const R = akhir * mulus;
+    const tinggi = Math.min(26, R * 0.12) * (1 - t * 0.6);
+    const fase = t * Math.PI * 3;
+    const titik = [];
+    for (let i = 0; i < TITIK; i++) {
+      const sudut = (i / TITIK) * Math.PI * 2;
+      const r = Math.max(0, R + tinggi * Math.sin(LEKUK * sudut + fase));
+      titik.push(`${(x + r * Math.cos(sudut)).toFixed(1)}px ${(y + r * Math.sin(sudut)).toFixed(1)}px`);
+    }
+    bingkai.push(`polygon(${titik.join(", ")})`);
+  }
+  return bingkai;
+}
+
 tombolTema.addEventListener("click", () => {
   const baru = document.documentElement.dataset.tema === "gelap" ? "terang" : "gelap";
   const akar = document.documentElement;
@@ -267,7 +290,7 @@ tombolTema.addEventListener("click", () => {
   const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (document.startViewTransition && !kurangiGerak) {
-    /* tema baru meluas melingkar dari tombol tema */
+    /* tema baru meluas seperti ombak dari tombol tema */
     const r = tombolTema.getBoundingClientRect();
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
     const jari = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -275,8 +298,8 @@ tombolTema.addEventListener("click", () => {
     const transisi = document.startViewTransition(ubah);
     transisi.ready.then(() => {
       akar.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] },
-        { duration: 550, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+        { clipPath: gelombangTema(x, y, jari) },
+        { duration: 750, easing: "linear", pseudoElement: "::view-transition-new(root)" }
       );
     }).catch(() => {});
     transisi.finished.finally(() => akar.classList.remove("tema-transisi"));
