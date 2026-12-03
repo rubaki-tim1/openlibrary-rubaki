@@ -80,7 +80,6 @@
 .book-grid--home { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1020px) {
   .home-grid { grid-template-columns: 1fr; }
-  .agenda-mini .empty { min-height: 260px; }
   .perks { grid-template-columns: repeat(2, 1fr); }
   .perks li + li { border-left: 0; }
   .perks li:nth-child(even) { border-left: 2px solid var(--sand-line); }
