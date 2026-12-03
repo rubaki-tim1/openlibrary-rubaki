@@ -292,6 +292,23 @@ input[aria-invalid="true"] { border-color: #B3261E; }
   opacity: 0; pointer-events: none; transition: opacity .2s;
 }
 .to-top.is-visible { opacity: 1; pointer-events: auto; }
+
+/* Tombol musik latar (dibuat oleh js/musik.js), di kiri bawah sebagai pasangan tombol ke atas */
+.musik-btn {
+  position: fixed; left: 18px; bottom: 18px; z-index: 40;
+  width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--blue-deep);
+  background: #fff; color: var(--blue-deep); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  transition: background .15s ease, transform .15s ease;
+}
+.musik-btn svg { width: 24px; height: 24px; }
+.musik-btn:hover { background: var(--sky); }
+.musik-btn:active { transform: translateY(2px); }
+.musik-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.musik-btn[aria-pressed="true"] { background: var(--orange-deep); border-color: var(--orange-deep); color: #fff; }
+.musik-btn[aria-pressed="true"]:hover { background: #A44A07; }
+.musik-btn:disabled { cursor: not-allowed; opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .musik-btn { transition: none; } }
 .to-top svg { width: 24px; height: 24px; }
 /* ---------- Dialog ---------- */
 .modal {
@@ -395,7 +412,7 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
   .form-row { grid-template-columns: 1fr; }
   .footer__inner { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .footer__brand { justify-self: center; }
-  .to-top { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .to-top, .musik-btn { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 380px) {
@@ -502,3 +519,6 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 [data-tema="gelap"] .footer { background: #16283F; }
 [data-tema="gelap"] .footer__wave { color: #16283F; }
 [data-tema="gelap"] .to-top { background: var(--paper); color: #CFE0F5; }
+[data-tema="gelap"] .musik-btn { background: var(--paper); color: #CFE0F5; }
+[data-tema="gelap"] .musik-btn:hover { background: #2C4560; }
+[data-tema="gelap"] .musik-btn[aria-pressed="true"] { background: var(--orange-deep); color: #fff; }
