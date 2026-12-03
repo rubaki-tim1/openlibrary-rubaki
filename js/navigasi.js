@@ -176,8 +176,19 @@
     }
   }
 
+  /* Ikon (<symbol>) yang dipakai halaman tujuan tapi tidak ada di halaman sekarang ikut disalin,
+     misalnya ikon perisai "Bebas Iklan dan Aman" yang hanya didefinisikan di Beranda. */
+  function salinIkon(doc) {
+    var wadah = document.querySelector("svg defs") || document.querySelector("svg");
+    if (!wadah) return;
+    doc.querySelectorAll("symbol[id]").forEach(function (sym) {
+      if (!document.getElementById(sym.id)) wadah.appendChild(document.importNode(sym, true));
+    });
+  }
+
   function pasangSekarang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat) {
     bersihkanHalaman();
+    salinIkon(doc);
 
     /* tukar isi */
     var mainLama = document.getElementById("main");
