@@ -544,7 +544,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .nav__link:active, .pill-link:active, .theme-btn:active, .musik-btn:active, .to-top:active, .pengumuman-info:active { transform: scale(.94); }
 
 /* ---------- Pergantian mode terang dan gelap ----------
-   Browser yang mendukung View Transitions: tema baru meluas melingkar dari tombol tema (js/main.js).
+   Browser yang mendukung View Transitions: tema baru meluas seperti ombak dari tombol tema (js/main.js).
    Browser lain: warna berubah halus dalam 0,35 detik. */
 html.tema-transisi::view-transition-old(root),
 html.tema-transisi::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
