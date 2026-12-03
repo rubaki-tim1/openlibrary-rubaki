@@ -262,8 +262,31 @@ pasangTema(document.documentElement.dataset.tema || "terang");
 
 tombolTema.addEventListener("click", () => {
   const baru = document.documentElement.dataset.tema === "gelap" ? "terang" : "gelap";
-  pasangTema(baru);
-  simpan.taruh("tema", baru);
+  const akar = document.documentElement;
+  const ubah = () => { pasangTema(baru); simpan.taruh("tema", baru); };
+  const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (document.startViewTransition && !kurangiGerak) {
+    /* tema baru meluas melingkar dari tombol tema */
+    const r = tombolTema.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const jari = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    akar.classList.add("tema-transisi");
+    const transisi = document.startViewTransition(ubah);
+    transisi.ready.then(() => {
+      akar.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {});
+    transisi.finished.finally(() => akar.classList.remove("tema-transisi"));
+  } else if (!kurangiGerak) {
+    akar.classList.add("tema-halus");
+    ubah();
+    setTimeout(() => akar.classList.remove("tema-halus"), 400);
+  } else {
+    ubah();
+  }
   toast(baru === "gelap" ? "Mode gelap aktif" : "Mode terang aktif");
 });
 

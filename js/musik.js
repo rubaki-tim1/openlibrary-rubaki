@@ -7,7 +7,7 @@
    - Browser tidak mengizinkan suara sebelum pengunjung berinteraksi. Kalau ditolak,
      musik mulai pada klik atau tombol keyboard pertama.
    - Pengunjung yang mematikan musik tidak diputarkan lagi (disimpan di localStorage).
-   - Musik dijeda saat tab tidak dilihat, lalu lanjut saat kembali. */
+   - Musik tetap berjalan saat pindah tab browser, tanpa jeda dan tanpa mulai ulang. */
 (function () {
   var SUMBER = "audio/latar.mp3?v=3"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
   /* file lagu sudah dilembutkan (nada tinggi diredam, kekerasan diratakan), volume ini menjaganya tetap di belakang */
@@ -116,11 +116,6 @@
     putar().catch(pasangPemicu);
   }
 
-  var jedaKarenaTab = false;
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden && !audio.paused) { audio.pause(); jedaKarenaTab = true; }
-    else if (!document.hidden && jedaKarenaTab) { jedaKarenaTab = false; putar().catch(function () {}); }
-  });
 
   audio.addEventListener("error", function () {
     lepasPemicu();

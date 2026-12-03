@@ -166,7 +166,17 @@
     }));
   }
 
+  /* isi lama memudar singkat ke isi baru kalau browser mendukung View Transitions */
   function pasang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat) {
+    var jalankan = function () { pasangSekarang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat); };
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(jalankan);
+    } else {
+      jalankan();
+    }
+  }
+
+  function pasangSekarang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat) {
     bersihkanHalaman();
 
     /* tukar isi */

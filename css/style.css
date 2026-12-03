@@ -125,7 +125,7 @@ main:focus { outline: none; }
   border-radius: 14px;
 }
 .nav__link svg { width: 22px; height: 22px; color: var(--blue); }
-.nav__link:hover { background: rgba(255, 255, 255, .6); }
+@media (hover: hover) { .nav__link:hover { background: rgba(255, 255, 255, .6); } }
 .nav__link[aria-current="page"] { color: #A44A07; }
 .nav__link[aria-current="page"] svg { color: var(--orange); }
 .nav__link[aria-current="page"]::after {
@@ -173,7 +173,7 @@ main:focus { outline: none; }
   background: var(--sky); color: var(--blue-deep); border-radius: 999px;
   font: 600 1rem var(--font-head); text-decoration: none;
 }
-.pill-link:hover { background: #C6E3F8; }
+@media (hover: hover) { .pill-link:hover { background: #C6E3F8; } }
 /* ---------- Kartu buku ---------- */
 .book-grid {
   display: grid; gap: 20px;
@@ -302,7 +302,7 @@ input[aria-invalid="true"] { border-color: #B3261E; }
   transition: background .15s ease, transform .15s ease;
 }
 .musik-btn svg { width: 24px; height: 24px; }
-.musik-btn:hover { background: var(--sky); }
+@media (hover: hover) { .musik-btn:hover { background: var(--sky); } }
 .musik-btn:active { transform: translateY(2px); }
 .musik-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .musik-btn[aria-pressed="true"] { background: var(--orange-deep); border-color: var(--orange-deep); color: #fff; }
@@ -437,7 +437,7 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
   background: var(--paper); color: var(--blue-deep);
 }
 .theme-btn svg { width: 24px; height: 24px; }
-.theme-btn:hover { background: var(--sky); }
+@media (hover: hover) { .theme-btn:hover { background: var(--sky); } }
 .theme-btn + .search-btn { margin-left: -12px; }
 
 @media (max-width: 760px) {
@@ -469,7 +469,7 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 [data-tema="gelap"] .brand__name .o,
 [data-tema="gelap"] .nav__link[aria-current="page"] { color: #F7A04B; }
 [data-tema="gelap"] .nav__link { color: #CFE0F5; }
-[data-tema="gelap"] .nav__link:hover { background: rgba(255, 255, 255, .08); }
+@media (hover: hover) { [data-tema="gelap"] .nav__link:hover { background: rgba(255, 255, 255, .08); } }
 @media (max-width: 760px) {
   [data-tema="gelap"] .topbar { background: #1A2636; }
 }
@@ -477,7 +477,7 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 /* Tombol, tautan, chip */
 [data-tema="gelap"] .btn--soft { color: #FFD2A6; }
 [data-tema="gelap"] .btn--soft:hover { background: #5A3920; }
-[data-tema="gelap"] .pill-link:hover { background: #2C4560; }
+@media (hover: hover) { [data-tema="gelap"] .pill-link:hover { background: #2C4560; } }
 [data-tema="gelap"] .chip--blue  { background: #1F3A5C; color: #CFE3FA; }
 [data-tema="gelap"] .chip--green { background: #24402A; color: #BFE3A8; }
 [data-tema="gelap"] .chip--gold  { background: #4A3A12; color: #F6DB8E; }
@@ -520,7 +520,7 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 [data-tema="gelap"] .footer__wave { color: #16283F; }
 [data-tema="gelap"] .to-top { background: var(--paper); color: #CFE0F5; }
 [data-tema="gelap"] .musik-btn { background: var(--paper); color: #CFE0F5; }
-[data-tema="gelap"] .musik-btn:hover { background: #2C4560; }
+@media (hover: hover) { [data-tema="gelap"] .musik-btn:hover { background: #2C4560; } }
 [data-tema="gelap"] .musik-btn[aria-pressed="true"] { background: var(--orange-deep); color: #fff; }
 
 /* Garis tipis di atas layar saat halaman baru sedang diambil (js/navigasi.js) */
@@ -532,3 +532,28 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 .pindah-garis.is-on { opacity: 1; animation: pindah-jalan 1.2s ease-out forwards; }
 @keyframes pindah-jalan { from { transform: scaleX(.05); } to { transform: scaleX(.85); } }
 @media (prefers-reduced-motion: reduce) { .pindah-garis.is-on { animation: none; transform: scaleX(1); } }
+
+/* ---------- Umpan balik klik yang bersih ----------
+   Sorotan biru bawaan browser HP saat mengetuk dimatikan, warna hover hanya untuk perangkat ber-kursor
+   (di HP warna hover suka "nyangkut" setelah diketuk), dan sebagai gantinya tombol mengecil sedikit saat ditekan.
+   Garis fokus keyboard (:focus-visible) tetap ada. */
+html { -webkit-tap-highlight-color: transparent; }
+.nav__link, .pill-link, .theme-btn, .search-btn, .musik-btn, .to-top, .pengumuman-info {
+  transition: background-color .2s ease, color .2s ease, transform .15s ease;
+}
+.nav__link:active, .pill-link:active, .theme-btn:active, .musik-btn:active, .to-top:active, .pengumuman-info:active { transform: scale(.94); }
+
+/* ---------- Pergantian mode terang dan gelap ----------
+   Browser yang mendukung View Transitions: tema baru meluas melingkar dari tombol tema (js/main.js).
+   Browser lain: warna berubah halus dalam 0,35 detik. */
+html.tema-transisi::view-transition-old(root),
+html.tema-transisi::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.tema-halus, html.tema-halus *, html.tema-halus *::before, html.tema-halus *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important;
+}
+/* pindah halaman (js/navigasi.js): isi lama memudar ke isi baru, singkat */
+html:not(.tema-transisi)::view-transition-old(root),
+html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) {
+  .nav__link:active, .pill-link:active, .theme-btn:active, .musik-btn:active, .to-top:active, .pengumuman-info:active { transform: none; }
+}

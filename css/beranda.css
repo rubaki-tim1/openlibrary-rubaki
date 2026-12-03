@@ -115,7 +115,7 @@
   background: #DCEFFC; color: #2F63A8; transition: background-color .15s;
 }
 .pengumuman-info svg { width: 24px; height: 24px; }
-.pengumuman-info:hover { background: #C6E3F8; }
+@media (hover: hover) { .pengumuman-info:hover { background: #C6E3F8; } }
 .pengumuman-info[aria-expanded="true"] { background: #B9D6F2; }
 .pengumuman-info:focus-visible { border-radius: 50%; outline: 3px solid var(--focus); outline-offset: 3px; }
 .pengumuman-isi { margin-top: 12px; padding: 14px 16px; background: var(--sand); border-radius: var(--r-md); display: grid; gap: 10px; overflow-wrap: anywhere; }
@@ -171,3 +171,16 @@
 .event-scroll::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 999px; }
 .event-scroll .event-mini-list li { scroll-snap-align: start; }
 @media (max-width: 599px) { .event-scroll { max-height: 300px; } }
+
+/* ---------- Urutan Beranda di HP dan tablet ----------
+   Di layar sampai 1020px, papan Pengumuman tampil paling atas, lalu sorotan, keunggulan, dan buku favorit.
+   Di laptop urutannya tetap seperti semula. */
+@media (max-width: 1020px) {
+  [data-halaman="beranda"] .halaman { display: flex; flex-direction: column; }
+  [data-halaman="beranda"] .halaman > .wrap,
+  [data-halaman="beranda"] .home-grid { display: contents; }
+  [data-halaman="beranda"] .panel--pengumuman { order: -1; width: min(1180px, 100% - 40px); margin: 20px auto 16px; }
+  [data-halaman="beranda"] .perks,
+  [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { width: min(1180px, 100% - 40px); margin-inline: auto; }
+  [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { margin-top: 24px; margin-bottom: 64px; }
+}
