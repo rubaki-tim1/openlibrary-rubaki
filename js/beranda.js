@@ -1,12 +1,12 @@
 /* =========================================================
    RUBAKI · js/beranda.js (halaman Beranda)
-   Isi: buku favorit, lanjut membaca, agenda singkat, carousel hero.
+   Isi: buku favorit, lanjut membaca, carousel hero.
    Fungsi umum (kartuBuku, kartuAgenda, state, dst.) ada di js/main.js.
    ========================================================= */
 
 function renderBeranda() {
   $("#homeBooks").innerHTML = BUKU.filter((b) => b.favorit).slice(0, 3).map(kartuBuku).join("");
-  renderAgendaMini();
+  
   renderLanjutBaca();
 }
 
@@ -19,20 +19,6 @@ function renderLanjutBaca() {
   tombol.textContent = "Lanjut Membaca";
   tombol.href = linkBaca(b.id);
   sampul.innerHTML = sampulSVG(b.id, b.judul);
-}
-
-function renderAgendaMini() {
-  const { mendatang } = urutAgenda();
-  const box = $("#homeAgenda");
-  if (!mendatang.length) {
-    box.innerHTML = `<div class="empty">${ilustrasiKalender}
-      <p class="empty__title">Belum ada agenda untuk saat ini~</p>
-      <p class="empty__text">Kegiatan baru akan muncul di sini.</p>
-      <a class="pill-link" href="agenda.html">Buka halaman agenda</a></div>`;
-    return;
-  }
-  box.innerHTML = mendatang.slice(0, 2).map((a) => kartuAgenda(a)).join("") +
-    `<a class="pill-link link-all" href="agenda.html">Semua agenda (${mendatang.length})</a>`;
 }
 
 /* ---------- Carousel hero ---------- */
