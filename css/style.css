@@ -589,7 +589,7 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 .rs-kepala { transform-origin: 110px 150px; }
 .rs-tangan, .rs-lengan { transform-origin: 160px 178px; }
 .rs-telinga { transform-origin: 150px 50px; }
-.rs-balon { transform-origin: 0px 82px; }
+/* titik asal animasi balon diatur di js/rubah.js, tepat di ujung ekornya */
 
 @media (prefers-reduced-motion: no-preference) {
   .rubah-sapa.menyapa .rs-kepala { animation: rs-kepala 2.8s ease-in-out both; }
