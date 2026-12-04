@@ -108,15 +108,15 @@
       <div class="wrap page">
         <header class="page__head">
           <h1 class="plank plank--lg" id="kol-title"><svg aria-hidden="true"><use href="#i-book"/></svg>Koleksi Buku</h1>
-          <p class="page__lead">Cari buku, pilih kategori, lalu tandai yang kamu suka dengan tombol hati.</p>
+          <p class="page__lead">Cari buku, pilih kategori atau jenjang, lalu tandai yang kamu suka dengan tombol hati.</p>
         </header>
 
         <div class="toolbar">
           <div class="field field--search">
-            <label for="kolSearch">Cari judul atau isi</label>
+            <label for="cari">Cari judul atau penulis</label>
             <div class="input-ic">
               <svg aria-hidden="true"><use href="#i-search"/></svg>
-              <input id="kolSearch" type="search" placeholder="contoh: planet, kancil" autocomplete="off">
+              <input id="cari" type="search" placeholder="contoh: kancil, planet" autocomplete="off">
             </div>
           </div>
           <div class="field">
@@ -127,9 +127,11 @@
               <option value="fav">Favoritku dulu</option>
             </select>
           </div>
+          <button type="button" class="btn btn--soft" id="kolReset" data-reset>Atur Ulang</button>
         </div>
 
         <div class="chips" role="group" aria-label="Filter kategori" id="kolChips"></div>
+        <div class="chips" role="group" aria-label="Filter jenjang" id="kolJenjang"></div>
         <p class="result-count" id="kolCount" aria-live="polite"></p>
         <div class="book-grid" id="kolGrid"></div>
       </div>
