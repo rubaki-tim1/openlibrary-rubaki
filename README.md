@@ -4,38 +4,40 @@
   </a>
 </p>
 
-<p align="center"><a href="https://rubaki-tim1.github.io/openlibrary-rubaki/"><b>🦊 Buka website RUBAKI</b></a></p>
+<p align="center"><a href="https://rubaki-tim1.github.io/openlibrary-rubaki/"><b>Buka website RUBAKI</b></a></p>
 
 # RUBAKI (Ruang Baca Kita)
 
-Website open library bacaan anak, mini project Jaringan Komputer dan Desain Web, Tim 1.
+RUBAKI adalah ruang baca daring untuk anak. Cerita bisa dibaca langsung di browser, gratis, tanpa iklan, dan tanpa perlu membuat akun. Si rubah yang membawa buku menemani anak dari halaman Beranda sampai halaman terakhir cerita.
 
-Lihat web-nya di [rubaki-tim1.github.io/openlibrary-rubaki](https://rubaki-tim1.github.io/openlibrary-rubaki/), atau klik banner di atas.
+Website ini dibuat oleh Tim 1 sebagai mini project mata kuliah Jaringan Komputer dan Desain Web, Program Studi Ilmu Perpustakaan dan Informasi Islam, UIN Sunan Gunung Djati Bandung.
 
-## Pembagian file
+## Yang bisa dilakukan di RUBAKI
 
-Satu orang cuma mengubah file bagiannya sendiri, biar nggak saling timpa.
+- Membaca cerita halaman demi halaman, dari dongeng, sains, ensiklopedia, sampai cerita bergambar
+- Mencari dan menyaring buku berdasarkan kategori dan usia pembaca
+- Menyimpan buku favorit dan melihat sejauh mana sebuah buku sudah dibaca
+- Melihat jadwal event hari besar nasional dan pengumuman terbaru
+- Membaca panduan memilih bacaan untuk orang tua dan guru
+- Memakai mode gelap dan musik latar yang bisa dimatikan
 
-| Bagian | File yang boleh diubah |
+Favorit dan progres membaca disimpan di browser masing-masing pengunjung, jadi tidak ada data yang dikirim ke server.
+
+## Halaman
+
+| Halaman | Isi |
 |---|---|
-| Beranda | `index.html`, `css/beranda.css`, `js/beranda.js` |
-| Katalog dan Pencarian | `koleksi.html`, `css/koleksi.css`, `js/koleksi.js` |
-| Detail Koleksi (halaman baca) | `detail.html`, `css/detail.css`, `js/detail.js` |
-| Panduan, Kontributor, Agenda, Tentang | `panduan.html`, `kontributor.html`, `agenda.html`, `tentang.html` beserta CSS dan JS-nya |
-| Data Buku, Sampul, dan Agenda | `data/buku.js`, `data/agenda.js`, `img/sampul/` |
-| CSS Global (Hanifa) | `css/style.css`, `js/main.js`, `DESIGN.md` |
+| [Beranda](https://rubaki-tim1.github.io/openlibrary-rubaki/) | Sorotan, buku favorit, dan pengumuman |
+| [Koleksi](https://rubaki-tim1.github.io/openlibrary-rubaki/koleksi.html) | Semua buku beserta pencarian dan filter |
+| [Event](https://rubaki-tim1.github.io/openlibrary-rubaki/event.html) | Hari besar nasional sepanjang tahun |
+| [Panduan](https://rubaki-tim1.github.io/openlibrary-rubaki/panduan.html) | Tips untuk orang tua dan guru |
+| [Kontributor](https://rubaki-tim1.github.io/openlibrary-rubaki/kontributor.html) | Anggota tim yang membuat RUBAKI |
+| [Tentang](https://rubaki-tim1.github.io/openlibrary-rubaki/tentang.html) | Jam buka, aturan ruang baca, dan tanya jawab |
 
-Navbar, footer, dialog detail buku, dan dialog pencarian di tiap halaman udah jadi, jangan diubah. Bagian yang boleh kamu ubah ada di dalam `<main>`, ditandai komentar `ISI HALAMAN`.
+## Dibuat dengan
 
-Fungsi umum (kartu buku, favorit, dialog detail, pencarian, toast) ada di `js/main.js`. Script halaman kamu tinggal memakainya. Halaman baca dibuka lewat `detail.html?id=<id buku>`, misalnya `detail.html?id=kancil`.
+HTML, CSS, dan JavaScript tanpa framework, di-hosting gratis lewat GitHub Pages.
 
-## Cara ngerjain
+## Untuk anggota tim
 
-1. Buka file halaman kamu di repo ini, salin isinya
-2. Buka chat AI, lampirin `css/style.css` dan `js/main.js`, tempel isi file halaman kamu (warna dan komponen terbaru ada di `css/style.css`)
-3. Minta AI ngisi bagian `<main>` sesuai tugas kamu, tanpa ngubah navbar, footer, dan bagian `<head>`
-4. Download hasilnya, terus upload ke repo ini (Add file, Upload files) dengan nama file yang sama persis
-
-## Cara ngetes di laptop
-
-Download repo (Code, Download ZIP), ekstrak, lalu buka `index.html` di browser.
+Pembagian file dan cara mengubah halaman ada di [PANDUAN-TIM.md](PANDUAN-TIM.md).
