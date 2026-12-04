@@ -173,14 +173,14 @@
 @media (max-width: 599px) { .event-scroll { max-height: 300px; } }
 
 /* ---------- Urutan Beranda di HP dan tablet ----------
-   Di layar sampai 1020px, papan Pengumuman tampil tepat di bawah slider, lalu keunggulan dan buku favorit.
+   Di layar sampai 1020px, keunggulan RUBAKI tampil tepat di bawah slider, lalu papan Pengumuman dan buku favorit.
    Di laptop urutannya tetap seperti semula. */
 @media (max-width: 1020px) {
   [data-halaman="beranda"] .halaman { display: flex; flex-direction: column; }
   [data-halaman="beranda"] .halaman > .wrap,
   [data-halaman="beranda"] .home-grid { display: contents; }
-  [data-halaman="beranda"] .panel--pengumuman { order: 1; width: min(1180px, 100% - 40px); margin: 24px auto 0; }
-  [data-halaman="beranda"] .perks { order: 2; }
+  [data-halaman="beranda"] .panel--pengumuman { order: 2; width: min(1180px, 100% - 40px); margin: 24px auto 0; }
+  [data-halaman="beranda"] .perks { order: 1; }
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { order: 3; }
   [data-halaman="beranda"] .perks,
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { width: min(1180px, 100% - 40px); margin-inline: auto; }
