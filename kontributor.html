@@ -309,10 +309,10 @@
        Memakai properti scale (bukan transform), jadi tidak bentrok dengan
        naiknya kartu saat hover maupun animasi avatar di dalamnya. */
     .kontributor .kartu-orang { cursor: pointer; }
-    .kontributor .kartu-orang.pop { animation: kartu-pop .32s cubic-bezier(.34, 1.56, .64, 1); }
+    .kontributor .kartu-orang.pop { animation: kartu-pop .4s cubic-bezier(.4, 0, .2, 1); }
     @keyframes kartu-pop {
       0%   { scale: 1; }
-      40%  { scale: 1.035; }
+      35%  { scale: 1.015; }
       100% { scale: 1; }
     }
 
@@ -392,6 +392,7 @@ var WARNA_HOODIE = {
     {
       nama: "Zahra Fadhilatunnisa",
       peran: "Ketua",
+      jabatan: "Pimpinan", // tulisan di badge, menggantikan "Ketua"
       divisi: "Pimpinan Project",
       foto: "01-zahra.png"
     },
@@ -582,7 +583,7 @@ var WARNA_HOODIE = {
         if (a.peran === "Ketua") {
           var b = document.createElement("span");
           b.className = "badge-ketua";
-          b.textContent = "Ketua";
+          b.textContent = a.jabatan || "Ketua";
           li.appendChild(b);
         }
         // Efek 3D: avatar miring mengikuti kursor (mouse saja,
