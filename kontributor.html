@@ -305,80 +305,15 @@
       }
     }
 
-    /* ===== Tombol kartu =====
-       Seluruh kartu bisa diklik/diketuk untuk membuka popup info.
-       Tombolnya transparan menutupi kartu; avatar dan nama tetap terlihat. */
-    .kontributor .kartu-buka {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--radius-kartu);
-      background: transparent;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .kontributor .kartu-buka:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 3px;
-    }
-
-    /* ===== Popup info anggota ===== */
-    .kontributor .modal--orang {
-      width: min(420px, 100% - 24px);
-      padding: 0;
-      overflow: hidden;
-    }
-    .kontributor .info-ava {
-      position: relative;
-      height: 190px;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-    }
-    .kontributor .info-ava img {
-      width: 168px;
-      height: 202px;
-      margin-bottom: -14px;
-      object-fit: contain;
-      object-position: center bottom;
-      filter: drop-shadow(0 6px 8px rgba(73, 53, 31, 0.22));
-      animation: ava-melayang 3.4s ease-in-out infinite alternate;
-    }
-    .kontributor .info-isi {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 20px 24px 24px;
-    }
-    .kontributor .info-isi h2 {
-      font-size: 1.5rem;
-      line-height: 1.2;
-      text-wrap: balance;
-    }
-    .kontributor .info-peran {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      color: var(--ink-soft);
-    }
-    .kontributor .info-peran svg {
-      width: 22px;
-      height: 22px;
-      flex: none;
-    }
-    .kontributor .info-desc { margin: 0; color: var(--ink-soft); }
-    .kontributor .modal--orang .modal__close {
-      z-index: 2;
-      background: rgba(255, 255, 255, 0.8);
-      color: var(--cokelat);
+    /* ===== Efek pop saat kartu diklik/diketuk =====
+       Memakai properti scale (bukan transform), jadi tidak bentrok dengan
+       naiknya kartu saat hover maupun animasi avatar di dalamnya. */
+    .kontributor .kartu-orang { cursor: pointer; }
+    .kontributor .kartu-orang.pop { animation: kartu-pop .4s cubic-bezier(.4, 0, .2, 1); }
+    @keyframes kartu-pop {
+      0%   { scale: 1; }
+      35%  { scale: 1.015; }
+      100% { scale: 1; }
     }
 
     /* ===== Mode gelap ===== */
@@ -389,7 +324,6 @@
     [data-tema="gelap"] .kontributor .hd-abu    { background: #34333B; }
     [data-tema="gelap"] .kontributor .hd-biru   { background: #1F3A52; }
     [data-tema="gelap"] .kontributor .ikon-besar { opacity: 0.16; }
-    [data-tema="gelap"] .kontributor .modal--orang .modal__close { background: rgba(0, 0, 0, 0.45); color: #F5E8D8; }
     [data-tema="gelap"] .kontributor .avatar-orang { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
     [data-tema="gelap"] .kontributor .kartu-orang.nongol .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
     @media (hover: hover) and (pointer: fine) {
@@ -401,9 +335,8 @@
        Tidak melayang, tidak nongol, tidak miring, kartu tidak naik. */
     @media (prefers-reduced-motion: reduce) {
       .kontributor .kartu-orang,
-      .kontributor .avatar-orang,
-      .kontributor .info-ava img,
-      .kontributor .modal--orang[open] {
+      .kontributor .kartu-orang.pop,
+      .kontributor .avatar-orang {
         animation: none;
         transition: none;
       }
@@ -426,18 +359,6 @@
         <p class="page__lead">Kenalan sama Tim 1, orang-orang di balik RUBAKI.</p>
       </header>
       <div id="daftar-kontributor"></div>
-
-      <!-- Popup info anggota, diisi script saat kartu diklik/diketuk -->
-      <dialog class="modal modal--orang" id="infoOrang" aria-labelledby="infoNama">
-        <button type="button" class="modal__close" data-close aria-label="Tutup info anggota"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-        <div class="info-ava" id="infoAva"><img id="infoFoto" src="" alt=""></div>
-        <div class="info-isi">
-          <h2 id="infoNama"></h2>
-          <span class="badge-ketua" id="infoKetua" hidden>Ketua</span>
-          <p class="info-peran" id="infoPeran"></p>
-          <p class="info-desc" id="infoDesc"></p>
-        </div>
-      </dialog>
     </div>
   </section>
 
@@ -471,6 +392,7 @@ var WARNA_HOODIE = {
     {
       nama: "Zahra Fadhilatunnisa",
       peran: "Ketua",
+      jabatan: "Pimpinan", // tulisan di badge, menggantikan "Ketua"
       divisi: "Pimpinan Project",
       foto: "01-zahra.png"
     },
@@ -589,36 +511,16 @@ var WARNA_HOODIE = {
 
     if (!root) return;
 
+    var jenisSentuh = "mouse";
     function tutupSemua() {
       root.querySelectorAll(".kartu-orang.nongol").forEach(function (k) {
         k.classList.remove("nongol");
       });
     }
-
-    // ----- Popup info anggota -----
-    var dlg = document.getElementById("infoOrang");
-    function bukaInfo(a, d, li) {
-      var warna = WARNA_HOODIE[a.foto] || "biru";
-      document.getElementById("infoAva").className = "info-ava hd-" + warna;
-      var foto = document.getElementById("infoFoto");
-      foto.src = "img/" + a.foto;
-      foto.alt = "Avatar " + a.nama;
-      document.getElementById("infoNama").textContent = a.nama;
-      document.getElementById("infoKetua").hidden = a.peran !== "Ketua";
-      var peran = document.getElementById("infoPeran");
-      peran.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + IKON[d.ikon] + "</svg>";
-      peran.appendChild(document.createTextNode(d.nama));
-      document.getElementById("infoDesc").textContent = d.desc;
-      // Avatar di kartu tetap nongol selama popup terbuka
-      tutupSemua();
-      li.classList.add("nongol");
-      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
-    }
-    if (dlg) {
-      dlg.addEventListener("close", tutupSemua);
-      // Klik di luar kotak popup menutup popup
-      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    }
+    // Ketuk di luar kartu juga mengembalikan avatar
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest || !e.target.closest(".kartu-orang")) tutupSemua();
+    });
 
     DIVISI.forEach(function (d) {
       var sec = document.createElement("section");
@@ -681,7 +583,7 @@ var WARNA_HOODIE = {
         if (a.peran === "Ketua") {
           var b = document.createElement("span");
           b.className = "badge-ketua";
-          b.textContent = "Ketua";
+          b.textContent = a.jabatan || "Ketua";
           li.appendChild(b);
         }
         // Efek 3D: avatar miring mengikuti kursor (mouse saja,
@@ -699,15 +601,21 @@ var WARNA_HOODIE = {
           img.style.setProperty("--rx", "0deg");
         });
 
-        // Seluruh kartu adalah tombol: klik (laptop) atau ketuk (HP)
-        // membuka popup info. Di HP avatar ikut nongol saat diketuk.
-        var tombol = document.createElement("button");
-        tombol.type = "button";
-        tombol.className = "kartu-buka";
-        tombol.setAttribute("aria-haspopup", "dialog");
-        tombol.setAttribute("aria-label", "Lihat info " + a.nama);
-        tombol.addEventListener("click", function () { bukaInfo(a, d, li); });
-        li.appendChild(tombol);
+        // Klik atau ketuk: kartu "pop" membesar tipis lalu kembali
+        li.addEventListener("animationend", function (e) {
+          if (e.animationName === "kartu-pop") li.classList.remove("pop");
+        });
+        // Ketuk di HP: avatar nongol, ketuk lagi untuk kembali
+        li.addEventListener("pointerdown", function (e) { jenisSentuh = e.pointerType; });
+        li.addEventListener("click", function () {
+          li.classList.remove("pop");
+          void li.offsetWidth; // mulai ulang animasi kalau diklik berturut-turut
+          li.classList.add("pop");
+          if (jenisSentuh === "mouse") return; // di laptop cukup hover
+          var buka = !li.classList.contains("nongol");
+          tutupSemua();
+          if (buka) li.classList.add("nongol");
+        });
 
         ul.appendChild(li);
       });
