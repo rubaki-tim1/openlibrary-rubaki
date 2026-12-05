@@ -213,7 +213,7 @@ function kartuKoleksi(b) {
       <h3 class="book__title">${esc(b.judul)}</h3>
       ${infoMeta ? `<p class="book__meta">${esc(infoMeta)}</p>` : ""}
       <div class="book__foot">
-        <span class="chip ${kat.cls}">${esc(kat.label)}</span>
+        <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
         <button type="button" class="book__open" data-detail="${esc(b.id)}" aria-label="Buka detail ${esc(b.judul)}">
           <svg aria-hidden="true"><use href="#i-arrow"/></svg>
         </button>

@@ -83,7 +83,7 @@ function kartuBuku(b) {
       <h3 class="book__title">${esc(b.judul)}</h3>
       ${progres}
       <div class="book__foot">
-        <span class="chip ${kat.cls}">${kat.label}</span>
+        <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
         <button type="button" class="book__open" data-detail="${b.id}" aria-label="Buka detail ${esc(b.judul)}">
           <svg aria-hidden="true"><use href="#i-arrow"/></svg>
         </button>
