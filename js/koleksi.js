@@ -3,9 +3,6 @@
    Bisa dibuka dengan filter langsung, misalnya koleksi.html?kategori=dongeng&usia=B1
    ========================================================= */
 
-const SHEET_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSih-gN1_tyxEibNbF837uvWVHGIBsfRPh4Xv-FMPWe9ZrEYRTTuRoU2-CWdvCNuUT43cQvWWHT4EYm/pub?output=csv";
-
 const KATEGORI_KOLEKSI = {
   dongeng: { label: "Dongeng", cls: "chip--blue" },
   "cerita-rakyat": { label: "Cerita Rakyat", cls: "chip--gold" },
@@ -57,49 +54,6 @@ function sampulHTML(b) {
     return `<img src="${esc(b.sampul)}" alt="Sampul ${esc(b.judul)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`;
   }
   return `<span style="display:grid;place-items:center;width:100%;height:100%;padding:12px;background:var(--sand);color:var(--ink);font:600 .95rem var(--font-head);text-align:center">${esc(b.judul)}</span>`;
-}
-
-/* ---------- Parser CSV murni JavaScript vanilla (RFC 4180) ---------- */
-function parseCSV(text) {
-  const bersih = String(text || "").replace(/^\uFEFF/, "");
-  const rows = [];
-  let row = [];
-  let cur = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < bersih.length; i++) {
-    const ch = bersih[i];
-    if (inQuotes) {
-      if (ch === '"' && bersih[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cur += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        row.push(cur);
-        cur = "";
-      } else if (ch === "\r" || ch === "\n") {
-        if (ch === "\r" && bersih[i + 1] === "\n") i++;
-        row.push(cur);
-        rows.push(row);
-        row = [];
-        cur = "";
-      } else {
-        cur += ch;
-      }
-    }
-  }
-  if (cur.length > 0 || row.length > 0) {
-    row.push(cur);
-    rows.push(row);
-  }
-  return rows;
 }
 
 function formatLabelKategori(slug) {
@@ -193,6 +147,23 @@ function renderChips() {
     .join("");
 }
 
+/* Bar progres membaca, hanya untuk buku yang bisa dibaca di RUBAKI dan sudah pernah dibuka */
+function barProgres(b) {
+  const hal = state.progres[b.id];
+  const total = b.halaman.length;
+  if (!total || hal === undefined) return "";
+  const selesai = hal >= total;
+  const persen = selesai ? 100 : Math.round(((hal + 1) / total) * 100);
+  const teks = selesai ? "Selesai dibaca" : `Halaman ${hal + 1} dari ${total}`;
+  return `
+      <div class="progres-baca${selesai ? " progres-baca--selesai" : ""}">
+        <div class="progres-baca__teks"><span>${teks}</span><b>${persen}%</b></div>
+        <div class="progres-baca__jalur" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${persen}" aria-label="Progres membaca ${esc(b.judul)}">
+          <span style="width:${persen}%"></span>
+        </div>
+      </div>`;
+}
+
 function kartuKoleksi(b) {
   const kat = KATEGORI_KOLEKSI[b.kategori] || {
     label: b.kategori || "Lainnya",
@@ -212,6 +183,7 @@ function kartuKoleksi(b) {
       </div>
       <h3 class="book__title">${esc(b.judul)}</h3>
       ${infoMeta ? `<p class="book__meta">${esc(infoMeta)}</p>` : ""}
+      ${barProgres(b)}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
         <button type="button" class="book__open" data-detail="${esc(b.id)}" aria-label="Buka detail ${esc(b.judul)}">
@@ -312,7 +284,13 @@ function lengkapiModalBuku(id) {
   $("#bmSyn").textContent = b.abstrak || "Ringkasan buku belum tersedia.";
 
   const btnBaca = $("#bmRead");
-  if (b.tautan) {
+  if (b.halaman.length) {
+    const hal = state.progres[b.id];
+    btnBaca.removeAttribute("target");
+    btnBaca.removeAttribute("rel");
+    btnBaca.href = linkBaca(b.id);
+    btnBaca.textContent = hal !== undefined && hal > 0 && hal < b.halaman.length ? `Lanjut Halaman ${hal + 1}` : "Baca Sekarang";
+  } else if (b.tautan) {
     btnBaca.href = b.tautan;
     btnBaca.target = "_blank";
     btnBaca.rel = "noopener noreferrer";
@@ -330,10 +308,12 @@ async function muatDataBuku() {
   kol.pesanError = "";
   renderKoleksi();
   try {
-    const res = await fetch(SHEET_CSV_URL);
+    const [res, halamanBuku] = await Promise.all([fetch(SHEET_CSV_URL), muatHalamanSheet()]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const csvText = await res.text();
     const daftar = csvKeBuku(csvText);
+    /* buku yang isinya sudah diketik di sheet "Halaman" dibaca langsung di RUBAKI */
+    daftar.forEach((b) => { if (halamanBuku[b.id]) b.halaman = halamanBuku[b.id]; });
     /* pengunjung sudah pindah ke halaman lain sebelum data selesai dimuat */
     if (document.body.getAttribute("data-halaman") !== "koleksi") return;
     BUKU.length = 0;

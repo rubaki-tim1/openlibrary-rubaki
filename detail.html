@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=3">
-  <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/detail.css?v=2">
 </head>
 <body data-halaman="detail">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -113,20 +113,26 @@
             <button type="button" class="icon-btn" id="fontUp" aria-label="Perbesar tulisan">A+</button>
           </div>
         </div>
-        <article class="reader__card">
-          <div class="reader__art" id="rdArt" aria-hidden="true"></div>
-          <div class="reader__body">
-            <p class="reader__meta" id="rdMeta"></p>
-            <h1 class="reader__title" id="rd-title"></h1>
-            <div class="reader__text" id="rdText" aria-live="polite"></div>
-            <div class="progress" aria-hidden="true"><span id="rdBar"></span></div>
-            <div class="reader__nav">
-              <button type="button" class="btn btn--soft" id="rdPrev"><svg aria-hidden="true"><use href="#i-back"/></svg>Sebelumnya</button>
-              <span class="reader__page" id="rdPage"></span>
-              <button type="button" class="btn btn--primary" id="rdNext">Berikutnya<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <article class="flip" aria-labelledby="rd-title">
+          <div class="flip__head">
+            <div>
+              <p class="reader__meta" id="rdMeta"></p>
+              <h1 class="reader__title" id="rd-title">Memuat buku…</h1>
             </div>
-            <p class="hint">Bisa juga pakai tombol panah kiri dan kanan di keyboard.</p>
+            <span class="flip__status" id="rdStatus"></span>
           </div>
+          <div class="flip__buku" id="rdBuku">
+            <div class="flip__hal flip__hal--kiri" id="rdKiri"></div>
+            <div class="flip__hal flip__hal--kanan" id="rdKanan"></div>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="rdBar"></span></div>
+          <div class="reader__nav">
+            <button type="button" class="btn btn--soft" id="rdPrev"><svg aria-hidden="true"><use href="#i-back"/></svg>Sebelumnya</button>
+            <span class="reader__page" id="rdPage" aria-live="polite"></span>
+            <button type="button" class="btn btn--primary" id="rdNext">Berikutnya<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="hint" id="rdSumber"></p>
+          <p class="hint">Bisa juga pakai tombol panah kiri dan kanan di keyboard, atau geser halaman di layar sentuh.</p>
         </article>
       </div>
     </section>
@@ -182,7 +188,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/buku.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/detail.js" defer></script>
+  <script src="js/main.js?v=2" defer></script>
+  <script src="js/detail.js?v=2" defer></script>
 </body>
 </html>

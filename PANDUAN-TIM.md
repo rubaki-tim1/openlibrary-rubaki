@@ -29,3 +29,21 @@ Fungsi umum (kartu buku, favorit, dialog detail, pencarian, toast) ada di `js/ma
 ## Cara ngetes di laptop
 
 Download repo (Code, Download ZIP), ekstrak, lalu buka `index.html` di browser.
+
+## Menambah isi buku supaya bisa dibaca di RUBAKI (buku flip)
+
+Buku di Koleksi defaultnya membuka tautan sumber asli. Kalau isi halamannya diketik di sheet **Halaman** (spreadsheet "open_library_final_diperbaiki"), buku itu dibaca langsung di RUBAKI sebagai buku flip dan progres bacanya tersimpan.
+
+Satu baris = satu halaman buku:
+
+| Kolom | Isi |
+|---|---|
+| `id_buku` | sama persis dengan kolom `id` di sheet Koleksi, misalnya `aku-sayang-ibu` |
+| `nomor` | urutan halaman: 1, 2, 3, … |
+| `teks` | teks cerita di halaman itu |
+| `gambar` | alamat gambar lengkap (`https://…`), boleh dikosongkan |
+
+Catatan:
+- Tulis alamat lengkap sebagai teks biasa, jangan pakai hyperlink di atas judul, karena hyperlink tidak terbaca situs.
+- Cantumkan sumber dan lisensi buku di sheet Koleksi. Buku CC BY-NC boleh dipakai di RUBAKI karena nonkomersial.
+- Perubahan di spreadsheet muncul di situs setelah beberapa menit.

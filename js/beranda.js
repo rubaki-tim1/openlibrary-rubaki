@@ -11,8 +11,22 @@ function renderBeranda() {
 }
 
 function renderLanjutBaca() {
-  const b = cariBuku(state.terakhir);
   const teks = $("#resumeText"), tombol = $("#resumeBtn"), sampul = $("#resumeCover");
+  let b = cariBuku(state.terakhir);
+  /* buku dari spreadsheet tidak ada di data/buku.js; ringkasannya disimpan saat dibaca */
+  const info = simpan.ambil("terakhirInfo", null);
+  if (!b && info && info.id === state.terakhir) {
+    const hal = Math.min(state.progres[info.id] ?? 0, info.total);
+    teks.textContent = hal >= info.total
+      ? `${info.judul} sudah selesai dibaca. Mau baca lagi?`
+      : `${info.judul}, halaman ${hal + 1} dari ${info.total}. Yuk lanjutkan!`;
+    tombol.textContent = hal >= info.total ? "Baca Lagi" : "Lanjut Membaca";
+    tombol.href = linkBaca(info.id);
+    sampul.innerHTML = info.sampul
+      ? `<img src="${esc(info.sampul)}" alt="" style="width:100%;height:100%;object-fit:cover">`
+      : sampulSVG(info.id, info.judul);
+    return;
+  }
   if (!b) { sampul.innerHTML = sampulSVG("kancil", "Petualangan Si Kancil"); return; }
   const hal = Math.min(state.progres[b.id] ?? 0, b.halaman.length - 1);
   teks.textContent = `${b.judul}, halaman ${hal + 1} dari ${b.halaman.length}. Yuk lanjutkan!`;

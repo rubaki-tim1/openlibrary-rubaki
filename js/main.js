@@ -35,6 +35,84 @@ const hariIni = () => tanggalLokal(new Date());
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const linkBaca = (id) => "detail.html?id=" + encodeURIComponent(id);
 
+/* ---------- Data dari spreadsheet tim (dipakai Koleksi dan halaman baca) ---------- */
+const SHEET_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSih-gN1_tyxEibNbF837uvWVHGIBsfRPh4Xv-FMPWe9ZrEYRTTuRoU2-CWdvCNuUT43cQvWWHT4EYm/pub?output=csv";
+/* Sheet "Halaman": satu baris per halaman buku (id_buku, nomor, teks, gambar). */
+const HALAMAN_CSV_URL = SHEET_CSV_URL.replace("output=csv", "gid=1846203517&single=true&output=csv");
+
+/* ---------- Parser CSV murni JavaScript vanilla (RFC 4180) ---------- */
+function parseCSV(text) {
+  const bersih = String(text || "").replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [];
+  let cur = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < bersih.length; i++) {
+    const ch = bersih[i];
+    if (inQuotes) {
+      if (ch === '"' && bersih[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        row.push(cur);
+        cur = "";
+      } else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && bersih[i + 1] === "\n") i++;
+        row.push(cur);
+        rows.push(row);
+        row = [];
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+  }
+  if (cur.length > 0 || row.length > 0) {
+    row.push(cur);
+    rows.push(row);
+  }
+  return rows;
+}
+
+/* Ubah teks CSV jadi daftar objek berdasarkan baris judul kolom. */
+function csvKeObjek(teks) {
+  const rows = parseCSV(teks);
+  if (!rows.length) return [];
+  const keys = rows[0].map((k) => k.trim());
+  return rows.slice(1)
+    .filter((r) => r.some((c) => c.trim() !== ""))
+    .map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? "").trim()])));
+}
+
+/* Ambil isi halaman semua buku dari sheet "Halaman".
+   Hasilnya { idBuku: [{ teks, gambar }, ...] } urut sesuai kolom nomor.
+   Kalau gagal dimuat, hasilnya kosong dan buku tetap memakai tautan sumber asli. */
+async function muatHalamanSheet() {
+  try {
+    const res = await fetch(HALAMAN_CSV_URL);
+    if (!res.ok) return {};
+    const peta = {};
+    csvKeObjek(await res.text()).forEach((r) => {
+      if (!r.id_buku || (!r.teks && !r.gambar)) return;
+      (peta[r.id_buku] = peta[r.id_buku] || []).push({ nomor: parseFloat(r.nomor) || 0, teks: r.teks || "", gambar: r.gambar || "" });
+    });
+    Object.values(peta).forEach((d) => d.sort((a, b) => a.nomor - b.nomor));
+    return peta;
+  } catch {
+    return {};
+  }
+}
+
 /* Halaman bisa mendaftarkan fungsi gambar ulang di sini.
    Dipanggil setiap kali favorit berubah, misalnya supaya ikon hati di grid ikut berganti. */
 const RUBAKI = { saatFavoritBerubah: null };
