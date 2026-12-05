@@ -334,6 +334,8 @@ async function muatDataBuku() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const csvText = await res.text();
     const daftar = csvKeBuku(csvText);
+    /* pengunjung sudah pindah ke halaman lain sebelum data selesai dimuat */
+    if (document.body.getAttribute("data-halaman") !== "koleksi") return;
     BUKU.length = 0;
     BUKU.push(...daftar);
     kol.status = "ready";

@@ -52,8 +52,19 @@
     return hasil;
   }
 
+  /* Salinan daftar buku bawaan (data/buku.js). Halaman Koleksi mengganti isi BUKU dengan data
+     dari spreadsheet, jadi saat pindah halaman isinya dikembalikan ke semula. Tanpa ini,
+     "Buku Favorit" dan "Lanjut Membaca" di Beranda kosong setelah membuka Koleksi. */
+  var bukuAsli = (typeof BUKU !== "undefined" && Array.isArray(BUKU)) ? BUKU.slice() : null;
+  function kembalikanBuku() {
+    if (!bukuAsli || typeof BUKU === "undefined") return;
+    BUKU.length = 0;
+    Array.prototype.push.apply(BUKU, bukuAsli);
+  }
+
   var milikHalaman = null;
   function bersihkanHalaman() {
+    kembalikanBuku();
     if (milikHalaman) {
       milikHalaman.listener.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
       milikHalaman.interval.forEach(function (id) { clearInterval(id); });
