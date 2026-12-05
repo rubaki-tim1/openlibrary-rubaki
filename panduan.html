@@ -148,16 +148,18 @@
       <section class="panel" aria-labelledby="judul-usia">
         <div class="jb">
           <span class="ik" style="background:var(--oranye)"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60ZM164,96h32a12,12,0,0,1,0,24H164a12,12,0,0,1,0-24Zm44,52a12,12,0,0,1-12,12H164a12,12,0,0,1,0-24h32A12,12,0,0,1,208,148Z"/></svg></span>
-          <h2 class="papan" id="judul-usia">Memilih Bacaan Sesuai Usia</h2>
+          <h2 class="papan" id="judul-usia">Memilih Bacaan Sesuai Jenjang</h2>
         </div>
         <div class="kartu">
           <p class="tip">Ketuk salah satu untuk melihat penjelasannya.</p>
           <div class="usia-baris" id="usia-baris">
-            <button type="button" class="pil" data-k="Anak" aria-pressed="true"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="30" width="48" height="12" rx="4" fill="#0EAC49"/></svg><span class="tt">Anak</span></button>
-            <button type="button" class="pil" data-k="Anak Besar" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="30" width="48" height="12" rx="4" fill="#0EAC49"/><rect x="10" y="17" width="44" height="12" rx="4" fill="#ED1A26"/></svg><span class="tt">Anak Besar</span></button>
-            <button type="button" class="pil" data-k="Remaja" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="30" width="48" height="12" rx="4" fill="#0EAC49"/><rect x="10" y="17" width="44" height="12" rx="4" fill="#ED1A26"/><rect x="4" y="4" width="46" height="12" rx="4" fill="#346FB6"/></svg><span class="tt">Remaja</span></button>
+            <button type="button" class="pil" data-k="A" aria-pressed="true"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/></svg><span class="tt">A</span></button>
+            <button type="button" class="pil" data-k="B1" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/></svg><span class="tt">B1</span></button>
+            <button type="button" class="pil" data-k="B2" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/></svg><span class="tt">B2</span></button>
+            <button type="button" class="pil" data-k="B3" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/><rect x="8" y="11" width="44" height="8" rx="3" fill="#FFB705"/></svg><span class="tt">B3</span></button>
+            <button type="button" class="pil" data-k="C" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/><rect x="8" y="11" width="44" height="8" rx="3" fill="#FFB705"/><rect x="5" y="2" width="47" height="8" rx="3" fill="#F78820"/></svg><span class="tt">C</span></button>
           </div>
-          <p class="penjelas" id="penjelas" aria-live="polite">Kalimat sederhana untuk yang baru belajar membaca.</p>
+          <p class="penjelas" id="penjelas" aria-live="polite">A · Pembaca Dini (±0–7 tahun): masih perlu didampingi saat membaca.</p>
         </div>
       </section>
 
@@ -189,16 +191,18 @@
             <button type="button" class="chip" data-k="Sains" aria-pressed="false">Sains</button>
           </div>
           <div class="grup" id="g-usia">
-            <button type="button" class="chip" data-k="Anak" aria-pressed="false">Anak</button>
-            <button type="button" class="chip" data-k="Anak Besar" aria-pressed="false">Anak Besar</button>
-            <button type="button" class="chip" data-k="Remaja" aria-pressed="false">Remaja</button>
+            <button type="button" class="chip" data-k="A" aria-pressed="false">A</button>
+            <button type="button" class="chip" data-k="B1" aria-pressed="false">B1</button>
+            <button type="button" class="chip" data-k="B2" aria-pressed="false">B2</button>
+            <button type="button" class="chip" data-k="B3" aria-pressed="false">B3</button>
+            <button type="button" class="chip" data-k="C" aria-pressed="false">C</button>
           </div>
           <button type="button" class="reset" id="reset">Atur Ulang</button>
           <div class="daftar" id="daftar">
-            <div class="mini" data-kat="Dongeng" data-usia="Anak"><b>Buku contoh A</b><span class="badge">Dongeng</span><span class="badge badge-usia">Anak</span></div>
-            <div class="mini" data-kat="Cerita Rakyat" data-usia="Anak Besar"><b>Buku contoh B</b><span class="badge badge-kuning">Cerita Rakyat</span><span class="badge badge-usia">Anak Besar</span></div>
-            <div class="mini" data-kat="Dongeng" data-usia="Anak Besar"><b>Buku contoh C</b><span class="badge">Dongeng</span><span class="badge badge-usia">Anak Besar</span></div>
-            <div class="mini" data-kat="Sains" data-usia="Remaja"><b>Buku contoh D</b><span class="badge badge-hijau">Sains</span><span class="badge badge-usia">Remaja</span></div>
+            <div class="mini" data-kat="Dongeng" data-jenjang="A"><b>Buku contoh A</b><span class="badge">Dongeng</span><span class="badge badge-usia">A</span></div>
+            <div class="mini" data-kat="Cerita Rakyat" data-jenjang="B2"><b>Buku contoh B</b><span class="badge badge-kuning">Cerita Rakyat</span><span class="badge badge-usia">B2</span></div>
+            <div class="mini" data-kat="Dongeng" data-jenjang="B2"><b>Buku contoh C</b><span class="badge">Dongeng</span><span class="badge badge-usia">B2</span></div>
+            <div class="mini" data-kat="Sains" data-jenjang="C"><b>Buku contoh D</b><span class="badge badge-hijau">Sains</span><span class="badge badge-usia">C</span></div>
             <div class="kosong" id="kosong">Belum ada buku untuk pilihan ini~</div>
           </div>
         </div>

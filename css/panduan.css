@@ -88,7 +88,7 @@
 .panduan .pil:active, .panduan .chip:active { transform: translateY(1px); }
 .panduan .pil[aria-pressed="true"], .panduan .chip[aria-pressed="true"] { background: var(--oranye); border-color: var(--oranye); }
 .panduan .chip[aria-pressed="true"]::before, .panduan .pil[aria-pressed="true"] .tt::before { content: "✓ "; }
-.panduan .usia-baris { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.panduan .usia-baris { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .panduan .pil {
   font-size: 14px; border-radius: 20px; padding: 10px 4px 8px; min-height: 44px; min-width: 0;
   display: flex; flex-direction: column; align-items: center; gap: 4px;

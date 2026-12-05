@@ -11,9 +11,11 @@
   }
 
   var usia = {
-    "Anak": "Kalimat sederhana untuk yang baru belajar membaca.",
-    "Anak Besar": "Cerita lebih panjang untuk yang sudah lancar membaca.",
-    "Remaja": "Bahasa dan tema yang lebih mendalam."
+    "A": "A · Pembaca Dini (±0–7 tahun): masih perlu didampingi saat membaca.",
+    "B1": "B1 · Pembaca Awal (±6–7 tahun): mulai membaca kata dan kalimat pendek.",
+    "B2": "B2 · Pembaca Awal (±7–8 tahun): kalimatnya lebih panjang.",
+    "B3": "B3 · Pembaca Awal (±8–10 tahun): mulai membaca beberapa paragraf.",
+    "C": "C · Pembaca Semenjana (±10–13 tahun): sudah lancar membaca paragraf."
   };
   satu("usia-baris", function (k) { document.getElementById("penjelas").textContent = usia[k]; });
 
@@ -23,7 +25,7 @@
   function tampil() {
     var n = 0;
     items.forEach(function (it) {
-      var ok = (!pk || it.dataset.kat === pk) && (!pu || it.dataset.usia === pu);
+      var ok = (!pk || it.dataset.kat === pk) && (!pu || it.dataset.jenjang === pu);
       it.hidden = !ok; if (ok) n++;
     });
     kosong.style.display = n ? "none" : "block";
@@ -48,7 +50,7 @@
 
   var bag = {
     sampul: "Sampul: gambar depan buku, sekaligus membantu anak mengenali bukunya.",
-    info: "Info buku: judul, penulis, ilustrator (kalau ada), usia, bahasa, sumber, dan lisensi.",
+    info: "Info buku: judul, penulis, ilustrator (kalau ada), jenjang, bahasa, sumber, dan lisensi.",
     isi: "Isi cerita: dibaca halaman demi halaman, tinggal geser ke halaman berikutnya.",
     sumber: "Sumber asli: tombol ini membuka cerita di situs aslinya pada tab baru."
   };
