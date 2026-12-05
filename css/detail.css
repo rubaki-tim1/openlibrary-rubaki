@@ -55,15 +55,36 @@
 
 .flip__daun {
   position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; pointer-events: none;
-  transform-style: preserve-3d; transition: transform .7s cubic-bezier(.45, .05, .25, 1);
+  transform-style: preserve-3d; will-change: transform;
 }
-.flip__daun > .flip__hal { position: absolute; inset: 0; background: #FFF8EE; backface-visibility: hidden; }
+.flip__daun.is-jalan { transition: transform .76s cubic-bezier(.645, .045, .355, 1); }
+.flip__daun--kanan { left: 50%; transform-origin: left center; transform: rotateY(0deg); }
+.flip__daun--kiri { left: 0; transform-origin: right center; transform: rotateY(0deg); }
+.flip__daun--hp { left: 0; width: 100%; transform-origin: left center; transform: rotateY(0deg); }
+.flip__daun--masuk { transform: rotateY(-180deg); }
+.flip__muka, .flip__punggung {
+  position: absolute; inset: 0; background: #FFF8EE;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.flip__punggung { transform: rotateY(180deg); }
+/* bayangan lipatan: makin gelap saat lembaran berdiri tegak di tengah */
+.flip__muka::after, .flip__punggung::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity .38s ease-in;
+}
+.flip__daun--kanan .flip__muka::after, .flip__daun--hp .flip__muka::after { background: linear-gradient(to right, rgba(59,42,26,.28), rgba(59,42,26,0) 60%); }
+.flip__daun--kanan .flip__punggung::after { background: linear-gradient(to left, rgba(59,42,26,.28), rgba(59,42,26,0) 60%); }
+.flip__daun--kiri .flip__muka::after { background: linear-gradient(to left, rgba(59,42,26,.28), rgba(59,42,26,0) 60%); }
+.flip__daun--kiri .flip__punggung::after { background: linear-gradient(to right, rgba(59,42,26,.28), rgba(59,42,26,0) 60%); }
+.flip__daun.is-jalan .flip__muka::after { opacity: 1; }
+.flip__daun.is-jalan .flip__punggung::after { opacity: 0; transition: opacity .38s ease-out .38s; }
+.flip__daun:not(.is-jalan) .flip__punggung::after { opacity: 1; }
+.flip__daun--hp.is-jalan { box-shadow: 0 0 24px rgba(59,42,26,.2); }
 
 @media (max-width: 760px) {
   .flip { padding: 16px; }
   .flip__buku { grid-template-columns: 1fr; height: clamp(420px, 70vh, 600px); }
   .flip__buku::before, .flip__hal--kiri { display: none; }
-  .flip__daun { width: 100%; }
   .reader__nav .btn { flex: 1; }
   .reader__page { order: -1; width: 100%; text-align: center; }
 }

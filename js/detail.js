@@ -102,14 +102,18 @@ function posisiDariHalaman(hal) {
 }
 
 /* ---------- Menggambar ---------- */
-function gambar() {
+/* isi satu wadah halaman (sisi buku atau muka lembaran yang dibalik) */
+function isiWadah(wadah, item, kelas) {
+  const hasil = item ? htmlIsi(item) : { teksSaja: false, html: "" };
+  wadah.className = kelas + (hasil.teksSaja ? " flip__hal--teks-saja" : "");
+  wadah.innerHTML = hasil.html;
+}
+
+/* tahan: "kiri" atau "kanan", sisi yang dibiarkan seperti semula selama lembaran masih dibalik */
+function gambar(tahan) {
   const [kiri, kanan] = isiTampil();
-  [["#rdKiri", kiri, "flip__hal flip__hal--kiri"], ["#rdKanan", kanan, "flip__hal flip__hal--kanan"]].forEach(([sel, item, kelas]) => {
-    const wadah = $(sel);
-    const hasil = item ? htmlIsi(item) : { teksSaja: false, html: "" };
-    wadah.className = kelas + (hasil.teksSaja ? " flip__hal--teks-saja" : "");
-    wadah.innerHTML = hasil.html;
-  });
+  if (tahan !== "kiri") isiWadah($("#rdKiri"), kiri, "flip__hal flip__hal--kiri");
+  if (tahan !== "kanan") isiWadah($("#rdKanan"), kanan, "flip__hal flip__hal--kanan");
 
   const total = totalHalaman();
   const hal = halamanSekarang();
@@ -132,31 +136,72 @@ function gambar() {
     : `Progres tersimpan: halaman ${tersimpan + 1} dari ${total}`;
 }
 
+const LAMA_BALIK = 760;
+let antrean = 0;     // klik yang masuk saat lembaran masih dibalik, dijalankan sesudahnya
+
+function lembaran(depan, belakang, kelasDaun) {
+  const daun = document.createElement("div");
+  daun.className = "flip__daun " + kelasDaun;
+  const muka = document.createElement("div");
+  const punggung = document.createElement("div");
+  isiWadah(muka, depan, "flip__hal flip__muka");
+  isiWadah(punggung, belakang, "flip__hal flip__punggung");
+  daun.append(muka, punggung);
+  $("#rdBuku").appendChild(daun);
+  return daun;
+}
+
+function selesaiBalik(daun) {
+  daun.remove();
+  sedangBalik = false;
+  gambar();
+  if (antrean) { const arah = antrean; antrean = 0; geser(arah); }
+}
+
 function geser(arah) {
   const baru = posisi + arah;
-  if (sedangBalik || baru < 0 || baru > posisiTerakhir()) return;
+  if (baru < 0 || baru > posisiTerakhir()) return;
+  if (sedangBalik) { antrean = arah; return; }
 
   const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!kurangiGerak) {
-    /* lembaran yang dibalik: salinan halaman yang sedang terlihat di sisi yang bergerak */
-    const asal = arah > 0 || layarKecil.matches ? $("#rdKanan") : $("#rdKiri");
-    const daun = document.createElement("div");
-    daun.className = "flip__daun";
-    const keKanan = arah > 0;
-    daun.style.left = layarKecil.matches ? "0" : keKanan ? "50%" : "0";
-    daun.style.transformOrigin = layarKecil.matches ? "left center" : keKanan ? "left center" : "right center";
-    const salinan = asal.cloneNode(true);
-    salinan.removeAttribute("id");
-    daun.appendChild(salinan);
-    $("#rdBuku").appendChild(daun);
-    sedangBalik = true;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      daun.style.transform = `rotateY(${keKanan ? -180 : 180}deg)`;
-    }));
-    setTimeout(() => { daun.remove(); sedangBalik = false; }, 720);
-  }
+  if (kurangiGerak) { posisi = baru; gambar(); return; }
+
+  const [kiriLama, kananLama] = isiTampil();
   posisi = baru;
-  gambar();
+  const [kiriBaru, kananBaru] = isiTampil();
+  sedangBalik = true;
+
+  let daun, sudut;
+  if (layarKecil.matches) {
+    /* HP: satu halaman. Maju: halaman lama terangkat ke kiri. Mundur: halaman baru turun dari kiri. */
+    if (arah > 0) {
+      gambar();
+      daun = lembaran(kananLama, null, "flip__daun--hp");
+      sudut = "rotateY(-180deg)";
+    } else {
+      gambar("kanan");
+      daun = lembaran(kananBaru, null, "flip__daun--hp flip__daun--masuk");
+      sudut = "rotateY(0deg)";
+    }
+  } else if (arah > 0) {
+    /* lembaran kanan dibalik ke kiri: depannya halaman kanan lama, belakangnya halaman kiri baru */
+    gambar("kiri");
+    daun = lembaran(kananLama, kiriBaru, "flip__daun--kanan");
+    sudut = "rotateY(-180deg)";
+  } else {
+    /* lembaran kiri dibalik ke kanan: depannya halaman kiri lama, belakangnya halaman kanan baru */
+    gambar("kanan");
+    daun = lembaran(kiriLama, kananBaru, "flip__daun--kiri");
+    sudut = "rotateY(180deg)";
+  }
+
+  daun.getBoundingClientRect();   // pastikan posisi awal tergambar dulu sebelum mulai berputar
+  daun.classList.add("is-jalan");
+  daun.style.transform = sudut;
+  let beres = false;
+  const akhiri = () => { if (!beres) { beres = true; selesaiBalik(daun); } };
+  daun.addEventListener("transitionend", (e) => { if (e.propertyName === "transform") akhiri(); });
+  setTimeout(akhiri, LAMA_BALIK + 150);
 }
 
 function aturUkuran(n) {
@@ -180,6 +225,10 @@ async function mulai() {
     ...bukuIni.halaman.map((hal, i) => ({ jenis: "halaman", hal, nomor: i + 1 })),
     { jenis: "tamat" },
   ];
+
+  /* muat semua gambar halaman lebih dulu supaya tidak muncul telat saat halaman dibalik */
+  bukuIni.halaman.forEach((h) => { if (h && h.gambar) { const img = new Image(); img.src = h.gambar; } });
+  if (bukuIni.sampul) { const img = new Image(); img.src = bukuIni.sampul; }
 
   state.terakhir = bukuIni.id;
   simpan.taruh("terakhir", bukuIni.id);
