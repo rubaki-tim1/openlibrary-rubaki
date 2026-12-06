@@ -185,15 +185,25 @@
   </footer>
 
   <!-- DIALOG bersama: detail buku dan pencarian -->
-  <dialog class="modal" id="bookModal" aria-labelledby="bmTitle">
+  <dialog class="modal modal--buku" id="bookModal" aria-labelledby="bmTitle">
     <button type="button" class="modal__close" data-close aria-label="Tutup detail buku"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     <div class="bm">
       <div class="bm__cover" id="bmCover" aria-hidden="true"></div>
       <div class="bm__info">
         <span class="chip" id="bmCat"></span>
         <h2 id="bmTitle"></h2>
-        <p class="bm__meta" id="bmMeta"></p>
-        <p id="bmSyn"></p>
+        <p class="bm__meta" id="bmMeta" hidden></p>
+
+        <section class="bm__bagian" aria-labelledby="bmSynJudul">
+          <h3 class="bm__sub" id="bmSynJudul">Ringkasan</h3>
+          <p class="bm__syn" id="bmSyn"></p>
+        </section>
+
+        <section class="bm__bagian" id="bmInfoBagian" aria-labelledby="bmInfoJudul">
+          <h3 class="bm__sub" id="bmInfoJudul">Informasi Buku</h3>
+          <dl class="bm__list" id="bmInfo"></dl>
+        </section>
+
         <div class="bm__actions">
           <a class="btn btn--primary" id="bmRead" href="koleksi.html">Baca Sekarang</a>
           <button type="button" class="btn btn--soft fav-toggle" id="bmFav" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Simpan ke favorit</span></button>

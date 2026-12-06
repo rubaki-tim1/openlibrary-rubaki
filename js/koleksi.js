@@ -310,17 +310,25 @@ function lengkapiModalBuku(id) {
   if (!b) return;
   $("#bmCover").innerHTML = sampulHTML(b);
 
-  const ketUsia = USIA[b.jenjang] ? USIA[b.jenjang].ket : "";
-  const info = [
-    b.penulis ? `Penulis: ${b.penulis}` : "",
-    b.jenjang ? `Jenjang ${b.jenjang}${ketUsia ? ` (${ketUsia})` : ""}` : "",
-    b.bahasa || "",
-    b.sumber
-      ? `Sumber: ${b.sumber}${b.lisensi ? ` (${b.lisensi})` : ""}`
-      : b.lisensi,
-  ].filter(Boolean);
-  $("#bmMeta").textContent = info.join(" · ");
+  /* Ringkasan */
   $("#bmSyn").textContent = b.abstrak || "Ringkasan buku belum tersedia.";
+
+  /* Daftar info. Kolom yang kosong dari Sheet tidak ditampilkan. */
+  const ketUsia = USIA[b.jenjang] ? USIA[b.jenjang].ket : "";
+  const baris = [
+    ["Penulis", b.penulis],
+    ["Jenjang", b.jenjang ? (ketUsia ? `${b.jenjang} · ${ketUsia}` : b.jenjang) : ""],
+    ["Bahasa", b.bahasa],
+    ["Sumber", b.sumber],
+    ["Lisensi", b.lisensi],
+  ].filter(([, isi]) => isi && String(isi).trim() !== "");
+  $("#bmInfo").innerHTML = baris
+    .map(([label, isi]) => `<div class="bm__baris"><dt>${esc(label)}</dt><dd>${esc(String(isi).trim())}</dd></div>`)
+    .join("");
+  $("#bmInfoBagian").hidden = !baris.length;
+
+  /* #bmMeta tidak dipakai lagi (diganti daftar di atas), dikosongkan supaya tidak dobel */
+  $("#bmMeta").textContent = "";
 
   const btnBaca = $("#bmRead");
   if (b.halaman.length) {
