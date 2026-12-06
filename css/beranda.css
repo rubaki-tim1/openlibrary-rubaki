@@ -153,6 +153,10 @@
 /* Matahari dan bulan di satu lintasan. Tiap ganti mode, lintasan berputar setengah lingkaran
    searah jarum jam (sudutnya diatur js/beranda.js, jadi selalu terus berputar, tidak berbalik arah):
    matahari tenggelam ke kanan di balik bukit dan bulan terbit dari kiri, lalu sebaliknya. */
+/* Di HP rubah berada di tengah atas dan menutupi matahari/bulan, jadi lintasan digeser ke kiri atas dan diperkecil */
+@media (max-width: 760px) {
+  .lintasan-wadah { transform-box: view-box; transform-origin: 620px 150px; transform: translate(-92px, -62px) scale(.68); }
+}
 .lintasan { transform-box: view-box; transform-origin: 620px 330px; transition: transform 1.6s cubic-bezier(.45, 0, .2, 1); }
 .matahari__sinar { stroke: #F8C537; stroke-width: 8; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
 .matahari__badan { fill: #FFD24F; }
