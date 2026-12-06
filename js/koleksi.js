@@ -195,6 +195,7 @@ function kartuKoleksi(b) {
 
 function renderKoleksi() {
   renderChips();
+  segarkanFilter();
 
   if (kol.status === "loading") {
     $("#kolCount").textContent = "Memuat koleksi buku…";
@@ -263,6 +264,7 @@ function renderKoleksi() {
          }</p>
          <button type="button" class="btn btn--soft" data-reset>Atur Ulang</button>
        </div>`;
+  $("#kfSelesai").textContent = hasil.length ? `Tampilkan ${hasil.length} buku` : "Tidak ada buku";
 }
 
 /* Lengkapi isi modal detail buku (#bookModal) setelah main.js bukaDetail() berjalan */
@@ -303,6 +305,145 @@ function lengkapiModalBuku(id) {
   }
 }
 
+/* ---------- Panel Cari & Filter ---------- */
+const LABEL_URUT = { judul: "Judul A–Z", umur: "Usia termuda", fav: "Favoritku dulu" };
+let sebelumPanel = null;   // pilihan sebelum panel dibuka, untuk tombol Batal
+
+function segarkanFilter() {
+  document.querySelectorAll("#kolUrut [data-urut]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(kol.urut === b.dataset.urut)));
+  const aktif = [];
+  if (kol.cari.trim()) aktif.push(["cari", `“${kol.cari.trim()}”`]);
+  if (kol.filter !== "semua")
+    aktif.push(["filter", kol.filter === "favorit" ? "Favoritku" : (KATEGORI_KOLEKSI[kol.filter] || {}).label || kol.filter]);
+  if (kol.usia !== "semua") aktif.push(["usia", `Jenjang ${kol.usia}`]);
+  if (kol.urut !== "judul") aktif.push(["urut", LABEL_URUT[kol.urut]]);
+  $("#kfBadge").textContent = aktif.length || "";
+  $("#kfAktif").innerHTML = aktif
+    .map(([k, label]) => `<span class="kf-pil">${esc(label)}<button type="button" data-hapus="${k}" aria-label="Hapus filter ${esc(label)}"><svg aria-hidden="true"><use href="#i-close"/></svg></button></span>`)
+    .join("");
+}
+
+$("#kfBuka").addEventListener("click", () => {
+  sebelumPanel = { filter: kol.filter, usia: kol.usia, cari: kol.cari, urut: kol.urut };
+  $("#kfDialog").showModal();
+});
+$("#kfBatal").addEventListener("click", () => {
+  if (sebelumPanel) {
+    Object.assign(kol, sebelumPanel);
+    $("#cari").value = kol.cari;
+    renderKoleksi();
+  }
+  $("#kfDialog").close();
+});
+/* klik di luar panel menutupnya */
+$("#kfDialog").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
+
+/* ---------- Banner Sorotan Koleksi ---------- */
+const sorotan = { pilihan: [], idx: 0, timer: null, ke: () => {} };
+
+function slideSorotan(b, i, total) {
+  const kat = KATEGORI_KOLEKSI[b.kategori] || { label: formatLabelKategori(b.kategori), cls: "chip--blue" };
+  const usia = USIA[b.jenjang];
+  const bisaDibaca = b.halaman && b.halaman.length;
+  const hal = state.progres[b.id];
+  const panah = `<svg aria-hidden="true"><use href="#i-arrow"/></svg>`;
+  const tombolBaca = bisaDibaca
+    ? `<a class="btn btn--primary" href="${linkBaca(b.id)}">${hal !== undefined && hal > 0 && hal < b.halaman.length ? `Lanjut Halaman ${hal + 1}` : "Baca Sekarang"}${panah}</a>`
+    : b.tautan
+      ? `<a class="btn btn--primary" href="${esc(b.tautan)}" target="_blank" rel="noopener noreferrer">Baca di Sumber Asli${panah}</a>`
+      : "";
+  const meta = [
+    b.penulis,
+    b.jenjang ? `Jenjang ${b.jenjang}${usia ? ` · ${usia.ket}` : ""}` : "",
+    b.bahasa,
+    b.sumber,
+  ].filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join("");
+  return `
+    <div class="sorotan__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${total}: ${esc(b.judul)}"${i ? " hidden" : ""}>
+      <button type="button" class="sorotan__sampul" data-detail="${esc(b.id)}" aria-label="Lihat detail ${esc(b.judul)}">${sampulHTML(b)}</button>
+      <div class="sorotan__info">
+        <span class="sorotan__label"><svg aria-hidden="true"><use href="#i-star"/></svg>Sorotan Koleksi</span>
+        <div class="sorotan__tag">
+          <span class="chip ${kat.cls}">${esc(kat.label)}</span>
+          ${bisaDibaca ? `<span class="sorotan__badge">Bisa dibaca di RUBAKI · ${b.halaman.length} halaman</span>` : ""}
+        </div>
+        <h2 class="sorotan__judul">${esc(b.judul)}</h2>
+        ${meta ? `<p class="sorotan__meta">${meta}</p>` : ""}
+        ${b.abstrak ? `<p class="sorotan__desk">${esc(b.abstrak)}</p>` : ""}
+        <div class="sorotan__aksi">${tombolBaca}<button type="button" class="btn btn--soft" data-detail="${esc(b.id)}">Lihat detail</button></div>
+      </div>
+    </div>`;
+}
+
+/* Isi banner: buku yang bisa dibaca di RUBAKI selalu duluan, sisanya dipilih acak, total 6 */
+function renderSorotan() {
+  const wadah = $("#sorotan");
+  if (!wadah) return;
+  const bisa = BUKU.filter((b) => b.halaman && b.halaman.length);
+  const lain = BUKU.filter((b) => !(b.halaman && b.halaman.length) && b.sampul)
+    .map((b) => [Math.random(), b]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const pilihan = [...bisa, ...lain].slice(0, 6);
+  if (!pilihan.length) { wadah.hidden = true; return; }
+  sorotan.pilihan = pilihan;
+
+  wadah.innerHTML = `
+    <div class="sorotan__latar" aria-hidden="true"></div>
+    ${pilihan.map((b, i) => slideSorotan(b, i, pilihan.length)).join("")}
+    <div class="sorotan__kontrol">
+      <button type="button" class="sorotan__panah" data-sor="-1" aria-label="Buku sebelumnya"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="sorotan__dots">${pilihan.map((b, i) => `<button type="button" class="sorotan__dot" data-sor-ke="${i}" aria-label="Tampilkan ${esc(b.judul)}"></button>`).join("")}</div>
+      <button type="button" class="sorotan__panah" data-sor="1" aria-label="Buku berikutnya"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>`;
+  wadah.hidden = false;
+
+  const slides = [...wadah.querySelectorAll(".sorotan__slide")];
+  const dots = [...wadah.querySelectorAll(".sorotan__dot")];
+  const jalan = () => {
+    clearInterval(sorotan.timer);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    sorotan.timer = setInterval(() => {
+      /* banner sudah tidak ada (pindah halaman): hentikan */
+      if (!document.body.contains(wadah)) { clearInterval(sorotan.timer); return; }
+      sorotan.ke(sorotan.idx + 1);
+    }, 7000);
+  };
+  sorotan.ke = (i, olehPengunjung) => {
+    sorotan.idx = (i + slides.length) % slides.length;
+    slides.forEach((s, n) => { s.hidden = n !== sorotan.idx; s.classList.toggle("is-active", n === sorotan.idx); });
+    dots.forEach((d, n) => {
+      d.classList.toggle("is-active", n === sorotan.idx);
+      d.setAttribute("aria-current", n === sorotan.idx ? "true" : "false");
+    });
+    const b = pilihan[sorotan.idx];
+    wadah.querySelector(".sorotan__latar").style.backgroundImage = b.sampul ? `url("${b.sampul.replace(/"/g, "%22")}")` : "none";
+    if (olehPengunjung) jalan();
+  };
+  wadah.addEventListener("mouseenter", () => clearInterval(sorotan.timer));
+  wadah.addEventListener("mouseleave", jalan);
+  wadah.addEventListener("focusin", () => clearInterval(sorotan.timer));
+  wadah.addEventListener("focusout", jalan);
+  let x0 = null;
+  wadah.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  wadah.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) sorotan.ke(sorotan.idx + (dx < 0 ? 1 : -1), true);
+    x0 = null;
+  }, { passive: true });
+  sorotan.ke(0);
+  jalan();
+}
+
+/* ---------- Navbar bening saat posisi paling atas ---------- */
+const topbar = document.querySelector(".topbar");
+function aturNavbar() {
+  if (topbar) topbar.classList.toggle("topbar--bening", window.scrollY < 8 && !$("#sorotan").hidden);
+}
+window.addEventListener("scroll", aturNavbar, { passive: true });
+
 async function muatDataBuku() {
   kol.status = "loading";
   kol.pesanError = "";
@@ -319,6 +460,8 @@ async function muatDataBuku() {
     BUKU.length = 0;
     BUKU.push(...daftar);
     kol.status = "ready";
+    renderSorotan();
+    aturNavbar();
   } catch (err) {
     kol.status = "error";
     kol.pesanError =
@@ -349,8 +492,22 @@ document.addEventListener("click", (e) => {
     kol.cari = "";
     kol.urut = "judul";
     $("#cari").value = "";
-    $("#kolSort").value = "judul";
     renderKoleksi();
+  } else if (t.dataset.urut) {
+    kol.urut = t.dataset.urut;
+    renderKoleksi();
+  } else if (t.dataset.hapus) {
+    const k = t.dataset.hapus;
+    if (k === "cari") { kol.cari = ""; $("#cari").value = ""; }
+    else if (k === "urut") kol.urut = "judul";
+    else kol[k] = "semua";
+    renderKoleksi();
+  } else if (t.hasAttribute("data-kf-tutup")) {
+    $("#kfDialog").close();
+  } else if (t.dataset.sor) {
+    sorotan.ke(sorotan.idx + Number(t.dataset.sor), true);
+  } else if (t.dataset.sorKe) {
+    sorotan.ke(Number(t.dataset.sorKe), true);
   } else if (t.hasAttribute("data-reload")) {
     muatDataBuku();
   } else if (t.dataset.detail) {
@@ -362,10 +519,6 @@ document.addEventListener("click", (e) => {
 
 $("#cari").addEventListener("input", (e) => {
   kol.cari = e.target.value;
-  renderKoleksi();
-});
-$("#kolSort").addEventListener("change", (e) => {
-  kol.urut = e.target.value;
   renderKoleksi();
 });
 

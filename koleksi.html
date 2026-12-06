@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=3">
-  <link rel="stylesheet" href="css/koleksi.css">
+  <link rel="stylesheet" href="css/koleksi.css?v=2">
 </head>
 <body data-halaman="koleksi">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -105,36 +105,53 @@
   <main id="main" tabindex="-1">
     <!-- ===== ISI HALAMAN KOLEKSI (bagian yang boleh kamu ubah) ===== -->
     <section class="halaman" aria-labelledby="kol-title">
+      <!-- Banner Sorotan Koleksi: diisi js/koleksi.js setelah data buku dimuat -->
+      <section class="sorotan" id="sorotan" aria-roledescription="carousel" aria-label="Sorotan koleksi buku" hidden></section>
+
       <div class="wrap page">
-        <header class="page__head">
-          <h1 class="plank plank--lg" id="kol-title"><svg aria-hidden="true"><use href="#i-book"/></svg>Koleksi Buku</h1>
-          <p class="page__lead">Cari buku, pilih kategori atau jenjang, lalu tandai yang kamu suka dengan tombol hati.</p>
-        </header>
-
-        <div class="toolbar">
-          <div class="field field--search">
-            <label for="cari">Cari judul atau penulis</label>
-            <div class="input-ic">
-              <svg aria-hidden="true"><use href="#i-search"/></svg>
-              <input id="cari" type="search" placeholder="contoh: kancil, planet" autocomplete="off">
-            </div>
-          </div>
-          <div class="field">
-            <label for="kolSort">Urutkan</label>
-            <select id="kolSort">
-              <option value="judul">Judul A–Z</option>
-              <option value="umur">Usia termuda</option>
-              <option value="fav">Favoritku dulu</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn--soft" id="kolReset" data-reset>Atur Ulang</button>
+        <div class="kol-bar">
+          <header class="page__head">
+            <h1 class="plank plank--lg" id="kol-title"><svg aria-hidden="true"><use href="#i-book"/></svg>Koleksi Buku</h1>
+            <p class="page__lead">Cari buku, pilih kategori atau jenjang, lalu tandai yang kamu suka dengan tombol hati.</p>
+          </header>
+          <button type="button" class="btn btn--soft kf-btn" id="kfBuka" aria-haspopup="dialog" aria-controls="kfDialog">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>Cari &amp; Filter<span class="kf-badge" id="kfBadge" aria-label="filter aktif"></span>
+          </button>
         </div>
-
-        <div class="chips" role="group" aria-label="Filter kategori" id="kolChips"></div>
-        <div class="chips" role="group" aria-label="Filter jenjang" id="kolJenjang"></div>
+        <div class="kf-aktif" id="kfAktif" aria-label="Filter yang sedang dipakai"></div>
         <p class="result-count" id="kolCount" aria-live="polite"></p>
         <div class="book-grid" id="kolGrid"></div>
       </div>
+
+      <!-- Panel Cari & Filter -->
+      <dialog class="modal kf-dialog" id="kfDialog" aria-labelledby="kfTitle">
+        <div class="kf-head">
+          <h2 id="kfTitle">Cari &amp; Filter</h2>
+          <button type="button" class="modal__close" data-kf-tutup aria-label="Tutup"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="kf-isi">
+          <p class="kf-judul"><svg aria-hidden="true"><use href="#i-search"/></svg><label for="cari">Cari judul atau penulis</label></p>
+          <div class="input-ic">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="cari" type="search" placeholder="contoh: kancil, planet" autocomplete="off">
+          </div>
+          <p class="kf-judul" id="kfUrutJudul"><svg aria-hidden="true"><use href="#i-up"/></svg>Urutkan</p>
+          <div class="chips" role="group" aria-labelledby="kfUrutJudul" id="kolUrut">
+            <button type="button" data-urut="judul">Judul A–Z</button>
+            <button type="button" data-urut="umur">Usia termuda</button>
+            <button type="button" data-urut="fav">Favoritku dulu</button>
+          </div>
+          <p class="kf-judul" id="kfKatJudul"><svg aria-hidden="true"><use href="#i-book"/></svg>Kategori</p>
+          <div class="chips" role="group" aria-labelledby="kfKatJudul" id="kolChips"></div>
+          <p class="kf-judul" id="kfJenJudul"><svg aria-hidden="true"><use href="#i-people"/></svg>Jenjang</p>
+          <div class="chips" role="group" aria-labelledby="kfJenJudul" id="kolJenjang"></div>
+        </div>
+        <div class="kf-kaki">
+          <button type="button" class="btn btn--ghost kf-reset" data-reset>Atur Ulang</button>
+          <button type="button" class="btn btn--soft" id="kfBatal">Batal</button>
+          <button type="button" class="btn btn--primary" id="kfSelesai" data-kf-tutup>Tampilkan buku</button>
+        </div>
+      </dialog>
     </section>
   </main>
 
@@ -190,7 +207,7 @@
   <script src="js/musik.js?v=5" defer></script>
   <script src="data/buku.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
-  <script src="js/navigasi.js?v=2" defer></script>
-  <script src="js/koleksi.js?v=2" defer></script>
+  <script src="js/navigasi.js?v=3" defer></script>
+  <script src="js/koleksi.js?v=3" defer></script>
 </body>
 </html>

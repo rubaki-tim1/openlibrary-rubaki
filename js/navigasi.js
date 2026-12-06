@@ -65,6 +65,9 @@
   var milikHalaman = null;
   function bersihkanHalaman() {
     kembalikanBuku();
+    /* navbar bening hanya untuk halaman yang punya banner di paling atas */
+    var topbar = document.querySelector(".topbar");
+    if (topbar) topbar.classList.remove("topbar--bening");
     if (milikHalaman) {
       milikHalaman.listener.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
       milikHalaman.interval.forEach(function (id) { clearInterval(id); });
