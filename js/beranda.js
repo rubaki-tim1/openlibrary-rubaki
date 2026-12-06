@@ -197,30 +197,53 @@ muatBukuBeranda().then((daftar) => {
   renderSorotanFavorit();
 });
 
-/* ---------- Ganti mode: pemandangan hero ikut "berlari" sebentar ----------
-   Saat mode terang/gelap berganti, awan melesat ke kanan, kincir dan sinar matahari berputar kencang,
-   lalu kecepatannya turun pelan kembali normal dalam sekitar 1,6 detik. */
+/* ---------- Ganti mode: pemandangan hero ikut berganti hari ----------
+   - Matahari dan bulan: lintasannya berputar setengah lingkaran tiap ganti mode, selalu searah jarum jam,
+     jadi gelap ke terang melanjutkan putaran (bukan berbalik).
+   - Awan melesat ke kanan cukup jauh sampai isi langit berganti, kincir dan sinar matahari berputar kencang.
+     Semuanya selesai bersamaan dengan putaran matahari-bulan (1,6 detik), lalu kembali ke kecepatan normal. */
 (() => {
   const adegan = $(".hero__scene");
-  if (!adegan || !adegan.getAnimations || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const lintasan = adegan && adegan.querySelector(".lintasan");
+  if (!adegan || !lintasan) return;
+  const LAMA = 1600;
+  let putaran = document.documentElement.dataset.tema === "gelap" ? 180 : 0;
+  /* posisi awal dipasang tanpa transisi */
+  lintasan.style.transition = "none";
+  lintasan.style.transform = `rotate(${putaran}deg)`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { lintasan.style.transition = ""; }));
+
+  const kurangiGerak = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   let jam = null;
   function melesat() {
-    const anim = adegan.getAnimations({ subtree: true }).filter((a) => a.animationName === "awan-jalan" || a.animationName === "spin");
-    const mulai = performance.now(), LAMA = 1600, PUNCAK = 45;
+    if (!adegan.getAnimations) return;
+    /* puncak kecepatan: awan jauh lebih cepat supaya langit benar-benar berganti isi */
+    const PUNCAK = { "awan-jalan": 120, spin: 45 };
+    const anim = adegan.getAnimations({ subtree: true }).filter((a) => PUNCAK[a.animationName]);
+    const mulai = performance.now();
     cancelAnimationFrame(jam);
     const langkah = (t) => {
       const p = Math.min(1, (t - mulai) / LAMA);
-      const laju = 1 + (PUNCAK - 1) * Math.pow(1 - p, 3);
-      anim.forEach((a) => { a.playbackRate = laju; });
+      const turun = Math.pow(1 - p, 3);
+      anim.forEach((a) => { a.playbackRate = 1 + (PUNCAK[a.animationName] - 1) * turun; });
       if (p < 1) jam = requestAnimationFrame(langkah);
     };
     jam = requestAnimationFrame(langkah);
   }
+
   let temaLama = document.documentElement.dataset.tema;
   new MutationObserver(() => {
     const tema = document.documentElement.dataset.tema;
-    if (tema !== temaLama && document.body.contains(adegan)) melesat();
+    if (tema === temaLama || !document.body.contains(adegan)) { temaLama = tema; return; }
     temaLama = tema;
+    if (kurangiGerak()) {
+      putaran = tema === "gelap" ? 180 : 0;
+      lintasan.style.transform = `rotate(${putaran}deg)`;
+      return;
+    }
+    putaran += 180;
+    lintasan.style.transform = `rotate(${putaran}deg)`;
+    melesat();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
 })();
 

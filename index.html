@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/beranda.css?v=4">
+  <link rel="stylesheet" href="css/beranda.css?v=5">
 </head>
 <body data-halaman="beranda">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -137,7 +137,7 @@
                 <circle class="matahari__kilau" cx="-12" cy="-12" r="26"/>
               </g>
               <g class="bulan" transform="rotate(180 620 330) translate(620 150) scale(.85)">
-                <circle class="bulan__cahaya" r="54"/>
+                <circle class="bulan__gelap" r="40"/>
                 <circle class="bulan__badan" r="40" mask="url(#bulanSabit)"/>
                 <circle class="bulan__kawah" cx="-22" cy="8" r="5"/><circle class="bulan__kawah" cx="-14" cy="24" r="3.5"/>
               </g>
@@ -156,40 +156,50 @@
             <g class="awan" style="--lama:100s;--mulai:-88.0s"><g transform="translate(0 104)"><g class="awan__bayang"><ellipse cx="-29" cy="16" rx="42" ry="20"/><ellipse cx="15" cy="9" rx="64" ry="28"/><ellipse cx="61" cy="0" rx="44" ry="30"/></g><g class="awan__badan"><ellipse cx="-33" cy="7" rx="42" ry="20"/><ellipse cx="11" cy="0" rx="64" ry="28"/><ellipse cx="57" cy="-9" rx="44" ry="30"/></g><g class="awan__kilau"><ellipse cx="4" cy="-8" rx="40" ry="17"/><ellipse cx="51" cy="-16" rx="27" ry="18"/></g></g></g>
             <g class="awan" style="--lama:75s;--mulai:-72.8s"><g transform="translate(0 80)"><g class="awan__bayang"><ellipse cx="-6" cy="12" rx="24" ry="11"/><ellipse cx="18" cy="6" rx="27" ry="16"/></g><g class="awan__badan"><ellipse cx="-10" cy="3" rx="24" ry="11"/><ellipse cx="14" cy="-3" rx="27" ry="16"/></g><g class="awan__kilau"><ellipse cx="10" cy="-9" rx="17" ry="10"/></g></g></g>
           </g>
-          <path class="bukit-jauh" d="M0 300 C180 230 360 250 520 280 C700 310 860 240 1200 270 V460 H0Z"/>
+          <!-- Daratan: tiap bagian digambar berlapis datar (kilau, warna dasar, bayangan) -->
+          <path class="bukit-jauh__kilau" d="M0 300 C180 230 360 250 520 280 C700 310 860 240 1200 270 V460 H0Z"/>
+          <path class="bukit-jauh" transform="translate(0 12)" d="M0 300 C180 230 360 250 520 280 C700 310 860 240 1200 270 V460 H0Z"/>
           <g class="pohon">
             <g class="pohon__bayang"><circle cx="76" cy="270" r="40"/><circle cx="128" cy="258" r="48"/><circle cx="181" cy="278" r="34"/><circle cx="866" cy="258" r="36"/><circle cx="912" cy="246" r="44"/></g>
             <g class="pohon__daun"><circle cx="70" cy="262" r="40"/><circle cx="120" cy="250" r="48"/><circle cx="175" cy="270" r="34"/><circle cx="860" cy="250" r="36"/><circle cx="905" cy="238" r="44"/></g>
             <g class="pohon__kilau"><circle cx="58" cy="248" r="20"/><circle cx="106" cy="232" r="24"/><circle cx="166" cy="258" r="14"/><circle cx="850" cy="238" r="16"/><circle cx="892" cy="220" r="21"/></g>
           </g>
           <g transform="translate(1000 150)">
-            <rect class="kincir__tiang" x="-6" y="0" width="12" height="150"/>
+            <path class="kincir__tiang" d="M-9 0 H9 L17 152 H-17Z"/>
+            <path class="kincir__tiang-bayang" d="M0 0 H9 L17 152 H0Z"/>
+            <path class="kincir__garis" d="M-12 50 H12 M-14 100 H14"/>
             <g class="windmill">
-              <rect x="-6" y="-70" width="12" height="70" rx="3"/>
-              <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(72)"/>
-              <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(144)"/>
-              <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(216)"/>
-              <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(288)"/>
-              <circle class="kincir__poros" r="10"/>
+              <g transform="rotate(0)"><rect class="kincir__bilah" x="-7" y="-74" width="14" height="66" rx="3"/><rect class="kincir__bilah-bayang" x="0" y="-74" width="7" height="66" rx="2"/></g><g transform="rotate(72)"><rect class="kincir__bilah" x="-7" y="-74" width="14" height="66" rx="3"/><rect class="kincir__bilah-bayang" x="0" y="-74" width="7" height="66" rx="2"/></g><g transform="rotate(144)"><rect class="kincir__bilah" x="-7" y="-74" width="14" height="66" rx="3"/><rect class="kincir__bilah-bayang" x="0" y="-74" width="7" height="66" rx="2"/></g><g transform="rotate(216)"><rect class="kincir__bilah" x="-7" y="-74" width="14" height="66" rx="3"/><rect class="kincir__bilah-bayang" x="0" y="-74" width="7" height="66" rx="2"/></g><g transform="rotate(288)"><rect class="kincir__bilah" x="-7" y="-74" width="14" height="66" rx="3"/><rect class="kincir__bilah-bayang" x="0" y="-74" width="7" height="66" rx="2"/></g>
+              <circle class="kincir__poros" r="11"/>
+              <circle class="kincir__poros-kilau" cx="-3" cy="-3" r="5"/>
             </g>
           </g>
           <g transform="translate(1030 210)">
             <path class="lumbung__dinding" d="M0 60 L70 0 L140 60 V150 H0Z"/>
-            <path class="lumbung__atap" d="M-10 64 L70 -6 L150 64"/>
+            <path class="lumbung__bayang" d="M104 29 L140 60 V150 H104Z"/>
+            <path class="lumbung__papan" d="M0 84 H140 M0 112 H48 M92 112 H140"/>
             <rect class="lumbung__pintu" x="48" y="90" width="44" height="60"/>
+            <rect class="lumbung__pintu-bayang" x="70" y="90" width="22" height="60"/>
             <path class="lumbung__garis" d="M48 90 L92 150 M92 90 L48 150"/>
             <rect class="lumbung__jendela" x="56" y="40" width="28" height="26"/>
+            <rect class="lumbung__jendela-bayang" x="56" y="58" width="28" height="8"/>
+            <path class="lumbung__atap" d="M-10 64 L70 -6 L150 64"/>
+            <path class="lumbung__atap-kilau" d="M-6 58 L70 -1"/>
           </g>
-          <path class="bukit-dekat" d="M0 360 C200 320 420 330 640 350 C860 370 1000 330 1200 340 V460 H0Z"/>
+          <path class="bukit-dekat__kilau" d="M0 360 C200 320 420 330 640 350 C860 370 1000 330 1200 340 V460 H0Z"/>
+          <path class="bukit-dekat" transform="translate(0 12)" d="M0 360 C200 320 420 330 640 350 C860 370 1000 330 1200 340 V460 H0Z"/>
+          <path class="bukit-dekat__bayang" d="M0 430 C260 404 520 418 760 426 C960 432 1080 412 1200 418 V460 H0Z"/>
           <g class="pagar">
-            <path d="M18 310 l14 -16 l14 16 v80 h-28z"/><path d="M70 312 l14 -16 l14 16 v80 h-28z"/><path d="M122 316 l14 -16 l14 16 v80 h-28z"/>
-            <rect x="0" y="330" width="170" height="12" rx="3"/><rect x="0" y="362" width="170" height="12" rx="3"/>
+            <path class="pagar__kayu" d="M18 310 l14 -16 l14 16 v80 h-28z"/><path class="pagar__bayang" d="M32 294 l14 16 v80 h-14z"/><path class="pagar__kayu" d="M70 312 l14 -16 l14 16 v80 h-28z"/><path class="pagar__bayang" d="M84 296 l14 16 v80 h-14z"/><path class="pagar__kayu" d="M122 316 l14 -16 l14 16 v80 h-28z"/><path class="pagar__bayang" d="M136 300 l14 16 v80 h-14z"/>
+            <rect class="pagar__kayu" x="0" y="330" width="170" height="12" rx="3"/><rect class="pagar__bayang" x="0" y="337" width="170" height="5" rx="2"/>
+            <rect class="pagar__kayu" x="0" y="362" width="170" height="12" rx="3"/><rect class="pagar__bayang" x="0" y="369" width="170" height="5" rx="2"/>
+          </g>
+          <!-- Rumput dan bunga kecil di padang -->
+          <g class="rumput">
+            <g transform="translate(230 422) scale(1)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(300 432) scale(0.8)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(520 418) scale(0.9)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(700 428) scale(1.1)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(860 420) scale(0.8)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(1080 430) scale(1)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(1180 416) scale(0.9)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g><g transform="translate(420 440) scale(0.7)"><path class="rumput__gelap" d="M-10 0 C-10 -12 -14 -18 -18 -22 C-8 -18 -4 -10 -3 0Z M2 0 C2 -14 6 -24 12 -30 C10 -18 10 -8 10 0Z"/><path class="rumput__terang" d="M-5 0 C-5 -14 -3 -24 0 -32 C3 -22 4 -12 4 0Z"/></g>
           </g>
           <g class="flowers">
-            <g transform="translate(40 410)"><circle class="bunga__kelopak" r="9"/><circle class="bunga__putik" r="4"/></g>
-            <g transform="translate(220 420)"><circle class="bunga__kelopak" r="8"/><circle class="bunga__putik" r="3.5"/></g>
-            <g transform="translate(760 412)"><circle class="bunga__kelopak" r="9"/><circle class="bunga__putik" r="4"/></g>
-            <g transform="translate(1150 420)"><circle class="bunga__kelopak" r="10"/><circle class="bunga__putik" r="4"/></g>
+            <g transform="translate(250 424)"><path class="bunga__batang" d="M0 0 V-16"/><circle class="bunga__bayang" cx="1.5" cy="-17" r="7"/><circle class="bunga__kelopak" cy="-18" r="7"/><circle class="bunga__putik" cy="-18" r="3"/></g><g transform="translate(742 430)"><path class="bunga__batang" d="M0 0 V-16"/><circle class="bunga__bayang" cx="1.5" cy="-17" r="7"/><circle class="bunga__kelopak" cy="-18" r="7"/><circle class="bunga__putik" cy="-18" r="3"/></g><g transform="translate(1100 432)"><path class="bunga__batang" d="M0 0 V-16"/><circle class="bunga__bayang" cx="1.5" cy="-17" r="7"/><circle class="bunga__kelopak" cy="-18" r="7"/><circle class="bunga__putik" cy="-18" r="3"/></g>
           </g>
         </svg>
 
@@ -329,7 +339,7 @@
   <script src="data/event.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/beranda.js?v=5" defer></script>
+  <script src="js/beranda.js?v=6" defer></script>
   <script src="js/rubah.js?v=4" defer></script>
 </body>
 </html>

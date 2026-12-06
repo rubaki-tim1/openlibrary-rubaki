@@ -58,22 +58,30 @@
 .hero__scene {
   --langit-1: #BFE3FA; --langit-2: #EAF6FD;
   --awan-bayang: #CFE2F3; --awan-badan: #F4F9FE; --awan-kilau: #FFFFFF;
-  --bukit-jauh: #B7DC86; --bukit-dekat: #8CC75A;
+  --bukit-jauh-kilau: #CDE9A4; --bukit-jauh: #B7DC86;
+  --bukit-dekat-kilau: #A6D776; --bukit-dekat: #8CC75A; --bukit-dekat-bayang: #78B24A;
   --pohon-bayang: #5E9A3E; --pohon-daun: #7DB653; --pohon-kilau: #9ACB6C;
-  --kincir: #C8BFAE; --kincir-garis: #8D8273; --kincir-tiang: #9C9182;
-  --lumbung: #D9473A; --lumbung-atap: #4E6E9B; --lumbung-pintu: #A7352B; --lumbung-krem: #F4E6D8;
-  --pagar: #C89A63; --pagar-garis: #8C6339;
-  --bunga: #FFFFFF; --putik: #F5B82E;
+  --kincir: #D6CEBF; --kincir-bayang: #B5AC9B; --kincir-garis: #8D8273; --kincir-tiang: #A69B8B; --kincir-tiang-bayang: #8A7F70;
+  --lumbung: #D9473A; --lumbung-bayang: #B93A2F; --lumbung-papan: #C23E32;
+  --lumbung-atap: #4E6E9B; --lumbung-atap-kilau: #7194C4; --lumbung-pintu: #A7352B; --lumbung-pintu-bayang: #8E2C24;
+  --lumbung-krem: #F4E6D8; --lumbung-krem-bayang: #DCC9B5;
+  --pagar: #C89A63; --pagar-bayang: #A97D4B; --pagar-garis: #8C6339;
+  --rumput-gelap: #5E9A3E; --rumput-terang: #9ACB6C;
+  --bunga: #FFFFFF; --bunga-bayang: #E3D3E8; --putik: #F5B82E; --batang: #5E9A3E;
 }
 [data-tema="gelap"] .hero__scene {
   --langit-1: #101C40; --langit-2: #34477C;
   --awan-bayang: #33426E; --awan-badan: #4A5B8C; --awan-kilau: #62739F;
-  --bukit-jauh: #3F5E45; --bukit-dekat: #2F4A36;
+  --bukit-jauh-kilau: #4E7056; --bukit-jauh: #3F5E45;
+  --bukit-dekat-kilau: #3D5C44; --bukit-dekat: #2F4A36; --bukit-dekat-bayang: #263D2C;
   --pohon-bayang: #1E3527; --pohon-daun: #2B4A33; --pohon-kilau: #3A5E40;
-  --kincir: #6E7088; --kincir-garis: #4B4D63; --kincir-tiang: #565870;
-  --lumbung: #7E3A3B; --lumbung-atap: #2E3F63; --lumbung-pintu: #5E2B2E; --lumbung-krem: #A99C9A;
-  --pagar: #6D5A4A; --pagar-garis: #4A3B30;
-  --bunga: #B9C2DC; --putik: #C9A24A;
+  --kincir: #7A7C94; --kincir-bayang: #5F617A; --kincir-garis: #45475C; --kincir-tiang: #5E6078; --kincir-tiang-bayang: #4A4C62;
+  --lumbung: #7E3A3B; --lumbung-bayang: #652E31; --lumbung-papan: #6F3335;
+  --lumbung-atap: #2E3F63; --lumbung-atap-kilau: #4A5F8A; --lumbung-pintu: #5E2B2E; --lumbung-pintu-bayang: #4C2326;
+  --lumbung-krem: #E8D48A; --lumbung-krem-bayang: #BBA867;
+  --pagar: #6D5A4A; --pagar-bayang: #56463A; --pagar-garis: #3F3229;
+  --rumput-gelap: #22392A; --rumput-terang: #3E6046;
+  --bunga: #B9C2DC; --bunga-bayang: #8D96B4; --putik: #C9A24A; --batang: #2B4A33;
 }
 .hero__scene * { transition: fill .9s ease, stroke .9s ease, stop-color .9s ease, opacity .9s ease; }
 .langit-atas { stop-color: var(--langit-1); }
@@ -81,31 +89,49 @@
 .awan__bayang { fill: var(--awan-bayang); }
 .awan__badan { fill: var(--awan-badan); }
 .awan__kilau { fill: var(--awan-kilau); }
+.bukit-jauh__kilau { fill: var(--bukit-jauh-kilau); }
 .bukit-jauh { fill: var(--bukit-jauh); }
+.bukit-dekat__kilau { fill: var(--bukit-dekat-kilau); }
 .bukit-dekat { fill: var(--bukit-dekat); }
+.bukit-dekat__bayang { fill: var(--bukit-dekat-bayang); }
 .pohon__bayang { fill: var(--pohon-bayang); }
 .pohon__daun { fill: var(--pohon-daun); }
 .pohon__kilau { fill: var(--pohon-kilau); }
 .kincir__tiang { fill: var(--kincir-tiang); }
-.windmill { fill: var(--kincir); stroke: var(--kincir-garis); stroke-width: 2; }
+.kincir__tiang-bayang { fill: var(--kincir-tiang-bayang); }
+.kincir__garis { stroke: var(--kincir-garis); stroke-width: 3; stroke-linecap: round; }
+.kincir__bilah { fill: var(--kincir); stroke: var(--kincir-garis); stroke-width: 2; }
+.kincir__bilah-bayang { fill: var(--kincir-bayang); }
 .kincir__poros { fill: var(--kincir-garis); }
+.kincir__poros-kilau { fill: var(--kincir); }
 .lumbung__dinding { fill: var(--lumbung); }
-.lumbung__atap { fill: none; stroke: var(--lumbung-atap); stroke-width: 14; stroke-linejoin: round; }
+.lumbung__bayang { fill: var(--lumbung-bayang); }
+.lumbung__papan { stroke: var(--lumbung-papan); stroke-width: 3; }
+.lumbung__atap { fill: none; stroke: var(--lumbung-atap); stroke-width: 14; stroke-linejoin: round; stroke-linecap: round; }
+.lumbung__atap-kilau { fill: none; stroke: var(--lumbung-atap-kilau); stroke-width: 4; stroke-linecap: round; }
 .lumbung__pintu { fill: var(--lumbung-pintu); }
+.lumbung__pintu-bayang { fill: var(--lumbung-pintu-bayang); }
 .lumbung__garis { stroke: var(--lumbung-krem); stroke-width: 5; }
 .lumbung__jendela { fill: var(--lumbung-krem); }
-.pagar { fill: var(--pagar); stroke: var(--pagar-garis); stroke-width: 3; }
+.lumbung__jendela-bayang { fill: var(--lumbung-krem-bayang); }
+.pagar__kayu { fill: var(--pagar); stroke: var(--pagar-garis); stroke-width: 3; }
+.pagar__bayang { fill: var(--pagar-bayang); }
+.rumput__gelap { fill: var(--rumput-gelap); }
+.rumput__terang { fill: var(--rumput-terang); }
+.bunga__batang { stroke: var(--batang); stroke-width: 3; stroke-linecap: round; }
+.bunga__bayang { fill: var(--bunga-bayang); }
 .bunga__kelopak { fill: var(--bunga); }
 .bunga__putik { fill: var(--putik); }
 
-/* Matahari dan bulan di satu lintasan. Ganti mode = lintasan berputar setengah lingkaran:
-   matahari tenggelam ke kanan di balik bukit, bulan terbit dari kiri (dan sebaliknya). */
+/* Matahari dan bulan di satu lintasan. Tiap ganti mode, lintasan berputar setengah lingkaran
+   searah jarum jam (sudutnya diatur js/beranda.js, jadi selalu terus berputar, tidak berbalik arah):
+   matahari tenggelam ke kanan di balik bukit dan bulan terbit dari kiri, lalu sebaliknya. */
 .lintasan { transform-box: view-box; transform-origin: 620px 330px; transition: transform 1.6s cubic-bezier(.45, 0, .2, 1); }
-[data-tema="gelap"] .lintasan { transform: rotate(180deg); }
 .matahari__sinar { stroke: #F8C537; stroke-width: 8; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
 .matahari__badan { fill: #FFD24F; }
 .matahari__kilau { fill: #FFE68A; }
-.bulan__cahaya { fill: #FFF3C4; opacity: .16; }
+/* sisi bulan yang tidak tersinari tetap terlihat samar, jadi bulan tetap utuh bulat */
+.bulan__gelap { fill: #4B5A8E; }
 .bulan__badan { fill: #FFF1BD; }
 .bulan__kawah { fill: #EAD9A0; }
 .bintang-bintang { fill: #FFF6D6; }
