@@ -138,8 +138,8 @@ function gambar(tahan) {
 
 const LAMA_BALIK = 760;
 
-/* suara kertas saat halaman dibalik (audio/balik-halaman.mp3). Kalau file belum ada, buku tetap jalan tanpa suara. */
-const suaraBalik = new Audio("audio/balik-halaman.mp3");
+/* suara kertas saat halaman dibalik (audio/kertas-balik.mp3). Kalau file belum ada, buku tetap jalan tanpa suara. */
+const suaraBalik = new Audio("audio/kertas-balik.mp3");
 suaraBalik.preload = "auto";
 suaraBalik.volume = 0.8;
 function bunyiBalik() {
