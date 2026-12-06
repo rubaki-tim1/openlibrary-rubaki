@@ -138,15 +138,21 @@ function gambar(tahan) {
 
 const LAMA_BALIK = 760;
 
-/* suara kertas saat halaman dibalik (audio/kertas-balik.mp3). Kalau file belum ada, buku tetap jalan tanpa suara. */
-const suaraBalik = new Audio("audio/kertas-balik.mp3");
-suaraBalik.preload = "auto";
-suaraBalik.volume = 0.8;
-function bunyiBalik() {
+/* suara kertas saat halaman dibalik: maju (ke kanan) audio/kertas-balik.mp3,
+   mundur (ke kiri) audio/kertas-balik-kiri.mp3. Kalau file belum ada, buku tetap jalan tanpa suara. */
+function buatSuara(src) {
+  const a = new Audio(src);
+  a.preload = "auto";
+  a.volume = 0.8;
+  return a;
+}
+const suaraBalik = { maju: buatSuara("audio/kertas-balik.mp3"), mundur: buatSuara("audio/kertas-balik-kiri.mp3") };
+function bunyiBalik(arah) {
   try {
-    suaraBalik.pause();
-    suaraBalik.currentTime = 0;
-    const main = suaraBalik.play();
+    const a = arah < 0 ? suaraBalik.mundur : suaraBalik.maju;
+    a.pause();
+    a.currentTime = 0;
+    const main = a.play();
     if (main && main.catch) main.catch(() => {});
   } catch {}
 }
@@ -176,7 +182,7 @@ function geser(arah) {
   if (baru < 0 || baru > posisiTerakhir()) return;
   if (sedangBalik) { antrean = arah; return; }
 
-  bunyiBalik();
+  bunyiBalik(arah);
   const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (kurangiGerak) { posisi = baru; gambar(); return; }
 
