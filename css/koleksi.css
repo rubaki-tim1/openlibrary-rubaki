@@ -199,3 +199,33 @@
   .sorotan__slide.is-active .sorotan__sampul, .sorotan__slide.is-active .sorotan__info { animation: none; }
   .reveal { opacity: 1; transform: none; filter: none; transition: none; }
 }
+
+/* ---------- Jendela info buku (#bookModal, class modal--buku) ---------- */
+.modal--buku { width: min(860px, 100% - 24px); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; }
+.modal--buku[open] { display: flex; flex-direction: column; }
+/* tombol X tetap di pojok, isi di dalam .bm yang digulir */
+.modal--buku .modal__close { z-index: 2; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+.modal--buku .bm {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  grid-template-columns: 260px 1fr; gap: 32px; align-items: start; padding: 32px;
+}
+.modal--buku .bm__info { align-items: stretch; gap: 14px; padding-right: 36px; }
+.modal--buku .bm__info .chip { align-self: flex-start; }
+.modal--buku .bm__info h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.bm__bagian { display: grid; gap: 8px; }
+.bm__sub { margin: 0; font: 700 .82rem var(--font-head); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.bm__syn { max-width: 62ch; line-height: 1.65; color: var(--ink); }
+.bm__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.bm__baris { min-width: 0; padding: 10px 14px; border: 2px solid var(--sand-line); border-radius: var(--r-md); background: var(--paper); }
+.bm__baris dt { margin-bottom: 2px; font: 700 .8rem var(--font-head); color: var(--ink-soft); }
+.bm__baris dd { margin: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.modal--buku .bm__actions { margin-top: 6px; padding-top: 0; }
+
+@media (max-width: 760px) {
+  .modal--buku { width: calc(100% - 16px); }
+  .modal--buku .bm { grid-template-columns: 1fr; gap: 18px; padding: 22px 16px 24px; }
+  .modal--buku .bm__cover { width: 160px; justify-self: center; }
+  .modal--buku .bm__info { padding-right: 0; }
+  .bm__list { grid-template-columns: 1fr; }
+  .modal--buku .bm__actions .btn { flex: 1 1 100%; }
+}
