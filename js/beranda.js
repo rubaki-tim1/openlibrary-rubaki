@@ -525,7 +525,22 @@ function renderSorotanFavorit() {
     if (!svg.includes("xmlns")) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   };
+  /* tepi atas: rumput hero yang "tumpah" ke banner dengan bayangan; tepi bawah: ombak krem tipis ke konten */
+  const sambung = `
+    <div class="sambung" aria-hidden="true">
+      <svg viewBox="0 0 2400 48" preserveAspectRatio="none">
+        <path class="sambung__bayang" d="M0 0 H2400 V27 Q2100 44 1800 27 T1200 27 T600 27 T0 27 Z"/>
+        <path class="sambung__tanah" d="M0 0 H2400 V20 Q2100 36 1800 20 T1200 20 T600 20 T0 20 Z"/>
+        <path class="sambung__kilau" d="M0 14 Q300 26 600 14 T1200 14 T1800 14 T2400 14 V16 Q2100 30 1800 16 T1200 16 T600 16 T0 16 Z"/>
+      </svg>
+    </div>`;
+  const ombakBawah = `
+    <div class="ombak ombak--bawah" aria-hidden="true">
+      <svg class="ombak__belakang" viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 26 Q400 4 800 26 T1600 26 T2400 26 V60 H0 Z"/></svg>
+      <svg class="ombak__depan" viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 30 Q300 6 600 30 T1200 30 T1800 30 T2400 30 V60 H0 Z"/></svg>
+    </div>`;
   wadah.innerHTML = `
+    ${sambung}
     <div class="sorf__latar" aria-hidden="true"></div>
     <div class="sorf__latar" aria-hidden="true"></div>
     <div class="sorf__tumpuk">${fav.map(slide).join("")}</div>
@@ -533,7 +548,8 @@ function renderSorotanFavorit() {
       <button type="button" class="sorf__panah" data-sorf="-1" aria-label="Buku sebelumnya">${ikon("i-back")}</button>
       <div class="sorf__dots">${fav.map((b, i) => `<button type="button" class="sorf__dot" data-sorf-ke="${i}" aria-label="Tampilkan ${esc(b.judul)}"></button>`).join("")}</div>
       <button type="button" class="sorf__panah" data-sorf="1" aria-label="Buku berikutnya">${ikon("i-arrow")}</button>
-    </div>`;
+    </div>
+    ${ombakBawah}`;
   wadah.hidden = false;
 
   const slides = [...wadah.querySelectorAll(".sorf__slide")];

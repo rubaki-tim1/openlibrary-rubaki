@@ -5,7 +5,6 @@
   padding-top: 96px;
   min-height: 560px;
   overflow: hidden;
-  border-radius: 0 0 48% 48% / 0 0 40px 40px;
 }
 .hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Ketiga sorotan ditumpuk di satu sel grid. Sorotan yang tersembunyi tetap memakan tempat (tapi tidak terlihat
@@ -224,7 +223,7 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
   .perks li:nth-child(n+3) { border-top: 2px solid var(--sand-line); }
 }
 @media (max-width: 760px) {
-  .hero { margin-top: -80px; padding-top: 80px; min-height: 0; border-radius: 0 0 28px 28px; }
+  .hero { margin-top: -80px; padding-top: 80px; min-height: 0; }
   .slide { grid-template-columns: 1fr; text-align: center; gap: 8px; padding: 18px 0 70px; min-height: 0; }
   .slide__text { display: grid; justify-items: center; }
   .slide__pre { transform: rotate(-2deg); transform-origin: center; }
@@ -333,9 +332,36 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
 /* ---------- Banner 3 buku favorit (selebar layar, tepat di bawah hero) ---------- */
 .sorf {
   position: relative; isolation: isolate; overflow: hidden;
-  margin: 28px 0 0; background: var(--sand);
-  border-radius: 48% 48% 48% 48% / 40px 40px 40px 40px;
+  margin: 0; background: var(--sand);
 }
+/* sambungan hero ke banner: rumput hero menyambung ke atas banner dengan tepi bergelombang dan bayangan.
+   Warnanya ikut rumput hero (terang dan gelap). */
+.sambung {
+  --tanah: #78B24A; --tanah-bayang: #5C8C38; --tanah-kilau: rgba(255, 255, 255, .18);
+  position: absolute; left: 0; right: 0; top: -1px; height: 48px; z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(50, 70, 25, .35)) drop-shadow(0 18px 28px rgba(50, 70, 25, .2));
+}
+[data-tema="gelap"] .sambung {
+  --tanah: #263D2C; --tanah-bayang: #1A2B1F; --tanah-kilau: rgba(185, 194, 220, .12);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)) drop-shadow(0 18px 28px rgba(0, 0, 0, .3));
+}
+.sambung svg { display: block; width: 100%; height: 100%; }
+.sambung path { transition: fill .9s ease; }
+.sambung__bayang { fill: var(--tanah-bayang); }
+.sambung__tanah { fill: var(--tanah); }
+.sambung__kilau { fill: var(--tanah-kilau); }
+/* bagian atas banner sedikit teduh di bawah rumput */
+.sorf::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 110px; z-index: 4; pointer-events: none;
+  background: linear-gradient(rgba(60, 80, 30, .22), rgba(60, 80, 30, 0));
+}
+[data-tema="gelap"] .sorf::after { background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, 0)); }
+/* ombak krem tipis di bawah banner, ke arah konten */
+.ombak { position: absolute; left: 0; right: 0; bottom: -1px; height: 26px; z-index: 5; pointer-events: none; }
+.ombak svg { position: absolute; left: 0; bottom: 0; width: 100%; }
+.ombak path { fill: var(--cream); }
+.ombak__belakang { height: 100%; opacity: .45; }
+.ombak__depan { height: 70%; }
 /* dua lapis latar buram yang bergantian, jadi warnanya bersilang pudar saat buku berganti */
 .sorf__latar {
   position: absolute; inset: -60px; z-index: -1;
@@ -397,7 +423,8 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
 .sorf__dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #E3C9A6; transition: width .2s, background-color .2s; }
 .sorf__dot.is-active::before { width: 24px; border-radius: 8px; background: var(--orange-deep); }
 @media (max-width: 760px) {
-  .sorf { border-radius: 28px; }
+  .sambung { height: 30px; }
+  .ombak { height: 18px; }
   .sorf__slide { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; min-height: 0; padding: 28px 0 72px; }
   .sorf__sampul { width: 150px; }
   .sorf__tag, .sorf__meta, .sorf__aksi { justify-content: center; }
