@@ -223,3 +223,11 @@ document.addEventListener("DOMContentLoaded", function () {
   cekUjung();
 });
 
+
+/* ---------- Navbar bening saat posisi paling atas, menyatu dengan banner ---------- */
+const topbarBeranda = document.querySelector(".topbar");
+function aturNavbarBeranda() {
+  if (topbarBeranda) topbarBeranda.classList.toggle("topbar--bening", window.scrollY < 8 && !!document.querySelector("#hero"));
+}
+window.addEventListener("scroll", aturNavbarBeranda, { passive: true });
+aturNavbarBeranda();

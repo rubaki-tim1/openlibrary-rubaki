@@ -147,9 +147,6 @@
 .kf-kaki { display: flex; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 2px solid var(--sand-line); }
 .kf-kaki .kf-reset { margin-right: auto; }
 
-/* navbar bening saat posisi paling atas, menyatu dengan banner */
-.topbar { transition: background-color .3s ease, box-shadow .3s ease; }
-.topbar.topbar--bening { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 @media (max-width: 760px) {
   .sorotan { margin-top: -80px; padding-top: 80px; border-radius: 0 0 28px 28px; }
