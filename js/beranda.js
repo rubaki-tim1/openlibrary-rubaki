@@ -209,7 +209,7 @@ function renderLanjutBaca() {
   if (tamat) {
     pre.textContent = "Terakhir kamu membaca";
     teks.textContent = `Hebat, kamu sudah tamat ${t.total} halaman! Mau lanjut ke buku lain?`;
-    aksi.innerHTML = `<a class="btn btn--soft" href="${linkBaca(t.id)}">Baca Lagi</a>`;
+    aksi.innerHTML = `<a class="btn btn--primary" href="${linkBaca(t.id)}"><svg aria-hidden="true"><use href="#i-ulang"/></svg>Baca Lagi</a>`;
     tampilSaran(saranBuku(t.id, t.kategori, 3), "Saran buku berikutnya:");
   } else {
     pre.textContent = "Lanjutkan ceritamu";
