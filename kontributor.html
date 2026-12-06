@@ -125,7 +125,7 @@
       --ava-lebar: 108px;
       --ava-tinggi: 130px;
       --ava-kiri: 14px;        /* jarak avatar dari kiri kartu */
-      --ava-kotak: 122px;      /* lebar kotak gambar, cukup untuk gambar yang lebih lebar */
+      --kartu-min: 116px;      /* tinggi kartu normal */
       --ava-tenggelam: 16px;   /* bagian badan yang disembunyikan di bawah kartu */
       --ava-nongol: 1.26;      /* skala saat nongol, kepala keluar sekitar 34px */
       --ruang-teks: 128px;     /* lebar kolom avatar di kiri */
@@ -168,7 +168,7 @@
       position: relative;
       isolation: isolate;
       min-width: 0;
-      min-height: 116px;
+      min-height: var(--kartu-min);
       padding: 14px var(--ikon-ruang) 14px var(--ruang-teks);
       border-radius: var(--radius-kartu);
       background: var(--biru-langit);
@@ -231,13 +231,19 @@
        jauh 4px, jadi badan selalu menyambung ke bawah, tidak ada celah. */
     .kontributor .avatar-orang {
       position: absolute;
-      /* Kotak dibuat sedikit lebih lebar dari --ava-lebar (titik tengah tetap
-         sama), supaya gambar yang lebih lebar (Widya, Hilyah, Febrian, Saihan,
-         Afifah) tidak mengecil dan tenggelam: semua avatar setinggi --ava-tinggi. */
-      left: calc(var(--ava-kiri) - (var(--ava-kotak) - var(--ava-lebar)) / 2);
+      /* Tinggi avatar mengikuti tinggi kartu: di kartu normal --ava-tinggi,
+         di kartu yang lebih tinggi (nama panjang 3-4 baris) ikut bertambah,
+         jadi jarak kepala ke tepi atas kartu selalu sama dan tidak tenggelam.
+         (100% - 64px = tinggi kartu, karena .ava-bingkai mulai 64px di atas kartu.)
+         Lebar kotak dari aspect-ratio, sedikit lebih lebar dari gambar paling
+         lebar, dan titik tengahnya tetap di --ava-kiri + --ava-lebar / 2. */
+      left: calc(var(--ava-kiri) + var(--ava-lebar) / 2 - 100px);
+      right: calc(100% - var(--ava-kiri) - var(--ava-lebar) / 2 - 100px);
+      margin-inline: auto;
       bottom: calc(var(--ava-tenggelam) * -1);
-      width: var(--ava-kotak);
-      height: var(--ava-tinggi);
+      height: calc(100% - 64px - var(--kartu-min) + var(--ava-tinggi));
+      width: auto;
+      aspect-ratio: 122 / 130;
       object-fit: contain;
       object-position: center bottom;
       transform-origin: 50% 100%;
@@ -289,10 +295,9 @@
         --ava-lebar: 102px;
         --ava-tinggi: 124px;
         --ava-kiri: 13px;
-        --ava-kotak: 118px;
+        --kartu-min: 112px;
         --ruang-teks: 120px;
       }
-      .kontributor .kartu-orang { min-height: 112px; }
     }
 
     /* ===== Avatar nongol =====
