@@ -511,8 +511,7 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 [data-tema="gelap"] .err { color: #FF8A80; }
 [data-tema="gelap"] .modal::backdrop { background: rgba(0, 0, 0, .65); }
 
-/* Beranda: pemandangan jadi senja */
-[data-tema="gelap"] .hero__scene { filter: brightness(.5) saturate(.85); }
+/* Beranda: pemandangan jadi malam (langit, bulan, dan bintang diatur di css/beranda.css) */
 [data-tema="gelap"] .slide__pre,
 [data-tema="gelap"] .slide__lead,
 [data-tema="gelap"] .slide__title--sm { color: #FFF1E0; }

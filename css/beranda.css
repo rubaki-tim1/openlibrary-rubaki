@@ -8,14 +8,17 @@
   border-radius: 0 0 48% 48% / 0 0 40px 40px;
 }
 .hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero__slides { position: relative; height: 100%; }
+/* Ketiga sorotan ditumpuk di satu sel grid. Sorotan yang tersembunyi tetap memakan tempat (tapi tidak terlihat
+   dan tidak terbaca), jadi tinggi hero selalu setinggi sorotan paling tinggi dan tidak melompat saat berganti. */
+.hero__slides { position: relative; height: 100%; display: grid; }
+.hero__slides > .slide { grid-area: 1 / 1; }
 .slide {
   width: min(1180px, 100% - 40px); margin-inline: auto;
   min-height: 420px;
   display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px;
   padding: 24px 0 64px;
 }
-.slide[hidden] { display: none; }
+.slide[hidden] { display: grid; visibility: hidden; }
 .slide.is-active .slide__text { animation: rise .5s ease both; }
 .slide.is-active .slide__art { animation: pop .6s ease both; }
 .slide__pre { font: 700 clamp(1.4rem, 2.6vw, 2.2rem) var(--font-head); color: #4A2E16; transform: rotate(-3deg); transform-origin: left; }
@@ -33,7 +36,8 @@
 .slide__title--sm { font-size: clamp(1.8rem, 3.6vw, 2.8rem); color: #3B2A1A; max-width: 16ch; }
 .slide__lead { font: 600 clamp(1.05rem, 1.6vw, 1.3rem)/1.45 var(--font-head); color: #4A2E16; max-width: 30ch; margin-bottom: 24px; }
 .slide__art { width: min(100%, 420px); justify-self: center; }
-.slide__art--fox { filter: drop-shadow(0 10px 12px rgba(80, 50, 20, .18)); }
+/* Rubah setinggi gambar di sorotan 2 dan 3, jadi tinggi hero tidak berubah saat slide berganti */
+.slide__art--fox { width: min(100%, 280px); filter: drop-shadow(0 10px 12px rgba(80, 50, 20, .18)); }
 .slide__art--cal { width: min(100%, 320px); }
 .slide__art--book { width: min(70%, 260px); border-radius: 10px; overflow: hidden; box-shadow: 0 14px 26px rgba(40, 30, 20, .28); transform: rotate(4deg); }
 .hero__controls {
@@ -48,10 +52,38 @@
 }
 .dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #E3C9A6; transition: width .2s, background-color .2s; }
 .dot.is-active::before { width: 26px; border-radius: 8px; background: var(--orange-deep); }
+/* ---------- Langit hero: awan berjalan, matahari, dan malam di mode gelap ----------
+   Tiap awan berangkat dari luar sisi kiri, menyeberang, lalu muncul lagi dari kiri.
+   --lama = lama satu putaran, --mulai = jeda negatif supaya awan sudah tersebar saat halaman dibuka.
+   Tanpa animasi (prefers-reduced-motion), awan diam di posisi --diam masing-masing. */
+.awan { transform: translateX(var(--diam, 300px)); }
+.awan:nth-child(1) { --diam: 160px; }
+.awan:nth-child(2) { --diam: 600px; }
+.awan:nth-child(3) { --diam: 1080px; }
+.awan:nth-child(4) { --diam: 420px; }
+.matahari__sinar { transform-box: fill-box; transform-origin: center; }
+.matahari, .malam, .malam-tirai { transition: opacity .6s ease; }
+.malam, .malam-tirai { opacity: 0; }
+.langit-atas, .langit-bawah, .awan-awan { transition: stop-color .6s ease, fill .6s ease; }
+[data-tema="gelap"] .matahari { opacity: 0; }
+[data-tema="gelap"] .malam { opacity: 1; }
+[data-tema="gelap"] .malam-tirai { opacity: .5; }
+[data-tema="gelap"] .langit-atas { stop-color: #13224A; }
+[data-tema="gelap"] .langit-bawah { stop-color: #3A4F86; }
+[data-tema="gelap"] .awan-awan { fill: #9FB0D6; }
 @media (prefers-reduced-motion: no-preference) {
   .windmill { animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
-  .cloud { animation: drift 40s ease-in-out infinite alternate; }
-  .cloud--b { animation-duration: 55s; }
+  .awan { animation: awan-jalan var(--lama, 80s) linear var(--mulai, 0s) infinite; }
+  .matahari__sinar { animation: spin 40s linear infinite; }
+  .bintang { transform-box: fill-box; transform-origin: center; animation: kelip 2.8s ease-in-out var(--k, 0s) infinite; }
+}
+@keyframes awan-jalan {
+  from { transform: translateX(-200px); }
+  to   { transform: translateX(1400px); }
+}
+@keyframes kelip {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.7); }
 }
 @media (prefers-reduced-motion: reduce) {
   .slide.is-active .slide__text, .slide.is-active .slide__art { animation: none; }
@@ -92,6 +124,7 @@
   .slide__pre { transform: rotate(-2deg); transform-origin: center; }
   .slide__lead { margin-inline: auto; }
   .slide__art { order: -1; width: 200px; }
+  .slide__art--fox { width: 170px; }
   .slide__art--book { width: 150px; }
   .slide__art--cal { width: 170px; }
   .perks { grid-template-columns: 1fr 1fr; padding: 6px; }
@@ -188,10 +221,10 @@
 }
 
 
-/* ---------- Banner 3 buku favorit (selebar layar, di bawah Koleksi Buku Favorit) ---------- */
+/* ---------- Banner 3 buku favorit (selebar layar, tepat di bawah hero) ---------- */
 .sorf {
   position: relative; isolation: isolate; overflow: hidden;
-  margin: 28px 0 56px; background: var(--sand);
+  margin: 28px 0 0; background: var(--sand);
   border-radius: 48% 48% 48% 48% / 40px 40px 40px 40px;
 }
 .sorf__latar {
