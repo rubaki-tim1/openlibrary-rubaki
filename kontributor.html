@@ -125,11 +125,14 @@
       --ava-lebar: 108px;
       --ava-tinggi: 130px;
       --ava-kiri: 14px;        /* jarak avatar dari kiri kartu */
+      --ava-kotak: 122px;      /* lebar kotak gambar, cukup untuk gambar yang lebih lebar */
       --ava-tenggelam: 16px;   /* bagian badan yang disembunyikan di bawah kartu */
       --ava-nongol: 1.26;      /* skala saat nongol, kepala keluar sekitar 34px */
       --ruang-teks: 128px;     /* lebar kolom avatar di kiri */
-      --ikon-ukuran: 38px;
-      --ikon-jarak: 12px;
+      --ikon-ukuran: 96px;     /* simbol divisi di pojok kanan atas */
+      --ikon-kanan: -14px;     /* nilai negatif: sedikit keluar dari tepi kartu */
+      --ikon-atas: -20px;
+      --ikon-ruang: 76px;      /* ruang kanan untuk nama, supaya tidak tertimpa simbol */
     }
 
     .kontributor .divisi { margin-top: 32px; }
@@ -166,7 +169,7 @@
       isolation: isolate;
       min-width: 0;
       min-height: 116px;
-      padding: 14px calc(var(--ikon-ukuran) + var(--ikon-jarak) + 6px) 14px var(--ruang-teks);
+      padding: 14px var(--ikon-ruang) 14px var(--ruang-teks);
       border-radius: var(--radius-kartu);
       background: var(--biru-langit);
       color: var(--cokelat);
@@ -186,12 +189,13 @@
     .kontributor .hd-abu    { background: #E4E4EA; }
     .kontributor .hd-biru   { background: #C4E6F8; }
 
-    /* Ikon divisi: utuh di dalam kartu, pudar, dan punya ruang sendiri
-       (padding kanan kartu) supaya tidak menimpa nama. */
+    /* Ikon divisi: besar, pudar, sedikit keluar dari pojok kanan atas.
+       Kartu tidak overflow: hidden, jadi simbol tidak terpotong. Padding
+       kanan kartu (--ikon-ruang) menjaga nama tetap di luar simbol. */
     .kontributor .ikon-besar {
       position: absolute;
-      top: var(--ikon-jarak);
-      right: var(--ikon-jarak);
+      top: var(--ikon-atas);
+      right: var(--ikon-kanan);
       width: var(--ikon-ukuran);
       height: var(--ikon-ukuran);
       color: var(--putih);
@@ -224,9 +228,12 @@
        jauh 4px, jadi badan selalu menyambung ke bawah, tidak ada celah. */
     .kontributor .avatar-orang {
       position: absolute;
-      left: var(--ava-kiri);
+      /* Kotak dibuat sedikit lebih lebar dari --ava-lebar (titik tengah tetap
+         sama), supaya gambar yang lebih lebar (Widya, Hilyah, Febrian, Saihan,
+         Afifah) tidak mengecil dan tenggelam: semua avatar setinggi --ava-tinggi. */
+      left: calc(var(--ava-kiri) - (var(--ava-kotak) - var(--ava-lebar)) / 2);
       bottom: calc(var(--ava-tenggelam) * -1);
-      width: var(--ava-lebar);
+      width: var(--ava-kotak);
       height: var(--ava-tinggi);
       object-fit: contain;
       object-position: center bottom;
@@ -279,6 +286,7 @@
         --ava-lebar: 102px;
         --ava-tinggi: 124px;
         --ava-kiri: 13px;
+        --ava-kotak: 118px;
         --ruang-teks: 120px;
       }
       .kontributor .kartu-orang { min-height: 112px; }
@@ -292,6 +300,14 @@
     .kontributor .kartu-orang.nongol .avatar-orang {
       scale: var(--ava-nongol);
       filter: drop-shadow(0 8px 6px rgba(73, 53, 31, 0.22));
+    }
+    /* HP dan layar sentuh: kartu naik sama seperti hover di laptop.
+       Kelas .sentuh dipasang saat jari menyentuh kartu dan dilepas sesaat
+       setelah jari diangkat, atau langsung saat layar mulai digeser. */
+    .kontributor .kartu-orang.sentuh {
+      z-index: 5;
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(73, 53, 31, 0.18);
     }
     @media (hover: hover) and (pointer: fine) {
       .kontributor .kartu-orang:hover {
@@ -326,6 +342,7 @@
     [data-tema="gelap"] .kontributor .ikon-besar { opacity: 0.16; }
     [data-tema="gelap"] .kontributor .avatar-orang { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
     [data-tema="gelap"] .kontributor .kartu-orang.nongol .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
+    [data-tema="gelap"] .kontributor .kartu-orang.sentuh { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
     @media (hover: hover) and (pointer: fine) {
       [data-tema="gelap"] .kontributor .kartu-orang:hover { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
       [data-tema="gelap"] .kontributor .kartu-orang:hover .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
@@ -341,6 +358,7 @@
         transition: none;
       }
       .kontributor .kartu-orang:hover,
+      .kontributor .kartu-orang.sentuh,
       .kontributor .kartu-orang.nongol { transform: none; }
       .kontributor .kartu-orang:hover .avatar-orang,
       .kontributor .kartu-orang.nongol .avatar-orang {
@@ -409,7 +427,7 @@ var WARNA_HOODIE = {
       foto: "02-neshadzira.png"
     },
     {
-      nama: "Hasna Syakiran",
+      nama: "Hasna Syakiran Jamaludin",
       peran: "Anggota",
       divisi: "Divisi Riset",
       foto: "04-hasna.png"
@@ -421,7 +439,7 @@ var WARNA_HOODIE = {
       foto: "03-shahia.png"
     },
     {
-      nama: "Fadzhyra Naurha",
+      nama: "Fadzhyra Naurha Ramadhani Saputra",
       peran: "Ketua",
       divisi: "Divisi Konten",
       foto: "07-fadzhyra.png"
@@ -605,6 +623,23 @@ var WARNA_HOODIE = {
         li.addEventListener("animationend", function (e) {
           if (e.animationName === "kartu-pop") li.classList.remove("pop");
         });
+        // Sentuh di HP: kartu naik seperti hover di laptop, lalu turun lagi
+        var waktuTurun;
+        function turunkan(jeda) {
+          clearTimeout(waktuTurun);
+          waktuTurun = setTimeout(function () { li.classList.remove("sentuh"); }, jeda);
+        }
+        li.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse") return;
+          clearTimeout(waktuTurun);
+          li.classList.add("sentuh");
+        });
+        li.addEventListener("pointerup", function (e) {
+          if (e.pointerType !== "mouse") turunkan(300);
+        });
+        // Layar digeser (scroll): langsung turun, tidak menyangkut
+        li.addEventListener("pointercancel", function () { turunkan(0); });
+
         // Ketuk di HP: avatar nongol, ketuk lagi untuk kembali
         li.addEventListener("pointerdown", function (e) { jenisSentuh = e.pointerType; });
         li.addEventListener("click", function () {
