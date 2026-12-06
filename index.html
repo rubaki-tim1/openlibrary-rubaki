@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/beranda.css?v=3">
+  <link rel="stylesheet" href="css/beranda.css?v=4">
 </head>
 <body data-halaman="beranda">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -108,6 +108,8 @@
     <section class="halaman" aria-labelledby="hero-title">
       <div class="hero" id="hero" aria-roledescription="carousel" aria-label="Sorotan RUBAKI">
         <svg class="hero__scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <!-- Pemandangan hero. Semua warna diambil dari palet di css/beranda.css (terang dan gelap),
+               jadi saat ganti mode warnanya berubah halus. -->
           <defs>
             <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
               <stop class="langit-atas" offset="0" stop-color="#BFE3FA"/><stop class="langit-bawah" offset="1" stop-color="#EAF6FD"/>
@@ -118,74 +120,76 @@
             </mask>
           </defs>
           <rect width="1200" height="460" fill="url(#sky)"/>
-          <!-- Siang: matahari. Sinarnya berputar pelan. -->
-          <g class="matahari" transform="translate(620 150) scale(.8)">
-            <g class="matahari__sinar" stroke="#F8C537" stroke-width="8" stroke-linecap="round">
-              <path d="M0 -64v-16M0 64v16M-64 0h-16M64 0h16M45 -45l11 -11M-45 45l-11 11M45 45l11 11M-45 -45l-11 -11"/>
+          <!-- Bintang, hanya terlihat di mode gelap -->
+          <g class="bintang-bintang" opacity="0">
+            <path class="bintang" style="--k:0s" d="M90 52l2.8 5.2 5.2 2.8-5.2 2.8-2.8 5.2-2.8-5.2-5.2-2.8 5.2-2.8z"/><circle class="bintang" style="--k:1.2s" cx="230" cy="150" r="3"/><path class="bintang" style="--k:0.6s" d="M330 33.5l2.3 4.2 4.2 2.3-4.2 2.3-2.3 4.2-2.3-4.2-4.2-2.3 4.2-2.3z"/><circle class="bintang" style="--k:2s" cx="460" cy="110" r="2.5"/><path class="bintang" style="--k:1.6s" d="M520 185l1.8 3.2 3.2 1.8-3.2 1.8-1.8 3.2-1.8-3.2-3.2-1.8 3.2-1.8z"/><circle class="bintang" style="--k:0.3s" cx="700" cy="40" r="3"/><circle class="bintang" style="--k:2.4s" cx="880" cy="40" r="2.5"/><path class="bintang" style="--k:0.9s" d="M1110 52l2.8 5.2 5.2 2.8-5.2 2.8-2.8 5.2-2.8-5.2-5.2-2.8 5.2-2.8z"/><circle class="bintang" style="--k:1.8s" cx="1160" cy="170" r="3"/><circle class="bintang" style="--k:0.5s" cx="20" cy="140" r="2.5"/><circle class="bintang" style="--k:1.1s" cx="400" cy="200" r="2"/><path class="bintang" style="--k:2.1s" d="M820 165l1.8 3.2 3.2 1.8-3.2 1.8-1.8 3.2-1.8-3.2-3.2-1.8 3.2-1.8z"/>
+          </g>
+          <!-- Matahari dan bulan berada di satu lintasan yang berputar di sekitar titik di bawah bukit.
+               Mode terang: matahari di atas. Mode gelap: lintasan berputar setengah lingkaran,
+               matahari tenggelam di balik bukit kanan dan bulan terbit dari balik bukit kiri. -->
+          <g>
+            <g class="lintasan">
+              <g class="matahari" transform="translate(620 150) scale(.8)">
+                <g class="matahari__sinar">
+                  <path d="M0 -64v-16M0 64v16M-64 0h-16M64 0h16M45 -45l11 -11M-45 45l-11 11M45 45l11 11M-45 -45l-11 -11"/>
+                </g>
+                <circle class="matahari__badan" r="46"/>
+                <circle class="matahari__kilau" cx="-12" cy="-12" r="26"/>
+              </g>
+              <g class="bulan" transform="rotate(180 620 330) translate(620 150) scale(.85)">
+                <circle class="bulan__cahaya" r="54"/>
+                <circle class="bulan__badan" r="40" mask="url(#bulanSabit)"/>
+                <circle class="bulan__kawah" cx="-22" cy="8" r="5"/><circle class="bulan__kawah" cx="-14" cy="24" r="3.5"/>
+              </g>
             </g>
-            <circle r="46" fill="#FFD95A"/>
-            <circle r="46" fill="none" stroke="#F8C537" stroke-width="6"/>
           </g>
           <!-- Awan berjalan dari kiri ke kanan lalu muncul lagi dari kiri (css/beranda.css) -->
-          <g class="awan-awan" fill="#FFFFFF">
-            <g class="awan" style="--lama:70s;--mulai:-8s"><g transform="translate(0 88)"><ellipse cx="0" cy="2" rx="70" ry="30"/><ellipse cx="55" cy="-13" rx="50" ry="34"/><ellipse cx="-50" cy="12" rx="45" ry="22"/></g></g>
-            <g class="awan" style="--lama:90s;--mulai:-52s"><g transform="translate(0 64)"><ellipse cx="0" cy="6" rx="60" ry="24"/><ellipse cx="45" cy="-6" rx="40" ry="28"/></g></g>
-            <g class="awan" style="--lama:80s;--mulai:-30s"><g transform="translate(0 120)"><ellipse cx="0" cy="-2" rx="80" ry="30"/><ellipse cx="50" cy="-20" rx="50" ry="32"/></g></g>
-            <g class="awan awan--kecil" style="--lama:110s;--mulai:-85s"><g transform="translate(0 40)"><ellipse cx="0" cy="0" rx="42" ry="17"/><ellipse cx="28" cy="-8" rx="28" ry="19"/></g></g>
+          <g class="awan-awan">
+            <g class="awan" style="--lama:95s;--mulai:-7.6s"><g transform="translate(0 92)"><g class="awan__bayang"><ellipse cx="-46" cy="19" rx="46" ry="22"/><ellipse cx="4" cy="11" rx="70" ry="30"/><ellipse cx="59" cy="-3" rx="50" ry="34"/><ellipse cx="104" cy="17" rx="40" ry="20"/></g><g class="awan__badan"><ellipse cx="-50" cy="10" rx="46" ry="22"/><ellipse cx="0" cy="2" rx="70" ry="30"/><ellipse cx="55" cy="-12" rx="50" ry="34"/><ellipse cx="100" cy="8" rx="40" ry="20"/></g><g class="awan__kilau"><ellipse cx="-6" cy="-5" rx="43" ry="19"/><ellipse cx="49" cy="-19" rx="31" ry="21"/><ellipse cx="94" cy="1" rx="25" ry="12"/></g></g></g>
+            <g class="awan" style="--lama:95s;--mulai:-14.2s"><g transform="translate(0 58)"><g class="awan__bayang"><ellipse cx="-7" cy="13" rx="27" ry="13"/><ellipse cx="20" cy="5" rx="31" ry="18"/></g><g class="awan__badan"><ellipse cx="-11" cy="4" rx="27" ry="13"/><ellipse cx="16" cy="-4" rx="31" ry="18"/></g><g class="awan__kilau"><ellipse cx="11" cy="-10" rx="19" ry="11"/></g></g></g>
+            <g class="awan" style="--lama:80s;--mulai:-28.8s"><g transform="translate(0 70)"><g class="awan__bayang"><ellipse cx="-26" cy="15" rx="38" ry="18"/><ellipse cx="14" cy="9" rx="58" ry="25"/><ellipse cx="56" cy="1" rx="40" ry="27"/></g><g class="awan__badan"><ellipse cx="-30" cy="6" rx="38" ry="18"/><ellipse cx="10" cy="0" rx="58" ry="25"/><ellipse cx="52" cy="-8" rx="40" ry="27"/></g><g class="awan__kilau"><ellipse cx="4" cy="-7" rx="36" ry="16"/><ellipse cx="46" cy="-15" rx="25" ry="17"/></g></g></g>
+            <g class="awan" style="--lama:120s;--mulai:-36.0s"><g transform="translate(0 150)"><g class="awan__bayang"><ellipse cx="-32" cy="13" rx="40" ry="11"/><ellipse cx="13" cy="9" rx="54" ry="14"/><ellipse cx="58" cy="13" rx="34" ry="10"/></g><g class="awan__badan"><ellipse cx="-36" cy="4" rx="40" ry="11"/><ellipse cx="9" cy="0" rx="54" ry="14"/><ellipse cx="54" cy="4" rx="34" ry="10"/></g><g class="awan__kilau"><ellipse cx="4" cy="-6" rx="33" ry="8"/><ellipse cx="49" cy="-3" rx="21" ry="6"/></g></g></g>
+            <g class="awan" style="--lama:88s;--mulai:-48.4s"><g transform="translate(0 118)"><g class="awan__bayang"><ellipse cx="-38" cy="18" rx="39" ry="19"/><ellipse cx="4" cy="11" rx="60" ry="26"/><ellipse cx="51" cy="-1" rx="42" ry="29"/><ellipse cx="89" cy="16" rx="34" ry="17"/></g><g class="awan__badan"><ellipse cx="-42" cy="8" rx="39" ry="19"/><ellipse cx="0" cy="2" rx="60" ry="26"/><ellipse cx="47" cy="-10" rx="42" ry="29"/><ellipse cx="85" cy="7" rx="34" ry="17"/></g><g class="awan__kilau"><ellipse cx="-5" cy="-4" rx="37" ry="16"/><ellipse cx="42" cy="-16" rx="26" ry="18"/><ellipse cx="80" cy="1" rx="21" ry="11"/></g></g></g>
+            <g class="awan" style="--lama:88s;--mulai:-53.7s"><g transform="translate(0 46)"><g class="awan__bayang"><ellipse cx="-18" cy="14" rx="28" ry="14"/><ellipse cx="12" cy="9" rx="44" ry="19"/><ellipse cx="43" cy="3" rx="30" ry="20"/></g><g class="awan__badan"><ellipse cx="-22" cy="4" rx="28" ry="14"/><ellipse cx="8" cy="0" rx="44" ry="19"/><ellipse cx="39" cy="-6" rx="30" ry="20"/></g><g class="awan__kilau"><ellipse cx="3" cy="-5" rx="27" ry="12"/><ellipse cx="34" cy="-11" rx="19" ry="13"/></g></g></g>
+            <g class="awan" style="--lama:88s;--mulai:-58.1s"><g transform="translate(0 132)"><g class="awan__bayang"><ellipse cx="-8" cy="13" rx="30" ry="14"/><ellipse cx="22" cy="5" rx="34" ry="20"/></g><g class="awan__badan"><ellipse cx="-12" cy="4" rx="30" ry="14"/><ellipse cx="18" cy="-4" rx="34" ry="20"/></g><g class="awan__kilau"><ellipse cx="12" cy="-11" rx="21" ry="12"/></g></g></g>
+            <g class="awan" style="--lama:130s;--mulai:-101.4s"><g transform="translate(0 36)"><g class="awan__bayang"><ellipse cx="-28" cy="12" rx="35" ry="10"/><ellipse cx="12" cy="9" rx="48" ry="12"/><ellipse cx="52" cy="12" rx="30" ry="9"/></g><g class="awan__badan"><ellipse cx="-32" cy="3" rx="35" ry="10"/><ellipse cx="8" cy="0" rx="48" ry="12"/><ellipse cx="48" cy="3" rx="30" ry="9"/></g><g class="awan__kilau"><ellipse cx="3" cy="-6" rx="30" ry="7"/><ellipse cx="43" cy="-2" rx="19" ry="5"/></g></g></g>
+            <g class="awan" style="--lama:100s;--mulai:-88.0s"><g transform="translate(0 104)"><g class="awan__bayang"><ellipse cx="-29" cy="16" rx="42" ry="20"/><ellipse cx="15" cy="9" rx="64" ry="28"/><ellipse cx="61" cy="0" rx="44" ry="30"/></g><g class="awan__badan"><ellipse cx="-33" cy="7" rx="42" ry="20"/><ellipse cx="11" cy="0" rx="64" ry="28"/><ellipse cx="57" cy="-9" rx="44" ry="30"/></g><g class="awan__kilau"><ellipse cx="4" cy="-8" rx="40" ry="17"/><ellipse cx="51" cy="-16" rx="27" ry="18"/></g></g></g>
+            <g class="awan" style="--lama:75s;--mulai:-72.8s"><g transform="translate(0 80)"><g class="awan__bayang"><ellipse cx="-6" cy="12" rx="24" ry="11"/><ellipse cx="18" cy="6" rx="27" ry="16"/></g><g class="awan__badan"><ellipse cx="-10" cy="3" rx="24" ry="11"/><ellipse cx="14" cy="-3" rx="27" ry="16"/></g><g class="awan__kilau"><ellipse cx="10" cy="-9" rx="17" ry="10"/></g></g></g>
           </g>
-          <path d="M0 300 C180 230 360 250 520 280 C700 310 860 240 1200 270 V460 H0Z" fill="#B7DC86"/>
-          <g fill="#7DB653">
-            <circle cx="70" cy="262" r="40"/><circle cx="120" cy="250" r="48"/><circle cx="175" cy="270" r="34"/>
-            <circle cx="860" cy="250" r="36"/><circle cx="905" cy="238" r="44"/>
+          <path class="bukit-jauh" d="M0 300 C180 230 360 250 520 280 C700 310 860 240 1200 270 V460 H0Z"/>
+          <g class="pohon">
+            <g class="pohon__bayang"><circle cx="76" cy="270" r="40"/><circle cx="128" cy="258" r="48"/><circle cx="181" cy="278" r="34"/><circle cx="866" cy="258" r="36"/><circle cx="912" cy="246" r="44"/></g>
+            <g class="pohon__daun"><circle cx="70" cy="262" r="40"/><circle cx="120" cy="250" r="48"/><circle cx="175" cy="270" r="34"/><circle cx="860" cy="250" r="36"/><circle cx="905" cy="238" r="44"/></g>
+            <g class="pohon__kilau"><circle cx="58" cy="248" r="20"/><circle cx="106" cy="232" r="24"/><circle cx="166" cy="258" r="14"/><circle cx="850" cy="238" r="16"/><circle cx="892" cy="220" r="21"/></g>
           </g>
           <g transform="translate(1000 150)">
-            <rect x="-6" y="0" width="12" height="150" fill="#9C9182"/>
-            <g class="windmill" fill="#C8BFAE" stroke="#8D8273" stroke-width="2">
+            <rect class="kincir__tiang" x="-6" y="0" width="12" height="150"/>
+            <g class="windmill">
               <rect x="-6" y="-70" width="12" height="70" rx="3"/>
               <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(72)"/>
               <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(144)"/>
               <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(216)"/>
               <rect x="-6" y="-70" width="12" height="70" rx="3" transform="rotate(288)"/>
-              <circle r="10" fill="#8D8273"/>
+              <circle class="kincir__poros" r="10"/>
             </g>
           </g>
           <g transform="translate(1030 210)">
-            <path d="M0 60 L70 0 L140 60 V150 H0Z" fill="#D9473A"/>
-            <path d="M-10 64 L70 -6 L150 64" fill="none" stroke="#4E6E9B" stroke-width="14" stroke-linejoin="round"/>
-            <rect x="48" y="90" width="44" height="60" fill="#A7352B"/>
-            <path d="M48 90 L92 150 M92 90 L48 150" stroke="#F4E6D8" stroke-width="5"/>
-            <rect x="56" y="40" width="28" height="26" fill="#F4E6D8"/>
+            <path class="lumbung__dinding" d="M0 60 L70 0 L140 60 V150 H0Z"/>
+            <path class="lumbung__atap" d="M-10 64 L70 -6 L150 64"/>
+            <rect class="lumbung__pintu" x="48" y="90" width="44" height="60"/>
+            <path class="lumbung__garis" d="M48 90 L92 150 M92 90 L48 150"/>
+            <rect class="lumbung__jendela" x="56" y="40" width="28" height="26"/>
           </g>
-          <path d="M0 360 C200 320 420 330 640 350 C860 370 1000 330 1200 340 V460 H0Z" fill="#8CC75A"/>
-          <g fill="#C89A63" stroke="#8C6339" stroke-width="3">
+          <path class="bukit-dekat" d="M0 360 C200 320 420 330 640 350 C860 370 1000 330 1200 340 V460 H0Z"/>
+          <g class="pagar">
             <path d="M18 310 l14 -16 l14 16 v80 h-28z"/><path d="M70 312 l14 -16 l14 16 v80 h-28z"/><path d="M122 316 l14 -16 l14 16 v80 h-28z"/>
             <rect x="0" y="330" width="170" height="12" rx="3"/><rect x="0" y="362" width="170" height="12" rx="3"/>
           </g>
           <g class="flowers">
-            <g transform="translate(40 410)"><circle r="9" fill="#fff"/><circle r="4" fill="#F5B82E"/></g>
-            <g transform="translate(220 420)"><circle r="8" fill="#fff"/><circle r="3.5" fill="#F5B82E"/></g>
-            <g transform="translate(760 412)"><circle r="9" fill="#fff"/><circle r="4" fill="#F5B82E"/></g>
-            <g transform="translate(1150 420)"><circle r="10" fill="#fff"/><circle r="4" fill="#F5B82E"/></g>
-          </g>
-          <!-- Malam (mode gelap): pemandangan diredupkan, lalu bulan sabit dan bintang muncul di langit -->
-          <rect class="malam-tirai" width="1200" height="460" fill="#0A1430" opacity="0"/>
-          <g class="malam" opacity="0">
-            <g class="bintang-bintang" fill="#FFF6D6">
-              <path class="bintang" style="--k:0s" d="M90 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
-              <circle class="bintang" style="--k:1.2s" cx="230" cy="150" r="3"/>
-              <path class="bintang" style="--k:.6s" d="M330 40l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z"/>
-              <circle class="bintang" style="--k:2s" cx="460" cy="110" r="2.5"/>
-              <path class="bintang" style="--k:1.6s" d="M560 50l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
-              <circle class="bintang" style="--k:.3s" cx="640" cy="150" r="3"/>
-              <circle class="bintang" style="--k:2.4s" cx="880" cy="40" r="2.5"/>
-              <path class="bintang" style="--k:.9s" d="M1110 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
-              <circle class="bintang" style="--k:1.8s" cx="1160" cy="160" r="3"/>
-              <circle class="bintang" style="--k:.5s" cx="20" cy="140" r="2.5"/>
-            </g>
-            <g class="bulan" transform="translate(620 150) scale(.85)">
-              <circle r="52" fill="#FFF3C4" opacity=".18"/>
-              <circle r="40" fill="#FFF1BD" mask="url(#bulanSabit)"/>
-            </g>
+            <g transform="translate(40 410)"><circle class="bunga__kelopak" r="9"/><circle class="bunga__putik" r="4"/></g>
+            <g transform="translate(220 420)"><circle class="bunga__kelopak" r="8"/><circle class="bunga__putik" r="3.5"/></g>
+            <g transform="translate(760 412)"><circle class="bunga__kelopak" r="9"/><circle class="bunga__putik" r="4"/></g>
+            <g transform="translate(1150 420)"><circle class="bunga__kelopak" r="10"/><circle class="bunga__putik" r="4"/></g>
           </g>
         </svg>
 
@@ -325,7 +329,7 @@
   <script src="data/event.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/beranda.js?v=4" defer></script>
+  <script src="js/beranda.js?v=5" defer></script>
   <script src="js/rubah.js?v=4" defer></script>
 </body>
 </html>

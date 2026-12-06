@@ -4,9 +4,125 @@
    Fungsi umum (kartuBuku, kartuAgenda, state, dst.) ada di js/main.js.
    ========================================================= */
 
+/* ---------- Koleksi Buku Favorit: buku asli dari spreadsheet tim ----------
+   Spreadsheet tidak punya kolom favorit, jadi tiga buku dipilih dengan urutan:
+   buku yang disimpan pengunjung ke favorit, lalu buku yang bisa dibaca langsung di RUBAKI,
+   lalu buku yang punya sampul. Urutan di spreadsheet dipakai sebagai penentu terakhir, jadi pilihannya tetap.
+   Kalau spreadsheet gagal dimuat, Beranda memakai buku contoh di data/buku.js. */
+const JENJANG_BERANDA = {
+  A: { umur: 5, ket: "Usia 0–7 tahun" }, B1: { umur: 6, ket: "Usia 6–7 tahun" }, B2: { umur: 7, ket: "Usia 7–8 tahun" },
+  B3: { umur: 8, ket: "Usia 8–10 tahun" }, C: { umur: 10, ket: "Usia 10–13 tahun" },
+};
+const PALET_KATEGORI = ["chip--blue", "chip--green", "chip--gold", "chip--rose"];
+let bukuSheet;  /* undefined = sedang dimuat, null = gagal, array = berhasil */
+
+async function muatBukuBeranda() {
+  try {
+    const [res, halaman] = await Promise.all([fetch(SHEET_CSV_URL), muatHalamanSheet()]);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const daftar = csvKeObjek(await res.text()).filter((r) => r.id && r.judul).map((r) => {
+      const jenjang = (r.jenjang || "").toUpperCase();
+      return { ...r, jenjang, umur: (JENJANG_BERANDA[jenjang] || {}).umur ?? 99, sinopsis: r.abstrak || "", halaman: halaman[r.id] || [], dariSheet: true };
+    });
+    daftar.forEach((b) => {
+      if (b.kategori && !KATEGORI[b.kategori]) {
+        const label = b.kategori.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+        KATEGORI[b.kategori] = { label, cls: PALET_KATEGORI[Object.keys(KATEGORI).length % PALET_KATEGORI.length] };
+      }
+      /* didaftarkan ke BUKU supaya tombol favorit dan pencarian mengenali buku ini */
+      if (!cariBuku(b.id)) BUKU.push(b);
+    });
+    return daftar.length ? daftar : null;
+  } catch {
+    return null;
+  }
+}
+
+function pilihFavorit() {
+  if (!bukuSheet) return BUKU.filter((b) => b.favorit && !b.dariSheet).slice(0, 3);
+  const skor = (b) => (state.favorit.has(b.id) ? 4 : 0) + (b.halaman.length ? 2 : 0) + (b.sampul ? 1 : 0);
+  return bukuSheet.map((b, i) => [skor(b), i, b]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map((x) => x[2]).slice(0, 3);
+}
+
+/* Sampul: gambar dari spreadsheet kalau ada, kalau tidak sampul gambar bawaan berjudul */
+function sampulBeranda(b) {
+  return b.sampul
+    ? `<img src="${esc(b.sampul)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`
+    : sampulPolos(b);
+}
+
+/* Sampul pengganti untuk buku yang belum punya gambar sampul: warna dipilih dari id buku,
+   jadi tiap buku punya warna tetap, dengan bukit, matahari kecil, dan judulnya. */
+function sampulPolos(b) {
+  const PALET = [
+    ["#A9D8F5", "#8CC75A", "#6DAE45", "#1F3B66"], ["#F9D9CF", "#F2A65A", "#E2843A", "#5A2E14"],
+    ["#D9ECC8", "#7DB653", "#5E9A3E", "#24451A"], ["#E4DAF5", "#9C86D6", "#7A63B8", "#2E2155"],
+    ["#FFE7A8", "#F5B82E", "#E09A12", "#5A3B05"], ["#CDEFEA", "#5FC1B0", "#3E9E8E", "#123F38"],
+  ];
+  let h = 0;
+  for (const c of String(b.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [langit, bukit1, bukit2, tinta] = PALET[h % PALET.length];
+  return `<svg viewBox="0 0 300 400" role="img" aria-label="Sampul ${esc(b.judul)}" preserveAspectRatio="xMidYMid slice">
+    <rect width="300" height="400" fill="${langit}"/>
+    <circle cx="232" cy="250" r="30" fill="#FFF6D6" opacity=".9"/>
+    <path d="M0 300 C80 262 190 270 300 290 V400 H0Z" fill="${bukit1}"/>
+    <path d="M0 345 C110 318 210 330 300 336 V400 H0Z" fill="${bukit2}"/>
+    <rect x="0" y="0" width="14" height="400" fill="#000" opacity=".12"/>
+    <text x="150" y="70" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="${tinta}" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${pecahJudul(esc(b.judul))}</text>
+  </svg>`;
+}
+
+/* Tujuan tombol baca: halaman baca RUBAKI, atau sumber asli kalau isinya belum diketik di spreadsheet */
+function tujuanBaca(b) {
+  if (b.halaman.length) return { href: linkBaca(b.id), luar: false };
+  if (b.tautan) return { href: b.tautan, luar: true };
+  return { href: "koleksi.html", luar: false };
+}
+const atributLuar = (t) => (t.luar ? ' target="_blank" rel="noopener noreferrer"' : "");
+
+function kartuBeranda(b) {
+  if (!b.dariSheet) return kartuBuku(b);
+  const kat = KATEGORI[b.kategori] || { label: b.kategori || "Lainnya", cls: "chip--blue" };
+  const fav = state.favorit.has(b.id);
+  const t = tujuanBaca(b);
+  const hal = state.progres[b.id];
+  const total = b.halaman.length;
+  let progres = "";
+  if (hal !== undefined && total) {
+    const selesai = hal >= total;
+    const persen = selesai ? 100 : Math.round(((hal + 1) / total) * 100);
+    progres = `
+      <div class="progres-baca${selesai ? " progres-baca--selesai" : ""}">
+        <div class="progres-baca__teks"><span>${selesai ? "Selesai dibaca" : `Halaman ${hal + 1} dari ${total}`}</span><b>${persen}%</b></div>
+        <div class="progres-baca__jalur" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${persen}" aria-label="Progres membaca ${esc(b.judul)}"><span style="width:${persen}%"></span></div>
+      </div>`;
+  }
+  const meta = [b.penulis, b.jenjang ? `Jenjang ${b.jenjang}` : ""].filter(Boolean).join(" · ");
+  return `
+    <article class="book">
+      <div class="book__media">
+        <a class="book__cover" href="${esc(t.href)}"${atributLuar(t)} aria-label="Baca ${esc(b.judul)}">${sampulBeranda(b)}</a>
+        <button type="button" class="fav-btn" data-fav="${esc(b.id)}" aria-pressed="${fav}" aria-label="${fav ? "Hapus" : "Simpan"} ${esc(b.judul)} ${fav ? "dari" : "ke"} favorit">
+          <svg aria-hidden="true"><use href="#i-heart"/></svg>
+        </button>
+      </div>
+      <h3 class="book__title">${esc(b.judul)}</h3>
+      ${meta ? `<p class="book__meta">${esc(meta)}</p>` : ""}
+      ${progres}
+      <div class="book__foot">
+        <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
+        <a class="book__open" href="${esc(t.href)}"${atributLuar(t)} aria-label="Baca ${esc(b.judul)}">
+          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+    </article>`;
+}
+
 function renderBeranda() {
-  $("#homeBooks").innerHTML = BUKU.filter((b) => b.favorit).slice(0, 3).map(kartuBuku).join("");
-  
+  const wadah = $("#homeBooks");
+  wadah.innerHTML = bukuSheet === undefined
+    ? `<p class="muat-buku" role="status">Memuat koleksi buku…</p>`
+    : pilihFavorit().map(kartuBeranda).join("");
   renderLanjutBaca();
 }
 
@@ -75,6 +191,38 @@ const carousel = (() => {
 RUBAKI.saatFavoritBerubah = renderBeranda;
 renderBeranda();
 carousel.mulai();
+muatBukuBeranda().then((daftar) => {
+  bukuSheet = daftar;
+  renderBeranda();
+  renderSorotanFavorit();
+});
+
+/* ---------- Ganti mode: pemandangan hero ikut "berlari" sebentar ----------
+   Saat mode terang/gelap berganti, awan melesat ke kanan, kincir dan sinar matahari berputar kencang,
+   lalu kecepatannya turun pelan kembali normal dalam sekitar 1,6 detik. */
+(() => {
+  const adegan = $(".hero__scene");
+  if (!adegan || !adegan.getAnimations || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let jam = null;
+  function melesat() {
+    const anim = adegan.getAnimations({ subtree: true }).filter((a) => a.animationName === "awan-jalan" || a.animationName === "spin");
+    const mulai = performance.now(), LAMA = 1600, PUNCAK = 45;
+    cancelAnimationFrame(jam);
+    const langkah = (t) => {
+      const p = Math.min(1, (t - mulai) / LAMA);
+      const laju = 1 + (PUNCAK - 1) * Math.pow(1 - p, 3);
+      anim.forEach((a) => { a.playbackRate = laju; });
+      if (p < 1) jam = requestAnimationFrame(langkah);
+    };
+    jam = requestAnimationFrame(langkah);
+  }
+  let temaLama = document.documentElement.dataset.tema;
+  new MutationObserver(() => {
+    const tema = document.documentElement.dataset.tema;
+    if (tema !== temaLama && document.body.contains(adegan)) melesat();
+    temaLama = tema;
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+})();
 
 /* ---------- Pengumuman ---------- */
 document.addEventListener("DOMContentLoaded", function () {
@@ -232,38 +380,64 @@ function aturNavbarBeranda() {
 window.addEventListener("scroll", aturNavbarBeranda, { passive: true });
 aturNavbarBeranda();
 
-/* ---------- Banner 3 buku favorit ---------- */
+/* ---------- Banner 3 buku favorit (tepat di bawah hero) ----------
+   Ketiga slide ditumpuk di tempat yang sama. Saat berganti, slide lama memudar sambil sampulnya mengecil
+   dan sedikit buram, slide baru muncul dari keadaan yang sama, jadi terlihat seperti satu buku berubah
+   menjadi buku berikutnya (css/beranda.css). */
+let sorfTimer = null;
 function renderSorotanFavorit() {
   const wadah = $("#sorFavorit");
   if (!wadah) return;
-  const fav = BUKU.filter((b) => b.favorit).slice(0, 3);
+  const fav = pilihFavorit();
+  clearInterval(sorfTimer);
   if (!fav.length) { wadah.hidden = true; return; }
   const ikon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const slide = (b, i) => {
-    const kat = KATEGORI[b.kategori] || { label: b.kategori, cls: "chip--blue" };
+    const kat = KATEGORI[b.kategori] || { label: b.kategori || "Lainnya", cls: "chip--blue" };
     const n = b.halaman.length;
     const hal = state.progres[b.id];
-    const status = hal === undefined ? "" : hal >= n ? "Sudah tamat ✓" : `Sedang dibaca · halaman ${hal + 1} dari ${n}`;
-    const teksBaca = hal !== undefined && hal > 0 && hal < n ? `Lanjut Halaman ${hal + 1}` : hal >= n ? "Baca Lagi" : "Baca Sekarang";
+    const status = !n || hal === undefined ? "" : hal >= n ? "Sudah tamat ✓" : `Sedang dibaca · halaman ${hal + 1} dari ${n}`;
+    const t = b.dariSheet ? tujuanBaca(b) : { href: linkBaca(b.id), luar: false };
+    const teksBaca = !n ? "Baca di Sumber Asli" : hal !== undefined && hal > 0 && hal < n ? `Lanjut Halaman ${hal + 1}` : hal >= n ? "Baca Lagi" : "Baca Sekarang";
+    const jenjang = JENJANG_BERANDA[b.jenjang];
+    const meta = [
+      b.penulis,
+      b.jenjang ? `Jenjang ${b.jenjang}${jenjang ? " · " + jenjang.ket : ""}` : `Usia ${b.umur}+ tahun`,
+      n ? `${n} halaman` : "",
+      n ? "Bisa dibaca di RUBAKI" : b.sumber ? `Sumber: ${b.sumber}` : "",
+    ].filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join("");
+    const sampul = b.dariSheet
+      ? `<a class="sorf__sampul" href="${esc(t.href)}"${atributLuar(t)} aria-label="Baca ${esc(b.judul)}">${sampulBeranda(b)}</a>`
+      : `<button type="button" class="sorf__sampul" data-detail="${esc(b.id)}" aria-label="Lihat detail ${esc(b.judul)}">${sampulSVG(b.id, b.judul)}</button>`;
+    const kedua = b.dariSheet
+      ? `<a class="btn btn--soft" href="koleksi.html">Lihat Koleksi</a>`
+      : `<button type="button" class="btn btn--soft" data-detail="${esc(b.id)}">Lihat detail</button>`;
     return `
       <div class="sorf__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${fav.length}: ${esc(b.judul)}"${i ? " hidden" : ""}>
-        <button type="button" class="sorf__sampul" data-detail="${esc(b.id)}" aria-label="Lihat detail ${esc(b.judul)}">${sampulSVG(b.id, b.judul)}</button>
+        ${sampul}
         <div class="sorf__info">
           <span class="sorf__label">${ikon("i-heart")}Koleksi Buku Favorit</span>
           <div class="sorf__tag"><span class="chip ${kat.cls}">${esc(kat.label)}</span>${status ? `<span class="chip sorf__status">${status}</span>` : ""}</div>
           <h2 class="sorf__judul">${esc(b.judul)}</h2>
-          <p class="sorf__meta"><span>Usia ${b.umur}+ tahun</span><span>${n} halaman</span><span>Bisa dibaca di RUBAKI</span></p>
-          <p class="sorf__desk">${esc(b.sinopsis)}</p>
+          ${meta ? `<p class="sorf__meta">${meta}</p>` : ""}
+          ${b.sinopsis ? `<p class="sorf__desk">${esc(b.sinopsis)}</p>` : ""}
           <div class="sorf__aksi">
-            <a class="btn btn--primary" href="${linkBaca(b.id)}">${teksBaca}${ikon("i-arrow")}</a>
-            <button type="button" class="btn btn--soft" data-detail="${esc(b.id)}">Lihat detail</button>
+            <a class="btn btn--primary" href="${esc(t.href)}"${atributLuar(t)}>${teksBaca}${ikon("i-arrow")}</a>
+            ${kedua}
           </div>
         </div>
       </div>`;
   };
+  const latarGambar = (b) => {
+    if (b.sampul) return `url("${b.sampul.replace(/"/g, "%22")}")`;
+    let svg = b.dariSheet ? sampulPolos(b) : sampulSVG(b.id, esc(b.judul));
+    if (!svg.includes("xmlns")) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  };
   wadah.innerHTML = `
     <div class="sorf__latar" aria-hidden="true"></div>
-    ${fav.map(slide).join("")}
+    <div class="sorf__latar" aria-hidden="true"></div>
+    <div class="sorf__tumpuk">${fav.map(slide).join("")}</div>
     <div class="sorf__kontrol">
       <button type="button" class="sorf__panah" data-sorf="-1" aria-label="Buku sebelumnya">${ikon("i-back")}</button>
       <div class="sorf__dots">${fav.map((b, i) => `<button type="button" class="sorf__dot" data-sorf-ke="${i}" aria-label="Tampilkan ${esc(b.judul)}"></button>`).join("")}</div>
@@ -273,42 +447,51 @@ function renderSorotanFavorit() {
 
   const slides = [...wadah.querySelectorAll(".sorf__slide")];
   const dots = [...wadah.querySelectorAll(".sorf__dot")];
-  let idx = 0, timer = null;
-  const latar = (b) => {
-    let svg = sampulSVG(b.id, b.judul);
-    if (!svg.includes("xmlns")) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-  };
+  const latar = [...wadah.querySelectorAll(".sorf__latar")];
+  let idx = -1, lapis = 0;
   const ke = (i) => {
-    idx = (i + slides.length) % slides.length;
+    const baru = (i + slides.length) % slides.length;
+    if (baru === idx) return;
+    idx = baru;
     slides.forEach((s, n) => { s.hidden = n !== idx; s.classList.toggle("is-active", n === idx); });
     dots.forEach((d, n) => { d.classList.toggle("is-active", n === idx); d.setAttribute("aria-current", n === idx ? "true" : "false"); });
-    wadah.querySelector(".sorf__latar").style.backgroundImage = latar(fav[idx]);
+    /* dua lapis latar bergantian supaya warna latarnya ikut bersilang pudar */
+    lapis = 1 - lapis;
+    latar[lapis].style.backgroundImage = latarGambar(fav[idx]);
+    latar[lapis].classList.add("is-on");
+    latar[1 - lapis].classList.remove("is-on");
   };
   const jalan = () => {
-    clearInterval(timer);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    timer = setInterval(() => ke(idx + 1), 7000);
+    clearInterval(sorfTimer);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || slides.length < 2) return;
+    sorfTimer = setInterval(() => {
+      if (!document.body.contains(wadah)) { clearInterval(sorfTimer); return; }
+      ke(idx + 1);
+    }, 7000);
   };
-  wadah.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-sorf], [data-sorf-ke]");
-    if (!t) return;
-    ke(t.dataset.sorf ? idx + Number(t.dataset.sorf) : Number(t.dataset.sorfKe));
-    jalan();
-  });
-  wadah.addEventListener("mouseenter", () => clearInterval(timer));
-  wadah.addEventListener("mouseleave", jalan);
-  wadah.addEventListener("focusin", () => clearInterval(timer));
-  wadah.addEventListener("focusout", jalan);
-  let x0 = null;
-  wadah.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  wadah.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) { ke(idx + (dx < 0 ? 1 : -1)); jalan(); }
-    x0 = null;
-  }, { passive: true });
+  if (!wadah.dataset.dipasang) {
+    wadah.dataset.dipasang = "1";
+    wadah.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-sorf], [data-sorf-ke]");
+      if (!t || !wadah.sorf) return;
+      wadah.sorf.ke(t.dataset.sorf ? wadah.sorf.idx() + Number(t.dataset.sorf) : Number(t.dataset.sorfKe));
+      wadah.sorf.jalan();
+    });
+    wadah.addEventListener("mouseenter", () => clearInterval(sorfTimer));
+    wadah.addEventListener("mouseleave", () => wadah.sorf && wadah.sorf.jalan());
+    wadah.addEventListener("focusin", () => clearInterval(sorfTimer));
+    wadah.addEventListener("focusout", () => wadah.sorf && wadah.sorf.jalan());
+    let x0 = null;
+    wadah.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    wadah.addEventListener("touchend", (e) => {
+      if (x0 === null || !wadah.sorf) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) { wadah.sorf.ke(wadah.sorf.idx() + (dx < 0 ? 1 : -1)); wadah.sorf.jalan(); }
+      x0 = null;
+    }, { passive: true });
+  }
+  wadah.sorf = { ke, jalan, idx: () => idx };
   ke(0);
   jalan();
 }
-renderSorotanFavorit();
+

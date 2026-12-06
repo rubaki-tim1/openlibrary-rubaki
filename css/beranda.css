@@ -52,34 +52,86 @@
 }
 .dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #E3C9A6; transition: width .2s, background-color .2s; }
 .dot.is-active::before { width: 26px; border-radius: 8px; background: var(--orange-deep); }
-/* ---------- Langit hero: awan berjalan, matahari, dan malam di mode gelap ----------
-   Tiap awan berangkat dari luar sisi kiri, menyeberang, lalu muncul lagi dari kiri.
+/* ---------- Langit hero: palet terang dan gelap ----------
+   Semua warna pemandangan diambil dari variabel di bawah. Mode gelap hanya mengganti paletnya,
+   jadi langit, bukit, pohon, awan, kincir, dan lumbung berubah warna bersamaan dengan halus. */
+.hero__scene {
+  --langit-1: #BFE3FA; --langit-2: #EAF6FD;
+  --awan-bayang: #CFE2F3; --awan-badan: #F4F9FE; --awan-kilau: #FFFFFF;
+  --bukit-jauh: #B7DC86; --bukit-dekat: #8CC75A;
+  --pohon-bayang: #5E9A3E; --pohon-daun: #7DB653; --pohon-kilau: #9ACB6C;
+  --kincir: #C8BFAE; --kincir-garis: #8D8273; --kincir-tiang: #9C9182;
+  --lumbung: #D9473A; --lumbung-atap: #4E6E9B; --lumbung-pintu: #A7352B; --lumbung-krem: #F4E6D8;
+  --pagar: #C89A63; --pagar-garis: #8C6339;
+  --bunga: #FFFFFF; --putik: #F5B82E;
+}
+[data-tema="gelap"] .hero__scene {
+  --langit-1: #101C40; --langit-2: #34477C;
+  --awan-bayang: #33426E; --awan-badan: #4A5B8C; --awan-kilau: #62739F;
+  --bukit-jauh: #3F5E45; --bukit-dekat: #2F4A36;
+  --pohon-bayang: #1E3527; --pohon-daun: #2B4A33; --pohon-kilau: #3A5E40;
+  --kincir: #6E7088; --kincir-garis: #4B4D63; --kincir-tiang: #565870;
+  --lumbung: #7E3A3B; --lumbung-atap: #2E3F63; --lumbung-pintu: #5E2B2E; --lumbung-krem: #A99C9A;
+  --pagar: #6D5A4A; --pagar-garis: #4A3B30;
+  --bunga: #B9C2DC; --putik: #C9A24A;
+}
+.hero__scene * { transition: fill .9s ease, stroke .9s ease, stop-color .9s ease, opacity .9s ease; }
+.langit-atas { stop-color: var(--langit-1); }
+.langit-bawah { stop-color: var(--langit-2); }
+.awan__bayang { fill: var(--awan-bayang); }
+.awan__badan { fill: var(--awan-badan); }
+.awan__kilau { fill: var(--awan-kilau); }
+.bukit-jauh { fill: var(--bukit-jauh); }
+.bukit-dekat { fill: var(--bukit-dekat); }
+.pohon__bayang { fill: var(--pohon-bayang); }
+.pohon__daun { fill: var(--pohon-daun); }
+.pohon__kilau { fill: var(--pohon-kilau); }
+.kincir__tiang { fill: var(--kincir-tiang); }
+.windmill { fill: var(--kincir); stroke: var(--kincir-garis); stroke-width: 2; }
+.kincir__poros { fill: var(--kincir-garis); }
+.lumbung__dinding { fill: var(--lumbung); }
+.lumbung__atap { fill: none; stroke: var(--lumbung-atap); stroke-width: 14; stroke-linejoin: round; }
+.lumbung__pintu { fill: var(--lumbung-pintu); }
+.lumbung__garis { stroke: var(--lumbung-krem); stroke-width: 5; }
+.lumbung__jendela { fill: var(--lumbung-krem); }
+.pagar { fill: var(--pagar); stroke: var(--pagar-garis); stroke-width: 3; }
+.bunga__kelopak { fill: var(--bunga); }
+.bunga__putik { fill: var(--putik); }
+
+/* Matahari dan bulan di satu lintasan. Ganti mode = lintasan berputar setengah lingkaran:
+   matahari tenggelam ke kanan di balik bukit, bulan terbit dari kiri (dan sebaliknya). */
+.lintasan { transform-box: view-box; transform-origin: 620px 330px; transition: transform 1.6s cubic-bezier(.45, 0, .2, 1); }
+[data-tema="gelap"] .lintasan { transform: rotate(180deg); }
+.matahari__sinar { stroke: #F8C537; stroke-width: 8; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
+.matahari__badan { fill: #FFD24F; }
+.matahari__kilau { fill: #FFE68A; }
+.bulan__cahaya { fill: #FFF3C4; opacity: .16; }
+.bulan__badan { fill: #FFF1BD; }
+.bulan__kawah { fill: #EAD9A0; }
+.bintang-bintang { fill: #FFF6D6; }
+[data-tema="gelap"] .bintang-bintang { opacity: 1; transition-delay: .5s; }
+
+/* Awan: tiap awan berangkat dari luar sisi kiri, menyeberang, lalu muncul lagi dari kiri.
    --lama = lama satu putaran, --mulai = jeda negatif supaya awan sudah tersebar saat halaman dibuka.
-   Tanpa animasi (prefers-reduced-motion), awan diam di posisi --diam masing-masing. */
-.awan { transform: translateX(var(--diam, 300px)); }
-.awan:nth-child(1) { --diam: 160px; }
-.awan:nth-child(2) { --diam: 600px; }
-.awan:nth-child(3) { --diam: 1080px; }
-.awan:nth-child(4) { --diam: 420px; }
-.matahari__sinar { transform-box: fill-box; transform-origin: center; }
-.matahari, .malam, .malam-tirai { transition: opacity .6s ease; }
-.malam, .malam-tirai { opacity: 0; }
-.langit-atas, .langit-bawah, .awan-awan { transition: stop-color .6s ease, fill .6s ease; }
-[data-tema="gelap"] .matahari { opacity: 0; }
-[data-tema="gelap"] .malam { opacity: 1; }
-[data-tema="gelap"] .malam-tirai { opacity: .5; }
-[data-tema="gelap"] .langit-atas { stop-color: #13224A; }
-[data-tema="gelap"] .langit-bawah { stop-color: #3A4F86; }
-[data-tema="gelap"] .awan-awan { fill: #9FB0D6; }
+   Beberapa awan punya lama yang sama dan berangkat berdekatan, jadi sesekali berjalan berombongan. */
+.awan { animation: awan-jalan var(--lama, 80s) linear var(--mulai, 0s) infinite; }
 @media (prefers-reduced-motion: no-preference) {
   .windmill { animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
-  .awan { animation: awan-jalan var(--lama, 80s) linear var(--mulai, 0s) infinite; }
   .matahari__sinar { animation: spin 40s linear infinite; }
   .bintang { transform-box: fill-box; transform-origin: center; animation: kelip 2.8s ease-in-out var(--k, 0s) infinite; }
 }
+/* Tanpa gerak: awan tetap tersebar di posisinya, lintasan langsung berganti */
+@media (prefers-reduced-motion: reduce) {
+  .awan { animation-play-state: paused; }
+  .lintasan, .hero__scene * { transition: none; }
+}
+/* Pergantian tema tanpa View Transitions memasang transisi warna ke semua elemen (css/style.css).
+   Pemandangan hero tetap memakai transisinya sendiri. */
+html.tema-halus .hero__scene * { transition: fill .9s ease, stroke .9s ease, stop-color .9s ease, opacity .9s ease !important; }
+html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier(.45, 0, .2, 1) !important; }
 @keyframes awan-jalan {
-  from { transform: translateX(-200px); }
-  to   { transform: translateX(1400px); }
+  from { transform: translateX(-260px); }
+  to   { transform: translateX(1460px); }
 }
 @keyframes kelip {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -227,22 +279,37 @@
   margin: 28px 0 0; background: var(--sand);
   border-radius: 48% 48% 48% 48% / 40px 40px 40px 40px;
 }
+/* dua lapis latar buram yang bergantian, jadi warnanya bersilang pudar saat buku berganti */
 .sorf__latar {
   position: absolute; inset: -60px; z-index: -1;
   background-size: cover; background-position: center;
-  filter: blur(40px) saturate(1.2); opacity: .4;
+  filter: blur(40px) saturate(1.2); opacity: 0;
+  transition: opacity 1s ease;
 }
-[data-tema="gelap"] .sorf__latar { opacity: .25; }
+.sorf__latar.is-on { opacity: .4; }
+[data-tema="gelap"] .sorf__latar.is-on { opacity: .25; }
+[data-tema="gelap"] .sorf__label { color: #F7A04B; }
+/* Slide ditumpuk di satu sel grid: tinggi banner tetap, slide yang tersembunyi tidak terlihat dan tidak terbaca */
+.sorf__tumpuk { display: grid; }
 .sorf__slide {
+  grid-area: 1 / 1;
   width: min(1180px, 100% - 40px); margin-inline: auto; min-height: 340px;
   display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 34px; align-items: center;
   padding: 44px 20px 76px;
+  transition: visibility 0s linear .7s;
 }
-.sorf__slide[hidden] { display: none; }
-.sorf__slide.is-active .sorf__sampul { animation: pop .55s ease both; }
-.sorf__slide.is-active .sorf__info { animation: rise .45s ease both; }
+.sorf__slide[hidden] { display: grid; visibility: hidden; }
+.sorf__slide.is-active { transition-delay: 0s; }
+/* Morph: buku lama mengecil, memiring, dan memudar buram; buku baru tumbuh dari keadaan yang sama.
+   Teks bergeser sedikit sambil bersilang pudar. */
+.sorf__sampul, .sorf__info {
+  transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1), filter .7s ease;
+}
+.sorf__slide[hidden] .sorf__sampul { opacity: 0; transform: rotate(-9deg) scale(.86); filter: blur(6px); }
+.sorf__slide[hidden] .sorf__info { opacity: 0; transform: translateX(18px); filter: blur(4px); }
+.sorf__slide.is-active .sorf__info { transition-delay: .08s; }
 .sorf__sampul {
-  aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer;
+  display: block; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer;
   background: var(--paper); box-shadow: 0 16px 30px rgba(40, 30, 20, .3); transform: rotate(-3deg);
 }
 .sorf__sampul svg { display: block; width: 100%; height: 100%; }
@@ -279,5 +346,6 @@
   .sorf__tag, .sorf__meta, .sorf__aksi { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sorf__slide.is-active .sorf__sampul, .sorf__slide.is-active .sorf__info { animation: none; }
+  .sorf__sampul, .sorf__info, .sorf__latar, .sorf__slide { transition: none; }
 }
+.muat-buku { grid-column: 1 / -1; padding: 24px 0; color: var(--ink-soft); font-weight: 700; text-align: center; }
