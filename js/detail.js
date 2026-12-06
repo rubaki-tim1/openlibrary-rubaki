@@ -137,6 +137,19 @@ function gambar(tahan) {
 }
 
 const LAMA_BALIK = 760;
+
+/* suara kertas saat halaman dibalik (audio/balik-halaman.mp3). Kalau file belum ada, buku tetap jalan tanpa suara. */
+const suaraBalik = new Audio("audio/balik-halaman.mp3");
+suaraBalik.preload = "auto";
+suaraBalik.volume = 0.8;
+function bunyiBalik() {
+  try {
+    suaraBalik.pause();
+    suaraBalik.currentTime = 0;
+    const main = suaraBalik.play();
+    if (main && main.catch) main.catch(() => {});
+  } catch {}
+}
 let antrean = 0;     // klik yang masuk saat lembaran masih dibalik, dijalankan sesudahnya
 
 function lembaran(depan, belakang, kelasDaun) {
@@ -163,6 +176,7 @@ function geser(arah) {
   if (baru < 0 || baru > posisiTerakhir()) return;
   if (sedangBalik) { antrean = arah; return; }
 
+  bunyiBalik();
   const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (kurangiGerak) { posisi = baru; gambar(); return; }
 
