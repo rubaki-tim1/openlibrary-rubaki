@@ -96,3 +96,11 @@ document.addEventListener("DOMContentLoaded", function () {
   sorot();
   window.addEventListener("hashchange", sorot);
 });
+
+/* ---------- Navbar bening saat posisi paling atas (sama seperti Beranda dan Koleksi) ---------- */
+(function () {
+  const topbar = document.querySelector(".topbar");
+  function aturNavbar() { if (topbar) topbar.classList.toggle("topbar--bening", window.scrollY < 8); }
+  window.addEventListener("scroll", aturNavbar, { passive: true });
+  aturNavbar();
+})();
