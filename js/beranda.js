@@ -126,29 +126,97 @@ function renderBeranda() {
   renderLanjutBaca();
 }
 
-function renderLanjutBaca() {
-  const teks = $("#resumeText"), tombol = $("#resumeBtn"), sampul = $("#resumeCover");
-  let b = cariBuku(state.terakhir);
-  /* buku dari spreadsheet tidak ada di data/buku.js; ringkasannya disimpan saat dibaca */
+/* ---------- Slide "Lanjutkan ceritamu" di hero ----------
+   Mengikuti buku terakhir yang dibuka pengunjung (disimpan js/detail.js):
+   - belum pernah membaca: ajakan memilih buku, dengan saran buku
+   - sedang membaca: judul buku, halaman terakhir, bar progres, tombol lanjut
+   - sudah tamat: tetap menampilkan buku itu, dengan ucapan selamat, tombol baca lagi, dan saran buku berikutnya */
+function infoBukuTerakhir() {
+  const id = state.terakhir;
+  if (!id) return null;
   const info = simpan.ambil("terakhirInfo", null);
-  if (!b && info && info.id === state.terakhir) {
-    const hal = Math.min(state.progres[info.id] ?? 0, info.total);
-    teks.textContent = hal >= info.total
-      ? `${info.judul} sudah selesai dibaca. Mau baca lagi?`
-      : `${info.judul}, halaman ${hal + 1} dari ${info.total}. Yuk lanjutkan!`;
-    tombol.textContent = hal >= info.total ? "Baca Lagi" : "Lanjut Membaca";
-    tombol.href = linkBaca(info.id);
-    sampul.innerHTML = info.sampul
-      ? `<img src="${esc(info.sampul)}" alt="" style="width:100%;height:100%;object-fit:cover">`
-      : sampulSVG(info.id, info.judul);
+  const b = (bukuSheet || []).find((x) => x.id === id) || cariBuku(id);
+  const cocok = info && info.id === id ? info : null;
+  if (!b && !cocok) return null;
+  const total = (cocok && cocok.total) || (b ? b.halaman.length : 0);
+  if (!total) return null;
+  return {
+    id, total,
+    judul: (cocok && cocok.judul) || b.judul,
+    sampul: (cocok && cocok.sampul) || (b && b.sampul) || "",
+    kategori: b ? b.kategori : "",
+    contoh: !!(b && !b.dariSheet),
+  };
+}
+
+function sampulTerakhir(t) {
+  if (t.sampul) return `<img src="${esc(t.sampul)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+  return t.contoh ? sampulSVG(t.id, esc(t.judul)) : sampulPolos({ id: t.id, judul: t.judul });
+}
+
+/* Saran: buku yang bisa dibaca di RUBAKI dan belum tamat, kategori yang sama didahulukan */
+function saranBuku(kecuali, kategori, n) {
+  if (bukuSheet === undefined) return [];  /* tunggu data spreadsheet supaya saran tidak berganti tiba-tiba */
+  const daftar = bukuSheet || BUKU.filter((b) => !b.dariSheet);
+  const belumTamat = (b) => !(state.progres[b.id] >= b.halaman.length);
+  /* yang bisa dibaca di RUBAKI paling didahulukan; buku dari sumber asli jadi cadangan */
+  const skor = (b) => (b.halaman.length ? 4 : 0) + (b.kategori === kategori ? 2 : 0) + (belumTamat(b) ? 1 : 0) + (b.sampul ? 0.5 : 0);
+  return daftar.filter((b) => b.id !== kecuali)
+    .map((b, i) => [skor(b), i, b]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map((x) => x[2]).slice(0, n);
+}
+
+function kartuSaran(b) {
+  const sampul = b.dariSheet ? sampulBeranda(b) : sampulSVG(b.id, esc(b.judul));
+  const t = b.dariSheet ? tujuanBaca(b) : { href: linkBaca(b.id), luar: false };
+  return `<a class="saran" href="${esc(t.href)}"${atributLuar(t)}><span class="saran__sampul" aria-hidden="true">${sampul}</span><span class="saran__judul">${esc(b.judul)}</span></a>`;
+}
+
+function renderLanjutBaca() {
+  const pre = $("#resumePre"), judul = $("#resumeTitle"), teks = $("#resumeText"), aksi = $("#resumeAksi"),
+        saran = $("#resumeSaran"), bar = $("#resumeBar"), sampul = $("#resumeCover");
+  if (!pre) return;
+  const panah = `<svg aria-hidden="true"><use href="#i-arrow"/></svg>`;
+  const t = infoBukuTerakhir();
+  const tampilSaran = (daftar, label) => {
+    saran.hidden = !daftar.length;
+    saran.innerHTML = daftar.length ? `<p class="resume-saran__label">${label}</p><div class="resume-saran__isi">${daftar.map(kartuSaran).join("")}</div>` : "";
+  };
+
+  if (!t) {
+    const usul = saranBuku(null, "", 3);
+    pre.textContent = "Mulai petualangan baca";
+    judul.textContent = "Belum ada buku yang dibuka";
+    teks.textContent = "Pilih satu buku, nanti halaman terakhirmu diingat di sini.";
+    bar.hidden = true;
+    aksi.innerHTML = `<a class="btn btn--primary" href="koleksi.html">Pilih Buku${panah}</a>`;
+    tampilSaran(usul.slice(0, 2), "Atau coba ini:");
+    sampul.innerHTML = usul[0] ? (usul[0].dariSheet ? sampulBeranda(usul[0]) : sampulSVG(usul[0].id, esc(usul[0].judul))) : "";
     return;
   }
-  if (!b) { sampul.innerHTML = sampulSVG("kancil", "Petualangan Si Kancil"); return; }
-  const hal = Math.min(state.progres[b.id] ?? 0, b.halaman.length - 1);
-  teks.textContent = `${b.judul}, halaman ${hal + 1} dari ${b.halaman.length}. Yuk lanjutkan!`;
-  tombol.textContent = "Lanjut Membaca";
-  tombol.href = linkBaca(b.id);
-  sampul.innerHTML = sampulSVG(b.id, b.judul);
+
+  const hal = Math.min(state.progres[t.id] ?? 0, t.total);
+  const tamat = hal >= t.total;
+  const persen = tamat ? 100 : Math.round(((hal + 1) / t.total) * 100);
+  judul.textContent = t.judul;
+  sampul.innerHTML = sampulTerakhir(t);
+  bar.hidden = false;
+  bar.classList.toggle("resume-bar--tamat", tamat);
+  bar.firstElementChild.style.width = persen + "%";
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(persen));
+  bar.setAttribute("aria-label", `Progres membaca ${t.judul}`);
+
+  if (tamat) {
+    pre.textContent = "Terakhir kamu membaca";
+    teks.textContent = `Hebat, kamu sudah tamat ${t.total} halaman! Mau lanjut ke buku lain?`;
+    aksi.innerHTML = `<a class="btn btn--soft" href="${linkBaca(t.id)}">Baca Lagi</a>`;
+    tampilSaran(saranBuku(t.id, t.kategori, 3), "Saran buku berikutnya:");
+  } else {
+    pre.textContent = "Lanjutkan ceritamu";
+    teks.textContent = hal === 0 ? `Kamu baru mulai buku ini. Ada ${t.total} halaman menunggumu.` : `Kamu berhenti di halaman ${hal + 1} dari ${t.total}. Yuk lanjutkan!`;
+    aksi.innerHTML = `<a class="btn btn--primary" href="${linkBaca(t.id)}">${hal === 0 ? "Mulai Membaca" : `Lanjut Halaman ${hal + 1}`}${panah}</a>`;
+    tampilSaran([], "");
+  }
 }
 
 /* ---------- Carousel hero ---------- */

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/beranda.css?v=5">
+  <link rel="stylesheet" href="css/beranda.css?v=6">
 </head>
 <body data-halaman="beranda">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -216,11 +216,14 @@
           </article>
 
           <article class="slide" data-slide="1" aria-roledescription="slide" aria-label="2 dari 3" hidden>
+            <!-- Isi slide ini mengikuti buku terakhir yang dibaca pengunjung. Diisi js/beranda.js -->
             <div class="slide__text">
-              <p class="slide__pre">Lanjutkan ceritamu</p>
-              <h2 class="slide__title slide__title--sm">Buku yang terakhir kamu baca</h2>
+              <p class="slide__pre" id="resumePre">Lanjutkan ceritamu</p>
+              <h2 class="slide__title slide__title--sm" id="resumeTitle">Buku yang terakhir kamu baca</h2>
+              <div class="resume-bar" id="resumeBar" hidden><span></span></div>
               <p class="slide__lead" id="resumeText">Belum ada buku yang dibuka. Pilih satu dari koleksi, nanti halamannya diingat di sini.</p>
-              <a class="btn btn--primary" href="koleksi.html" id="resumeBtn">Pilih Buku</a>
+              <div class="resume-aksi" id="resumeAksi"><a class="btn btn--primary" href="koleksi.html" id="resumeBtn">Pilih Buku</a></div>
+              <div class="resume-saran" id="resumeSaran" hidden></div>
             </div>
             <div class="slide__art slide__art--book" id="resumeCover" aria-hidden="true"></div>
           </article>
@@ -339,7 +342,7 @@
   <script src="data/event.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/beranda.js?v=6" defer></script>
+  <script src="js/beranda.js?v=7" defer></script>
   <script src="js/rubah.js?v=4" defer></script>
 </body>
 </html>

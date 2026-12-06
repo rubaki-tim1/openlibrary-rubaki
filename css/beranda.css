@@ -39,6 +39,32 @@
 /* Rubah setinggi gambar di sorotan 2 dan 3, jadi tinggi hero tidak berubah saat slide berganti */
 .slide__art--fox { width: min(100%, 280px); filter: drop-shadow(0 10px 12px rgba(80, 50, 20, .18)); }
 .slide__art--cal { width: min(100%, 320px); }
+/* Slide "Lanjutkan ceritamu": bar progres, tombol, dan saran buku */
+.resume-bar { width: min(100%, 320px); height: 10px; margin: -2px 0 12px; border-radius: 999px; background: rgba(255, 253, 249, .75); overflow: hidden; }
+.resume-bar[hidden] { display: none; }
+.resume-bar span { display: block; height: 100%; border-radius: inherit; background: var(--orange-deep); transition: width .6s ease; }
+.resume-bar--tamat span { background: #3B7A21; }
+.resume-aksi { display: flex; flex-wrap: wrap; gap: 10px; }
+.resume-saran { margin-top: 16px; }
+.resume-saran[hidden] { display: none; }
+.resume-saran__label { font: 700 .95rem var(--font-head); color: #4A2E16; margin-bottom: 8px; }
+.resume-saran__isi { display: flex; flex-wrap: wrap; gap: 10px; }
+.saran {
+  display: flex; align-items: center; gap: 10px; width: 190px; padding: 6px 12px 6px 6px;
+  background: rgba(255, 253, 249, .88); border: 2px solid var(--sand-line); border-radius: 14px;
+  color: var(--ink); text-decoration: none; transition: transform .15s ease, border-color .15s ease;
+}
+.saran:hover { transform: translateY(-2px); border-color: var(--orange); }
+.saran:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.saran__sampul { flex: none; width: 38px; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; box-shadow: 0 3px 6px rgba(40, 30, 20, .2); }
+.saran__sampul svg, .saran__sampul img { display: block; width: 100%; height: 100%; }
+.saran__judul { font: 600 .9rem/1.25 var(--font-head); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-tema="gelap"] .resume-saran__label { color: #FFF1E0; }
+[data-tema="gelap"] .saran { background: rgba(40, 31, 24, .88); }
+[data-tema="gelap"] .resume-bar { background: rgba(255, 255, 255, .18); }
+[data-tema="gelap"] .resume-bar span { background: #F7A04B; }
+[data-tema="gelap"] .resume-bar--tamat span { background: #9BD67A; }
+@media (prefers-reduced-motion: reduce) { .saran, .resume-bar span { transition: none; } .saran:hover { transform: none; } }
 .slide__art--book { width: min(70%, 260px); border-radius: 10px; overflow: hidden; box-shadow: 0 14px 26px rgba(40, 30, 20, .28); transform: rotate(4deg); }
 .hero__controls {
   position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
@@ -201,6 +227,9 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
   .slide__text { display: grid; justify-items: center; }
   .slide__pre { transform: rotate(-2deg); transform-origin: center; }
   .slide__lead { margin-inline: auto; }
+  .resume-bar { margin-inline: auto; }
+  .resume-aksi, .resume-saran__isi { justify-content: center; }
+  .saran { width: 160px; }
   .slide__art { order: -1; width: 200px; }
   .slide__art--fox { width: 170px; }
   .slide__art--book { width: 150px; }
