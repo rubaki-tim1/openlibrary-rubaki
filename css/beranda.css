@@ -327,6 +327,7 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
   [data-halaman="beranda"] .panel--pengumuman { order: 2; width: min(1180px, 100% - 40px); margin: 24px auto 0; }
   [data-halaman="beranda"] .perks { order: 1; }
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { order: 3; }
+  [data-halaman="beranda"] .pojok { order: 4; }
   [data-halaman="beranda"] .perks,
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { width: min(1180px, 100% - 40px); margin-inline: auto; }
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { margin-top: 24px; margin-bottom: 64px; }
