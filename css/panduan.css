@@ -8,6 +8,8 @@
   --font-judul: 'Fredoka', 'Comic Sans MS', sans-serif;
   --radius-kartu: 24px; --radius-tombol: 50px;
   --bayangan-lembut: 0 2px 8px rgba(73, 53, 31, 0.12);
+  /* gerak: lembut untuk muncul/geser, pantul untuk tombol yang dilepas */
+  --lembut: cubic-bezier(.2, .7, .3, 1); --pantul: cubic-bezier(.34, 1.56, .64, 1);
   color: var(--cokelat);
 }
 .panduan button { font-family: 'Nunito', Arial, sans-serif; }
@@ -66,7 +68,9 @@
 .panduan .kartu {
   background: var(--putih); border-radius: var(--radius-kartu); box-shadow: var(--bayangan-lembut); padding: 18px;
 }
-.panduan .penjelas { margin-top: 12px; background: var(--krem-gelap); border-radius: 16px; padding: 12px 14px; min-height: 48px; }
+.panduan .penjelas { margin-top: 12px; background: var(--krem-gelap); border-radius: 16px; padding: 12px 14px; min-height: 48px; overflow: hidden; }
+/* teksnya dibungkus span supaya yang memudar cuma tulisan, kotaknya tetap diam (dianimasikan di js/panduan.js) */
+.panduan .penjelas .pj { display: block; }
 .panduan .tip { margin-bottom: 10px; }
 
 /* BADGE */
@@ -82,21 +86,42 @@
 /* TOMBOL PILIHAN */
 .panduan .pil, .panduan .chip {
   font-weight: 700; color: var(--cokelat); background: var(--putih);
-  border: 2px solid var(--tepi-tombol); cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+  border: 2px solid var(--tepi-tombol); cursor: pointer;
+}
+/* warna berganti halus; transform memakai kurva pantul supaya terasa empuk waktu dilepas */
+.panduan .pil, .panduan .chip, .panduan .reset {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .34s var(--pantul), background-color .22s ease, color .22s ease, border-color .22s ease;
 }
 .panduan .pil:hover, .panduan .chip:hover { border-color: var(--oranye); }
-.panduan .pil:active, .panduan .chip:active { transform: translateY(1px); }
 .panduan .pil[aria-pressed="true"], .panduan .chip[aria-pressed="true"] { background: var(--oranye); border-color: var(--oranye); }
-.panduan .chip[aria-pressed="true"]::before, .panduan .pil[aria-pressed="true"] .tt::before { content: "✓ "; }
+
+/* Tanda centang selalu ada tapi tak terlihat; ruangnya disiapkan dari awal jadi lebar tombol tidak meloncat */
+.panduan .chip::before, .panduan .pil .tt::before {
+  content: "✓"; content: "✓" / "";
+  position: absolute; top: 50%; pointer-events: none;
+  opacity: 0; transform: translateY(-50%) scale(.4);
+  transition: opacity .2s ease, transform .3s var(--pantul);
+}
+.panduan .chip[aria-pressed="true"]::before,
+.panduan .pil[aria-pressed="true"] .tt::before { opacity: 1; transform: translateY(-50%) scale(1); }
+
 .panduan .usia-baris { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .panduan .pil {
   font-size: 14px; border-radius: 20px; padding: 10px 4px 8px; min-height: 44px; min-width: 0;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
-.panduan .pil:hover { transform: translateY(-3px); }
 .panduan .pil svg { width: 52px; height: 42px; max-width: 100%; }
+.panduan .pil .tt { position: relative; }
+.panduan .pil .tt::before { right: 100%; margin-right: 3px; }
 .panduan .grup { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.panduan .chip { font-size: 14px; border-radius: var(--radius-tombol); padding: 6px 16px; min-height: 44px; }
+.panduan .chip { position: relative; font-size: 14px; border-radius: var(--radius-tombol); padding: 6px 24px; min-height: 44px; }
+.panduan .chip::before { left: 9px; }
+
+/* hanya perangkat yang punya hover (mouse), supaya di HP tombol tidak tertinggal terangkat setelah diketuk */
+@media (hover: hover) {
+  .panduan .pil:hover { transform: translateY(-3px); }
+}
 
 /* KATEGORI (keterangan saja, tidak bisa diklik, jadi tanpa efek sorot) */
 .panduan .kat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -114,11 +139,21 @@
   border-radius: var(--radius-tombol); padding: 8px 20px; min-height: 44px; cursor: pointer; margin-bottom: 10px;
 }
 .panduan .reset:hover { background: var(--biru-gelap); }
-.panduan .reset:active { transform: translateY(1px); }
-.panduan .daftar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* EFEK TEKAN: mengecil cepat waktu ditekan, lalu memantul lembut ke ukuran semula waktu dilepas */
+.panduan .pil:active, .panduan .chip:active, .panduan .reset:active {
+  transform: scale(.93);
+  transition: transform .09s ease-out, background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+@media (hover: hover) { .panduan .pil:hover:active { transform: translateY(-1px) scale(.93); } }
+
+/* align-content: start supaya baris tidak meregang saat tinggi daftar sedang dianimasikan */
+.panduan .daftar { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
 .panduan .mini { background: #FFF8E9; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
 .panduan .mini b { font-family: var(--font-judul); font-weight: 600; font-size: 15px; line-height: 1.25; }
 .panduan .mini[hidden] { display: none; }
+/* buku yang sedang keluar dilepas dari susunan supaya buku lain bisa bergeser sementara ia memudar */
+.panduan .mini.keluar { position: absolute; margin: 0; pointer-events: none; }
 .panduan .kosong {
   display: none; grid-column: 1 / -1; text-align: center; background: var(--krem-gelap);
   border-radius: 16px; padding: 16px; font-family: var(--font-judul); font-size: 18px;
@@ -126,8 +161,15 @@
 
 /* DETAIL BUKU */
 .panduan .mock { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; background: #FFF8E9; border-radius: 20px; padding: 12px; }
-.panduan .bag { border-radius: 14px; transition: box-shadow 0.2s; }
+.panduan .bag { border-radius: 14px; box-shadow: 0 0 0 0 rgba(247, 136, 32, 0); transition: box-shadow .28s var(--lembut); }
 .panduan .bag.on { box-shadow: 0 0 0 3px var(--oranye); }
+/* denyut sekali waktu bagian baru dipilih, lalu diam (kelas dipasang dan dilepas oleh js/panduan.js) */
+.panduan .bag.on.denyut { animation: pd-denyut .65s var(--lembut) 1; }
+@keyframes pd-denyut {
+  0%   { box-shadow: 0 0 0 0 rgba(247, 136, 32, 1), 0 0 0 0 rgba(247, 136, 32, .45); transform: scale(1); }
+  35%  { box-shadow: 0 0 0 3px rgba(247, 136, 32, 1), 0 0 0 5px rgba(247, 136, 32, .35); transform: scale(1.025); }
+  100% { box-shadow: 0 0 0 3px rgba(247, 136, 32, 1), 0 0 0 12px rgba(247, 136, 32, 0); transform: scale(1); }
+}
 .panduan .m-sampul { width: 76px; height: 100px; background: var(--biru-langit); display: grid; place-items: center; }
 .panduan .m-sampul svg { width: 34px; height: 34px; fill: var(--putih); }
 .panduan .kanan { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -144,7 +186,12 @@
   border-radius: var(--radius-tombol); border: 2px solid var(--biru); color: var(--biru-gelap); background: var(--putih);
 }
 
-@media (prefers-reduced-motion: reduce) { .panduan * { transition: none !important; } }
+/* Pengunjung yang mematikan animasi: semua gerak dimatikan, fungsi tetap jalan (js/panduan.js juga memeriksa ini) */
+@media (prefers-reduced-motion: reduce) {
+  .panduan *, .panduan *::before, .panduan *::after { transition: none !important; animation: none !important; }
+  .panduan .pil:hover, .panduan .pil:active, .panduan .pil:hover:active,
+  .panduan .chip:active, .panduan .reset:active { transform: none; }
+}
 
 /* MODE GELAP: disamakan dengan halaman lain (warna dari css/style.css) */
 [data-tema="gelap"] .panduan {
