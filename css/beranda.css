@@ -187,3 +187,64 @@
   [data-halaman="beranda"] .home-grid > .panel:not(.panel--pengumuman) { margin-top: 24px; margin-bottom: 64px; }
 }
 
+
+/* ---------- Banner 3 buku favorit (selebar layar, di bawah Koleksi Buku Favorit) ---------- */
+.sorf {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 28px 0 56px; background: var(--sand);
+  border-radius: 48% 48% 48% 48% / 40px 40px 40px 40px;
+}
+.sorf__latar {
+  position: absolute; inset: -60px; z-index: -1;
+  background-size: cover; background-position: center;
+  filter: blur(40px) saturate(1.2); opacity: .4;
+}
+[data-tema="gelap"] .sorf__latar { opacity: .25; }
+.sorf__slide {
+  width: min(1180px, 100% - 40px); margin-inline: auto; min-height: 340px;
+  display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 34px; align-items: center;
+  padding: 44px 20px 76px;
+}
+.sorf__slide[hidden] { display: none; }
+.sorf__slide.is-active .sorf__sampul { animation: pop .55s ease both; }
+.sorf__slide.is-active .sorf__info { animation: rise .45s ease both; }
+.sorf__sampul {
+  aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer;
+  background: var(--paper); box-shadow: 0 16px 30px rgba(40, 30, 20, .3); transform: rotate(-3deg);
+}
+.sorf__sampul svg { display: block; width: 100%; height: 100%; }
+.sorf__label { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--font-head); color: var(--orange-deep); }
+.sorf__label svg { width: 16px; height: 16px; }
+.sorf__tag { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sorf__status { background: #DDF0D2; color: #2B6119; }
+[data-tema="gelap"] .sorf__status { background: #24402A; color: #BFE3A8; }
+.sorf__judul { font: 700 clamp(1.5rem, 3vw, 2.3rem)/1.15 var(--font-head); color: var(--ink); margin: 8px 0 10px; }
+.sorf__meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; color: var(--ink-soft); font-weight: 700; font-size: .95rem; }
+.sorf__meta span + span::before {
+  content: ""; display: inline-block; vertical-align: middle; width: 5px; height: 5px;
+  margin-right: 12px; border-radius: 50%; background: var(--sand-line);
+}
+.sorf__desk { max-width: 62ch; margin: 0 0 18px; color: var(--ink); line-height: 1.6; }
+.sorf__aksi { display: flex; flex-wrap: wrap; gap: 10px; }
+.sorf__kontrol {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 999px;
+  background: rgba(255, 253, 249, .9);
+}
+[data-tema="gelap"] .sorf__kontrol { background: rgba(40, 31, 24, .9); }
+.sorf__panah { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); display: grid; place-items: center; }
+.sorf__panah:hover { background: var(--sand); }
+.sorf__panah svg { width: 18px; height: 18px; }
+.sorf__dots { display: flex; }
+.sorf__dot { width: 26px; height: 32px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
+.sorf__dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #E3C9A6; transition: width .2s, background-color .2s; }
+.sorf__dot.is-active::before { width: 24px; border-radius: 8px; background: var(--orange-deep); }
+@media (max-width: 760px) {
+  .sorf { border-radius: 28px; }
+  .sorf__slide { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; min-height: 0; padding: 28px 0 72px; }
+  .sorf__sampul { width: 150px; }
+  .sorf__tag, .sorf__meta, .sorf__aksi { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sorf__slide.is-active .sorf__sampul, .sorf__slide.is-active .sorf__info { animation: none; }
+}

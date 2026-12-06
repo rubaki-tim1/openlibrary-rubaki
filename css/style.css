@@ -113,7 +113,7 @@ main:focus { outline: none; }
 .topbar { transition: background-color .3s ease, box-shadow .3s ease; }
 .topbar.topbar--bening { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
-.brand__fox { width: 56px; height: 56px; }
+.brand__fox { width: 56px; height: 56px; object-fit: contain; }
 .brand__text { display: grid; line-height: 1; }
 .brand__name { font: 700 2.1rem/1 var(--font-head); letter-spacing: .02em; }
 .brand__name .o { color: #BF5C0A; }
@@ -582,60 +582,56 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 [data-tema="gelap"] .progres-baca--selesai .progres-baca__jalur span { background: #7FC05A; }
 
 /* ---------- Rubah menyapa (js/rubah.js) ----------
-   Saat halaman dibuka dan setiap kali rubah diketuk: kepala miring, mata berkedip lalu tersenyum sipit,
-   balon ucapan muncul. Beranda (.rubah--lambai): tangan melambai. Event (.rubah--tunjuk): tangan menunjuk ke bawah,
-   ke arah daftar event. Durasi 2,8 detik, sekali jalan. */
-.rubah-sapa { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 24px; -webkit-tap-highlight-color: transparent; }
-.rubah-sapa svg { display: block; width: 100%; height: auto; overflow: visible; }
+   Maskot memakai gambar resmi img/maskot.png. Selalu bergoyang pelan; saat halaman dibuka dan setiap kali
+   diketuk: melompat kecil sambil memiringkan kepala, balon ucapan muncul. Beranda dan Tentang (.rubah--lambai)
+   melompat riang; Event (.rubah--tunjuk) mengangguk ke bawah, ke arah daftar event. Durasi 2,8 detik, sekali jalan. */
+.rubah-sapa { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 24px; -webkit-tap-highlight-color: transparent; }
 .rubah-sapa:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
-.rs-mata-buka, .rs-balon { opacity: 0; }
-.rs-kepala, .rs-tangan, .rs-lengan, .rs-telinga, .rs-balon { transform-box: view-box; }
-.rs-kepala { transform-origin: 110px 150px; }
-.rs-tangan, .rs-lengan { transform-origin: 160px 178px; }
-.rs-telinga { transform-origin: 150px 50px; }
-/* titik asal animasi balon diatur di js/rubah.js, tepat di ujung ekornya */
+.rs-wadah { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 95%; }
+.rs-gambar {
+  display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  transform-origin: 50% 90%; user-select: none; -webkit-user-drag: none; pointer-events: none;
+}
+.rs-balon {
+  position: absolute; z-index: 2; opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: .28em .8em; border: 3px solid #3B2A1A; border-radius: 14px; background: #FFFFFF;
+  font: 700 1.25rem/1.2 var(--font-head); color: #B8540A;
+}
+.rs-balon::after { content: ""; position: absolute; border: 9px solid transparent; }
+/* "kiri": balon di samping kiri kepala, ekornya menunjuk ke pipi (Beranda) */
+.rs-balon--kiri { left: -6%; top: 16%; font-size: clamp(1.15rem, 2.4vw, 2rem); transform-origin: 100% 100%; }
+.rs-balon--kiri::after { right: -21px; bottom: 10px; border-left: 14px solid #3B2A1A; }
+/* "atas": balon di atas kepala, ekornya menunjuk ke ubun-ubun (Event dan Tentang) */
+.rs-balon--atas { left: 0; right: 0; width: max-content; margin-inline: auto; bottom: calc(100% + 4px); transform-origin: 50% 100%; }
+.rs-balon--atas::after { left: 50%; margin-left: -9px; bottom: -21px; border-top: 14px solid #3B2A1A; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rubah-sapa.menyapa .rs-kepala { animation: rs-kepala 2.8s ease-in-out both; }
-  .rubah-sapa.menyapa .rs-tangan,
-  .rubah-sapa.menyapa .rs-lengan { animation: rs-lambai 2.8s ease-in-out both; }
-  .rubah--tunjuk.menyapa .rs-tangan,
-  .rubah--tunjuk.menyapa .rs-lengan { animation-name: rs-tunjuk; }
-  .rubah-sapa.menyapa .rs-telinga { animation: rs-telinga 2.8s ease-in-out both; }
-  .rubah-sapa.menyapa .rs-mata-buka { animation: rs-mata-buka 2.8s steps(1, end) both; }
-  .rubah-sapa.menyapa .rs-mata-tutup { animation: rs-mata-tutup 2.8s steps(1, end) both; }
+  .rs-wadah { animation: rs-diam 3.4s ease-in-out infinite; }
+  .rubah-sapa.menyapa .rs-gambar { animation: rs-lompat 2.8s ease-in-out both; }
+  .rubah--tunjuk.menyapa .rs-gambar { animation-name: rs-angguk; }
   .rubah-sapa.menyapa .rs-balon { animation: rs-balon 2.8s ease both; }
 }
-/* tanpa animasi: cukup balon "Halo!" yang muncul lalu hilang */
+/* tanpa animasi: cukup balon yang muncul lalu hilang */
 @media (prefers-reduced-motion: reduce) {
   .rubah-sapa.menyapa .rs-balon { animation: rs-balon-diam 2.8s steps(1, end) both; }
 }
 
-@keyframes rs-kepala {
-  0%, 100% { transform: rotate(0); }
-  15%, 70% { transform: rotate(-5deg); }
-  40% { transform: rotate(-2deg); }
+@keyframes rs-diam {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  50% { transform: rotate(1.5deg) translateY(-5px); }
 }
-@keyframes rs-lambai {
-  0%, 88%, 100% { transform: translate(0, 0) rotate(0); }
-  14% { transform: translate(20px, -56px) rotate(-12deg); }
-  24% { transform: translate(20px, -56px) rotate(16deg); }
-  34% { transform: translate(20px, -56px) rotate(-12deg); }
-  44% { transform: translate(20px, -56px) rotate(16deg); }
-  54% { transform: translate(20px, -56px) rotate(-8deg); }
-  66% { transform: translate(20px, -56px) rotate(0); }
+@keyframes rs-lompat {
+  0%, 62%, 100% { transform: none; }
+  10% { transform: translateY(-18px) rotate(-4deg); }
+  20% { transform: translateY(0) rotate(3deg); }
+  30% { transform: translateY(-10px) rotate(-3deg); }
+  40% { transform: translateY(0) rotate(2deg); }
+  50% { transform: rotate(-1deg); }
 }
-@keyframes rs-telinga {
-  0%, 30%, 100% { transform: rotate(0); }
-  20% { transform: rotate(8deg); }
-  25% { transform: rotate(-4deg); }
-}
-/* mata: terbuka, kedip dua kali, lalu kembali tersenyum sipit */
-@keyframes rs-mata-buka {
-  0% { opacity: 0; } 8% { opacity: 1; } 38% { opacity: 0; } 42% { opacity: 1; } 62% { opacity: 0; } 66% { opacity: 1; } 86% { opacity: 0; }
-}
-@keyframes rs-mata-tutup {
-  0% { opacity: 1; } 8% { opacity: 0; } 38% { opacity: 1; } 42% { opacity: 0; } 62% { opacity: 1; } 66% { opacity: 0; } 86% { opacity: 1; }
+@keyframes rs-angguk {
+  0%, 70%, 100% { transform: none; }
+  12%, 32%, 52% { transform: rotate(5deg) translateY(4px); }
+  22%, 42% { transform: rotate(-1deg); }
 }
 @keyframes rs-balon {
   0%, 10% { opacity: 0; transform: scale(.4); }
@@ -644,9 +640,4 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
   92%, 100% { opacity: 0; transform: scale(.8); }
 }
 @keyframes rs-balon-diam { 0% { opacity: 1; } 90% { opacity: 0; } }
-@keyframes rs-tunjuk {
-  0%, 90%, 100% { transform: translate(0, 0) rotate(0); }
-  14% { transform: translate(26px, -22px) rotate(-28deg); }
-  26%, 46%, 66% { transform: translate(30px, -18px) rotate(-34deg); }
-  36%, 56%, 76% { transform: translate(30px, -10px) rotate(-34deg); }
-}
+

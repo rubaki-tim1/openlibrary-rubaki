@@ -231,3 +231,84 @@ function aturNavbarBeranda() {
 }
 window.addEventListener("scroll", aturNavbarBeranda, { passive: true });
 aturNavbarBeranda();
+
+/* ---------- Banner 3 buku favorit ---------- */
+function renderSorotanFavorit() {
+  const wadah = $("#sorFavorit");
+  if (!wadah) return;
+  const fav = BUKU.filter((b) => b.favorit).slice(0, 3);
+  if (!fav.length) { wadah.hidden = true; return; }
+  const ikon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+  const slide = (b, i) => {
+    const kat = KATEGORI[b.kategori] || { label: b.kategori, cls: "chip--blue" };
+    const n = b.halaman.length;
+    const hal = state.progres[b.id];
+    const status = hal === undefined ? "" : hal >= n ? "Sudah tamat ✓" : `Sedang dibaca · halaman ${hal + 1} dari ${n}`;
+    const teksBaca = hal !== undefined && hal > 0 && hal < n ? `Lanjut Halaman ${hal + 1}` : hal >= n ? "Baca Lagi" : "Baca Sekarang";
+    return `
+      <div class="sorf__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${fav.length}: ${esc(b.judul)}"${i ? " hidden" : ""}>
+        <button type="button" class="sorf__sampul" data-detail="${esc(b.id)}" aria-label="Lihat detail ${esc(b.judul)}">${sampulSVG(b.id, b.judul)}</button>
+        <div class="sorf__info">
+          <span class="sorf__label">${ikon("i-heart")}Koleksi Buku Favorit</span>
+          <div class="sorf__tag"><span class="chip ${kat.cls}">${esc(kat.label)}</span>${status ? `<span class="chip sorf__status">${status}</span>` : ""}</div>
+          <h2 class="sorf__judul">${esc(b.judul)}</h2>
+          <p class="sorf__meta"><span>Usia ${b.umur}+ tahun</span><span>${n} halaman</span><span>Bisa dibaca di RUBAKI</span></p>
+          <p class="sorf__desk">${esc(b.sinopsis)}</p>
+          <div class="sorf__aksi">
+            <a class="btn btn--primary" href="${linkBaca(b.id)}">${teksBaca}${ikon("i-arrow")}</a>
+            <button type="button" class="btn btn--soft" data-detail="${esc(b.id)}">Lihat detail</button>
+          </div>
+        </div>
+      </div>`;
+  };
+  wadah.innerHTML = `
+    <div class="sorf__latar" aria-hidden="true"></div>
+    ${fav.map(slide).join("")}
+    <div class="sorf__kontrol">
+      <button type="button" class="sorf__panah" data-sorf="-1" aria-label="Buku sebelumnya">${ikon("i-back")}</button>
+      <div class="sorf__dots">${fav.map((b, i) => `<button type="button" class="sorf__dot" data-sorf-ke="${i}" aria-label="Tampilkan ${esc(b.judul)}"></button>`).join("")}</div>
+      <button type="button" class="sorf__panah" data-sorf="1" aria-label="Buku berikutnya">${ikon("i-arrow")}</button>
+    </div>`;
+  wadah.hidden = false;
+
+  const slides = [...wadah.querySelectorAll(".sorf__slide")];
+  const dots = [...wadah.querySelectorAll(".sorf__dot")];
+  let idx = 0, timer = null;
+  const latar = (b) => {
+    let svg = sampulSVG(b.id, b.judul);
+    if (!svg.includes("xmlns")) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  };
+  const ke = (i) => {
+    idx = (i + slides.length) % slides.length;
+    slides.forEach((s, n) => { s.hidden = n !== idx; s.classList.toggle("is-active", n === idx); });
+    dots.forEach((d, n) => { d.classList.toggle("is-active", n === idx); d.setAttribute("aria-current", n === idx ? "true" : "false"); });
+    wadah.querySelector(".sorf__latar").style.backgroundImage = latar(fav[idx]);
+  };
+  const jalan = () => {
+    clearInterval(timer);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timer = setInterval(() => ke(idx + 1), 7000);
+  };
+  wadah.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-sorf], [data-sorf-ke]");
+    if (!t) return;
+    ke(t.dataset.sorf ? idx + Number(t.dataset.sorf) : Number(t.dataset.sorfKe));
+    jalan();
+  });
+  wadah.addEventListener("mouseenter", () => clearInterval(timer));
+  wadah.addEventListener("mouseleave", jalan);
+  wadah.addEventListener("focusin", () => clearInterval(timer));
+  wadah.addEventListener("focusout", jalan);
+  let x0 = null;
+  wadah.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  wadah.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) { ke(idx + (dx < 0 ? 1 : -1)); jalan(); }
+    x0 = null;
+  }, { passive: true });
+  ke(0);
+  jalan();
+}
+renderSorotanFavorit();

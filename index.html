@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/beranda.css">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/beranda.css?v=2">
 </head>
 <body data-halaman="beranda">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -80,7 +80,7 @@
   <!-- NAVBAR: sama di semua halaman, jangan diubah -->
   <header class="topbar" id="top">
     <a class="brand" href="index.html" aria-label="RUBAKI, ke beranda">
-      <svg class="brand__fox" width="56" height="56" aria-hidden="true"><use href="#fox"/></svg>
+      <img class="brand__fox" src="img/maskot-kecil.png" width="56" height="56" alt="">
       <span class="brand__text">
         <span class="brand__name"><span class="o">RUBA</span><span class="b">KI</span></span>
         <span class="brand__tag">Ruang Baca Kita</span>
@@ -229,6 +229,9 @@
 </section>
         </div>
       </div>
+
+      <!-- Banner 3 buku favorit, selebar layar. Diisi js/beranda.js -->
+      <section class="sorf" id="sorFavorit" aria-roledescription="carousel" aria-label="Sorotan buku favorit" hidden></section>
     </section>
   </main>
 
@@ -287,7 +290,7 @@
   <script src="data/event.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/beranda.js?v=3" defer></script>
-  <script src="js/rubah.js?v=3" defer></script>
+  <script src="js/beranda.js?v=4" defer></script>
+  <script src="js/rubah.js?v=4" defer></script>
 </body>
 </html>
