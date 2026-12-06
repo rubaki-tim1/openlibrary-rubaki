@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/beranda.css?v=10">
+  <link rel="stylesheet" href="css/beranda.css?v=11">
 </head>
 <body data-halaman="beranda">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -287,8 +287,32 @@
         </div>
       </div>
 
-      <!-- Banner 3 buku favorit, selebar layar, di bawah Koleksi Buku Favorit. Diisi js/beranda.js -->
-      <section class="sorf" id="sorFavorit" aria-roledescription="carousel" aria-label="Sorotan buku favorit" hidden></section>
+      <!-- Pojok Orang Tua & Guru: ajakan ke halaman Panduan, selebar layar, di bawah Koleksi Buku Favorit -->
+      <section class="pojok" aria-labelledby="pojok-judul">
+        <div class="ombak ombak--atas" aria-hidden="true">
+          <svg class="ombak__belakang" viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 26 Q400 4 800 26 T1600 26 T2400 26 V60 H0 Z"/></svg>
+          <svg class="ombak__depan" viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 30 Q300 6 600 30 T1200 30 T1800 30 T2400 30 V60 H0 Z"/></svg>
+        </div>
+        <div class="pojok__isi">
+          <div class="pojok__maskot"><img src="img/maskot.png" alt="" width="482" height="615" loading="lazy"></div>
+          <div>
+            <span class="pojok__label"><svg aria-hidden="true"><use href="#i-people"/></svg>Pojok Orang Tua &amp; Guru</span>
+            <h2 class="pojok__judul" id="pojok-judul">Dampingi anak menemukan buku yang pas</h2>
+            <p class="pojok__lead">Panduan singkat untuk memilih bacaan sesuai jenjang, memahami kategori, dan memakai RUBAKI bersama anak di rumah atau di kelas.</p>
+            <ul class="pojok__kartu">
+              <li><a href="panduan.html#judul-usia"><span class="pojok__ikon"><svg aria-hidden="true"><use href="#i-people"/></svg></span><b>Pilih sesuai jenjang</b><span>Kenali jenjang A sampai C dan perkiraan usianya.</span></a></li>
+              <li><a href="panduan.html#judul-kategori"><span class="pojok__ikon"><svg aria-hidden="true"><use href="#i-book"/></svg></span><b>Kenali kategori</b><span>Dongeng, cerita rakyat, sehari-hari, dan sains.</span></a></li>
+              <li><a href="panduan.html#judul-filter"><span class="pojok__ikon"><svg aria-hidden="true"><use href="#i-search"/></svg></span><b>Cari lebih cepat</b><span>Pakai Cari &amp; Filter untuk menemukan buku.</span></a></li>
+              <li><a href="panduan.html#judul-detail"><span class="pojok__ikon"><svg aria-hidden="true"><use href="#i-info"/></svg></span><b>Baca info buku</b><span>Pahami sampul, sinopsis, sumber, dan lisensi.</span></a></li>
+            </ul>
+            <a class="btn btn--primary" href="panduan.html">Lihat Panduan Lengkap<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <div class="ombak ombak--bawah" aria-hidden="true">
+          <svg class="ombak__belakang" viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 26 Q400 4 800 26 T1600 26 T2400 26 V60 H0 Z"/></svg>
+          <svg class="ombak__depan" viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 30 Q300 6 600 30 T1200 30 T1800 30 T2400 30 V60 H0 Z"/></svg>
+        </div>
+      </section>
 
     </section>
   </main>

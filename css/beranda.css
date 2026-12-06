@@ -416,3 +416,46 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
   .sorf__sampul, .sorf__info, .sorf__latar, .sorf__slide { transition: none; }
 }
 .muat-buku { grid-column: 1 / -1; padding: 24px 0; color: var(--ink-soft); font-weight: 700; text-align: center; }
+
+/* ---------- Pojok Orang Tua & Guru (selebar layar, di bawah Koleksi Buku Favorit) ---------- */
+.pojok { position: relative; overflow: hidden; isolation: isolate; margin: 36px 0 56px; background: #E6F2FB; }
+[data-tema="gelap"] .pojok { background: #1D2A3A; }
+.pojok::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 12% 70%, rgba(255, 255, 255, .7) 0 120px, transparent 260px),
+              radial-gradient(circle at 90% 20%, rgba(255, 214, 150, .45) 0 80px, transparent 220px);
+}
+[data-tema="gelap"] .pojok::before {
+  background: radial-gradient(circle at 12% 70%, rgba(255, 255, 255, .06) 0 120px, transparent 260px),
+              radial-gradient(circle at 90% 20%, rgba(255, 190, 110, .12) 0 80px, transparent 220px);
+}
+.pojok__isi {
+  width: min(1180px, 100% - 40px); margin-inline: auto; padding: 54px 20px 58px;
+  display: grid; grid-template-columns: minmax(160px, 250px) 1fr; gap: 36px; align-items: center;
+}
+.pojok__maskot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(40, 60, 90, .2)); }
+.pojok__label { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--font-head); color: #2F63A8; }
+[data-tema="gelap"] .pojok__label { color: #8FB8EA; }
+.pojok__label svg { width: 16px; height: 16px; }
+.pojok__judul { font: 700 clamp(1.5rem, 3vw, 2.2rem)/1.15 var(--font-head); color: var(--ink); margin: 6px 0 8px; }
+.pojok__lead { max-width: 60ch; margin: 0 0 18px; color: var(--ink-soft); line-height: 1.6; }
+.pojok__kartu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; }
+.pojok__kartu a {
+  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 12px; border-radius: 16px;
+  background: var(--paper); border: 2px solid #C7DDF1; color: var(--ink); text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+[data-tema="gelap"] .pojok__kartu a { border-color: #34485F; }
+.pojok__kartu a:hover, .pojok__kartu a:focus-visible { transform: translateY(-3px); border-color: #2F63A8; box-shadow: 0 8px 16px rgba(40, 70, 110, .15); }
+.pojok__ikon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #D6E8F8; color: #2F63A8; }
+[data-tema="gelap"] .pojok__ikon { background: #2A3C52; color: #8FB8EA; }
+.pojok__ikon svg { width: 20px; height: 20px; }
+.pojok__kartu b { font: 700 1rem var(--font-head); }
+.pojok__kartu a > span:last-child { font-size: .86rem; color: var(--ink-soft); line-height: 1.45; }
+@media (max-width: 900px) { .pojok__kartu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .pojok__isi { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 14px; padding: 40px 0 48px; }
+  .pojok__maskot { width: 150px; }
+  .pojok__kartu { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .pojok__kartu a { transition: none; } .pojok__kartu a:hover { transform: none; } }
