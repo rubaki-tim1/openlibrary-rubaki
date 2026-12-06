@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=6">
-  <link rel="stylesheet" href="css/koleksi.css?v=4">
+  <link rel="stylesheet" href="css/koleksi.css?v=5">
 </head>
 <body data-halaman="koleksi">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -143,7 +143,18 @@
           </div>
           <p class="kf-judul" id="kfKatJudul"><svg aria-hidden="true"><use href="#i-book"/></svg>Kategori</p>
           <div class="chips" role="group" aria-labelledby="kfKatJudul" id="kolChips"></div>
-          <p class="kf-judul" id="kfJenJudul"><svg aria-hidden="true"><use href="#i-people"/></svg>Jenjang</p>
+          <p class="kf-judul" id="kfJenJudul"><svg aria-hidden="true"><use href="#i-people"/></svg>Jenjang<button type="button" class="info-btn" id="infoJenjang" aria-expanded="false" aria-controls="balonJenjang" aria-label="Apa itu jenjang?">i</button></p>
+          <div class="info-balon" id="balonJenjang" role="note" hidden>
+            <p><b>Jenjang</b> menunjukkan tingkat kemampuan membaca yang cocok untuk buku itu, mengikuti perjenjangan buku dari Kemendikbudristek.</p>
+            <dl>
+              <dt>A</dt><dd>Pembaca Dini · usia 0–7 tahun. Baru mengenal buku, banyak gambar, sedikit kata.</dd>
+              <dt>B1</dt><dd>Pembaca Awal · usia 6–7 tahun. Kalimat pendek dan sederhana.</dd>
+              <dt>B2</dt><dd>Pembaca Awal · usia 7–8 tahun. Kalimat mulai lebih panjang.</dd>
+              <dt>B3</dt><dd>Pembaca Awal · usia 8–10 tahun. Beberapa kalimat dalam satu halaman.</dd>
+              <dt>C</dt><dd>Pembaca Semenjana · usia 10–13 tahun. Sudah lancar membaca paragraf.</dd>
+            </dl>
+            <small>Usia hanya perkiraan. Pilih yang sesuai kemampuan membaca anak.</small>
+          </div>
           <div class="chips" role="group" aria-labelledby="kfJenJudul" id="kolJenjang"></div>
         </div>
         <div class="kf-kaki">
@@ -208,6 +219,6 @@
   <script src="data/buku.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/koleksi.js?v=4" defer></script>
+  <script src="js/koleksi.js?v=5" defer></script>
 </body>
 </html>

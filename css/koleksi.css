@@ -144,6 +144,32 @@
 }
 .kf-judul svg { width: 16px; height: 16px; }
 .kf-isi .chips { margin-bottom: 0; }
+/* tombol (i) dan bubble penjelasan jenjang */
+.info-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 2px; padding: 0;
+  border: 2px solid var(--sand-line); border-radius: 50%; background: var(--paper); color: var(--ink-soft);
+  font: 700 .85rem/1 var(--font-head); letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { background: var(--sand); border-color: var(--orange-deep); color: var(--orange-deep); }
+.info-balon {
+  position: relative; margin: 4px 0 12px; padding: 14px 16px 12px; border-radius: 16px;
+  background: var(--sand); border: 2px solid var(--sand-line); color: var(--ink);
+  font-size: .92rem; line-height: 1.5; animation: pop .22s ease both; transform-origin: 20px 0;
+}
+.info-balon[hidden] { display: none; }
+.info-balon::before {
+  content: ""; position: absolute; top: -11px; left: var(--ekor, 96px); width: 18px; height: 18px;
+  background: var(--sand); border-left: 2px solid var(--sand-line); border-top: 2px solid var(--sand-line); transform: rotate(45deg);
+}
+.info-balon p { margin: 0 0 8px; }
+.info-balon b { color: var(--orange-deep); }
+.info-balon dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 8px; }
+.info-balon dt {
+  align-self: start; padding: 1px 9px; border-radius: 999px; text-align: center;
+  background: var(--paper); border: 2px solid var(--sand-line); color: var(--ink); font: 700 .85rem var(--font-head);
+}
+.info-balon dd { margin: 0; }
+.info-balon small { display: block; color: var(--ink-soft); font-size: .8rem; }
 .kf-kaki { display: flex; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 2px solid var(--sand-line); }
 .kf-kaki .kf-reset { margin-right: auto; }
 

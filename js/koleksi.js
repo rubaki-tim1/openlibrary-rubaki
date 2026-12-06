@@ -373,6 +373,25 @@ $("#kfBatal").addEventListener("click", () => {
   }
   $("#kfDialog").close();
 });
+/* tombol (i) jenjang: buka/tutup bubble penjelasan; ekornya diarahkan tepat ke tombol */
+function aturBalonJenjang(buka) {
+  const tombol = $("#infoJenjang"), balon = $("#balonJenjang");
+  balon.hidden = !buka;
+  tombol.setAttribute("aria-expanded", String(buka));
+  if (buka) {
+    const t = tombol.getBoundingClientRect(), b = balon.getBoundingClientRect();
+    balon.style.setProperty("--ekor", `${t.left - b.left + t.width / 2 - 9}px`);
+  }
+}
+$("#infoJenjang").addEventListener("click", (e) => {
+  e.stopPropagation();
+  aturBalonJenjang($("#balonJenjang").hidden);
+});
+$("#kfDialog").addEventListener("click", (e) => {
+  if (!$("#balonJenjang").hidden && !e.target.closest("#balonJenjang, #infoJenjang")) aturBalonJenjang(false);
+});
+$("#kfDialog").addEventListener("close", () => aturBalonJenjang(false));
+
 /* klik di luar panel menutupnya */
 $("#kfDialog").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) e.currentTarget.close();
