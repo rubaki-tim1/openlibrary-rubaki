@@ -130,9 +130,9 @@
       --ava-nongol: 1.26;      /* skala saat nongol, kepala keluar sekitar 34px */
       --ruang-teks: 128px;     /* lebar kolom avatar di kiri */
       --ikon-ukuran: 96px;     /* simbol divisi di pojok kanan atas */
-      --ikon-kanan: -14px;     /* nilai negatif: sedikit keluar dari tepi kartu */
-      --ikon-atas: -20px;
-      --ikon-ruang: 76px;      /* ruang kanan untuk nama, supaya tidak tertimpa simbol */
+      --ikon-kanan: -4px;      /* nilai negatif kecil: kotak SVG punya ruang kosong di tepinya, */
+      --ikon-atas: -6px;       /* jadi gambar simbolnya tetap utuh di dalam kartu */
+      --ikon-ruang: 86px;      /* ruang kanan untuk nama, supaya tidak tertimpa simbol */
     }
 
     .kontributor .divisi { margin-top: 32px; }
@@ -189,7 +189,7 @@
     .kontributor .hd-abu    { background: #E4E4EA; }
     .kontributor .hd-biru   { background: #C4E6F8; }
 
-    /* Ikon divisi: besar, pudar, sedikit keluar dari pojok kanan atas.
+    /* Ikon divisi: besar, pudar, utuh di dalam pojok kanan atas kartu.
        Kartu tidak overflow: hidden, jadi simbol tidak terpotong. Padding
        kanan kartu (--ikon-ruang) menjaga nama tetap di luar simbol. */
     .kontributor .ikon-besar {
