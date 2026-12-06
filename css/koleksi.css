@@ -148,6 +148,14 @@
 .kf-kaki .kf-reset { margin-right: auto; }
 
 
+/* ---------- Muncul saat digulir (scroll reveal) ---------- */
+.reveal {
+  opacity: 0; transform: translateY(56px); filter: blur(6px);
+  transition: opacity .77s ease, transform .84s cubic-bezier(.16, 1, .3, 1), filter .7s ease;
+  transition-delay: var(--tunda, 0ms);
+}
+.reveal.is-terlihat { opacity: 1; transform: none; filter: none; }
+
 @media (max-width: 760px) {
   .sorotan { margin-top: -80px; padding-top: 80px; border-radius: 0 0 28px 28px; }
   .sorotan__slide { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; min-height: 0; padding: 18px 0 72px; }
@@ -163,4 +171,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sorotan__slide.is-active .sorotan__sampul, .sorotan__slide.is-active .sorotan__info { animation: none; }
+  .reveal { opacity: 1; transform: none; filter: none; transition: none; }
 }

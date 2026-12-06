@@ -265,6 +265,43 @@ function renderKoleksi() {
          <button type="button" class="btn btn--soft" data-reset>Atur Ulang</button>
        </div>`;
   $("#kfSelesai").textContent = hasil.length ? `Tampilkan ${hasil.length} buku` : "Tidak ada buku";
+  pasangReveal();
+}
+
+/* ---------- Kartu muncul saat digulir ----------
+   Tiap kartu muncul sekali. Kartu yang sudah pernah tampil tidak dianimasikan lagi
+   saat daftar digambar ulang (misalnya setelah menekan tombol hati atau mengganti filter). */
+const sudahTampil = new Set();
+const pengamatReveal = "IntersectionObserver" in window
+  ? new IntersectionObserver((entri) => {
+      entri
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+        .forEach((e, i) => {
+          e.target.style.setProperty("--tunda", `${Math.min(i, 6) * 84}ms`);
+          e.target.classList.add("is-terlihat");
+          if (e.target.dataset.revealId) sudahTampil.add(e.target.dataset.revealId);
+          pengamatReveal.unobserve(e.target);
+        });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.15 })
+  : null;
+
+function pasangReveal() {
+  if (!pengamatReveal) return;
+  pengamatReveal.disconnect();
+  document.querySelectorAll("#kolGrid .book").forEach((kartu) => {
+    const tombol = kartu.querySelector("[data-detail]");
+    const id = tombol ? tombol.dataset.detail : "";
+    if (id && sudahTampil.has(id)) return;
+    kartu.dataset.revealId = id;
+    kartu.classList.add("reveal");
+    pengamatReveal.observe(kartu);
+  });
+  const bar = document.querySelector(".kol-bar");
+  if (bar && !bar.classList.contains("is-terlihat")) {
+    bar.classList.add("reveal");
+    pengamatReveal.observe(bar);
+  }
 }
 
 /* Lengkapi isi modal detail buku (#bookModal) setelah main.js bukaDetail() berjalan */
