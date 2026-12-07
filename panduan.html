@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/panduan.css">
+  <link rel="stylesheet" href="css/panduan.css?v=3">
 </head>
 <body data-halaman="panduan">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -104,156 +104,143 @@
 
   <main id="main" tabindex="-1">
     <!-- ===== ISI HALAMAN PANDUAN (bagian yang boleh kamu ubah) ===== -->
+    <section class="halaman pg" aria-labelledby="pg-title">
+      <div class="wrap page">
 
-<section class="halaman panduan">
-  <div class="wrap page">
-
-    <div class="hero-p">
-     <svg class="latar" viewBox="0 0 640 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <defs>
-          <g id="pd-bl"><rect x="-2" y="-50" width="4" height="48" fill="#7A4A20"/><polygon points="2,-12 14,-14 14,-48 2,-48" fill="#FFF8E9" stroke="#7A4A20" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 -26H14M2 -38H14M8 -13V-48" stroke="#7A4A20" stroke-width=".8"/><polygon points="2,-12 6,-13 6,-48 2,-48" fill="#9A6330" opacity=".25"/></g>
-        </defs>
-        <rect width="640" height="400" fill="#B3E0EE"/>
-        <g fill="#fff"><circle cx="80" cy="60" r="22"/><circle cx="108" cy="50" r="28"/><circle cx="140" cy="62" r="20"/><rect x="58" y="60" width="104" height="22" rx="11"/></g>
-        <g fill="#fff"><circle cx="470" cy="46" r="16"/><circle cx="494" cy="38" r="22"/><circle cx="522" cy="48" r="15"/><rect x="454" y="46" width="82" height="16" rx="8"/></g>
-        <g fill="#fff"><circle cx="240" cy="222" r="12"/><circle cx="258" cy="214" r="16"/><circle cx="278" cy="223" r="11"/><rect x="228" y="222" width="62" height="12" rx="6"/></g>
-        <path d="M0 292 Q160 242 320 286 T640 272 V400 H0Z" fill="#BDEBCB"/>
-        <circle cx="40" cy="326" r="34" fill="#087A32"/><circle cx="92" cy="338" r="28" fill="#0EAC49"/><circle cx="596" cy="326" r="30" fill="#087A32"/>
-        <polygon points="383,262 401,262 408,336 374,336" fill="#9A6330"/>
-        <polygon points="383,262 392,262 392,336 374,336" fill="#7A4A20"/>
-        <path d="M382 276H402M380 292H404M378 308H406M376 324H408" stroke="#49351F" stroke-width="1.2" opacity=".35" fill="none"/>
-        <path d="M386 336V322a6 6 0 0 1 12 0V336Z" fill="#49351F"/>
-        <rect x="379" y="262" width="26" height="4" rx="2" fill="#7A4A20"/>
-        <polygon points="379,264 405,264 392,238" fill="#ED1A26"/>
-        <polygon points="379,264 392,264 392,238" fill="#49351F" opacity=".25"/>
-        <g transform="translate(392 252)"><g class="baling"><g transform="rotate(18)"><use href="#pd-bl"/><use href="#pd-bl" transform="rotate(90)"/><use href="#pd-bl" transform="rotate(180)"/><use href="#pd-bl" transform="rotate(270)"/><circle r="7" fill="#7A4A20"/><circle r="3" fill="#FFB705"/></g></g></g>
-        <rect x="452" y="272" width="66" height="50" fill="#ED1A26"/>
-        <polygon points="444,276 485,240 526,276" fill="#346FB6"/>
-        <rect x="475" y="290" width="20" height="32" fill="#fff"/>
-        <path d="M475 290 L495 322 M495 290 L475 322" stroke="#ED1A26" stroke-width="3"/>
-        <path d="M0 340 Q180 300 360 334 T640 322 V400 H0Z" fill="#0EAC49"/>
-        <g fill="#9A6330"><polygon points="10,326 19,312 28,326 28,368 10,368"/><polygon points="38,326 47,312 56,326 56,368 38,368"/><polygon points="66,326 75,312 84,326 84,368 66,368"/><rect x="0" y="334" width="94" height="8"/><rect x="0" y="352" width="94" height="8"/></g>
-        <g fill="#fff"><circle cx="24" cy="382" r="6"/><circle cx="52" cy="390" r="6"/><circle cx="560" cy="372" r="6"/><circle cx="604" cy="382" r="6"/><circle cx="300" cy="388" r="6"/></g>
-        <g fill="#FFB705"><circle cx="24" cy="382" r="2.6"/><circle cx="52" cy="390" r="2.6"/><circle cx="560" cy="372" r="2.6"/><circle cx="604" cy="382" r="2.6"/><circle cx="300" cy="388" r="2.6"/></g>
-      </svg>
-      <div class="teks">
-        <h1><span class="sapaan">Panduan untuk</span><span class="judul">Orang Tua dan Guru</span></h1>
-        <p class="tagline">Cara mendampingi anak membaca di RUBAKI dengan mudah dan aman.</p>
-      </div>
-      <img class="maskot" src="img/1795944908461.png" width="466" height="600" alt="Maskot rubah RUBAKI sedang membaca buku" fetchpriority="high">
-    </div>
-
-    <div class="susunan">
-
-      <section class="panel" aria-labelledby="judul-usia">
-        <div class="jb">
-          <span class="ik" style="background:var(--oranye)"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60ZM164,96h32a12,12,0,0,1,0,24H164a12,12,0,0,1,0-24Zm44,52a12,12,0,0,1-12,12H164a12,12,0,0,1,0-24h32A12,12,0,0,1,208,148Z"/></svg></span>
-          <h2 class="papan" id="judul-usia">Memilih Bacaan Sesuai Jenjang</h2>
-        </div>
-        <div class="kartu">
-          <p class="tip">Ketuk salah satu untuk melihat penjelasannya.</p>
-          <div class="usia-baris" id="usia-baris">
-            <button type="button" class="pil" data-k="A" aria-pressed="true"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/></svg><span class="tt">A</span></button>
-            <button type="button" class="pil" data-k="B1" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/></svg><span class="tt">B1</span></button>
-            <button type="button" class="pil" data-k="B2" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/></svg><span class="tt">B2</span></button>
-            <button type="button" class="pil" data-k="B3" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/><rect x="8" y="11" width="44" height="8" rx="3" fill="#FFB705"/></svg><span class="tt">B3</span></button>
-            <button type="button" class="pil" data-k="C" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/><rect x="8" y="11" width="44" height="8" rx="3" fill="#FFB705"/><rect x="5" y="2" width="47" height="8" rx="3" fill="#F78820"/></svg><span class="tt">C</span></button>
-          </div>
-          <p class="penjelas" id="penjelas" aria-live="polite"><span class="pj">A · Pembaca Dini (±0–7 tahun): masih perlu didampingi saat membaca.</span></p>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="judul-kategori">
-        <div class="jb">
-          <span class="ik" style="background:var(--kuning)"><svg class="st" style="stroke:var(--cokelat)" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="76" height="76" rx="14"/><rect x="140" y="40" width="76" height="76" rx="14"/><rect x="40" y="140" width="76" height="76" rx="14"/><rect x="140" y="140" width="76" height="76" rx="14"/></svg></span>
-          <h2 class="papan" id="judul-kategori">Penjelasan Kategori</h2>
-        </div>
-        <div class="kartu">
-          <div class="kat">
-            <div class="kat-item" style="background:var(--biru-langit)"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,4 24.7,14.5 36,16 27.5,23.8 29.8,35 20,29.4 10.2,35 12.5,23.8 4,16 15.3,14.5" fill="#FFB705" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/></svg><div class="kat-isi"><b>Dongeng</b><span>Cerita khayalan dengan tokoh ajaib atau hewan yang bisa bicara, biasanya membawa pesan baik.</span></div></div>
-            <div class="kat-item" style="background:var(--badge-kuning)"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="19" width="22" height="16" fill="#fff" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/><polygon points="4,20 20,6 36,20" fill="#9A6330" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/><rect x="17" y="26" width="6" height="9" fill="#F78820"/></svg><div class="kat-isi"><b>Cerita Rakyat</b><span>Cerita turun-temurun dari suatu daerah, sering menceritakan asal-usul tempat atau kebiasaan.</span></div></div>
-            <div class="kat-item" style="background:var(--badge-oranye)"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#FFB705" stroke="#49351F" stroke-width="2"/><circle cx="14.5" cy="17" r="2" fill="#49351F"/><circle cx="25.5" cy="17" r="2" fill="#49351F"/><path d="M12 24 Q20 32 28 24" fill="none" stroke="#49351F" stroke-width="2.4" stroke-linecap="round"/></svg><div class="kat-isi"><b>Cerita Sehari-hari</b><span>Kisah tentang keluarga, teman, dan sekolah yang dekat dengan kehidupan anak.</span></div></div>
-            <div class="kat-item" style="background:var(--badge-hijau)"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33 C7 14 19 6 35 6 C35 23 27 35 7 33Z" fill="#0EAC49" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/><path d="M7 33 L24 16" stroke="#49351F" stroke-width="2" stroke-linecap="round"/></svg><div class="kat-isi"><b>Sains, Alam, dan Pengetahuan</b><span>Bacaan tentang hewan, tumbuhan, alam, dan cara benda di sekitar kita bekerja.</span></div></div>
+        <!-- KEPALA: pola sama dengan Tentang dan Event (panel krem, rubah, papan kayu besar, teks pembuka) -->
+        <div class="pg-hero">
+          <img class="pg-hero__fox" src="img/maskot.png" width="200" height="200" alt="">
+          <div>
+            <h1 class="plank plank--lg" id="pg-title"><svg aria-hidden="true"><use href="#i-heart"/></svg>Panduan Orang Tua &amp; Guru</h1>
+            <p class="pg-hero__text">Cara mendampingi anak membaca di RUBAKI dengan mudah dan aman: memilih jenjang yang pas, memakai filter, membaca halaman buku, dan memahami sumber serta lisensinya.</p>
+            <nav class="pg-loncat" aria-label="Isi panduan">
+              <a class="pill-link" href="#jenjang">Jenjang</a>
+              <a class="pill-link" href="#kategori">Kategori</a>
+              <a class="pill-link" href="#filter">Filter</a>
+              <a class="pill-link" href="#detail">Halaman buku</a>
+              <a class="pill-link" href="#lisensi">Sumber &amp; lisensi</a>
+            </nav>
           </div>
         </div>
-      </section>
 
-      <section class="panel" aria-labelledby="judul-filter">
-        <div class="jb">
-          <span class="ik" style="background:var(--hijau)"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,47.91A20,20,0,0,0,216,36H40A20,20,0,0,0,25.2,69.45l.12.14L92,140.75V216a20,20,0,0,0,31.1,16.64l32-21.33A20,20,0,0,0,164,194.66V140.75l66.67-71.16.12-.14A20,20,0,0,0,234.29,47.91Zm-91,79.89A12,12,0,0,0,140,136v56.52l-24,16V136a12,12,0,0,0-3.25-8.2L49.23,60H206.77Z"/></svg></span>
-          <h2 class="papan" id="judul-filter">Cara Memakai Filter</h2>
-        </div>
-        <div class="kartu">
-          <p class="demo-tag">Coba sendiri (data contoh)</p>
-          <div class="grup" id="g-kat">
-            <button type="button" class="chip" data-k="Dongeng" aria-pressed="false">Dongeng</button>
-            <button type="button" class="chip" data-k="Cerita Rakyat" aria-pressed="false">Cerita Rakyat</button>
-            <button type="button" class="chip" data-k="Sains" aria-pressed="false">Sains</button>
-          </div>
-          <div class="grup" id="g-usia">
-            <button type="button" class="chip" data-k="A" aria-pressed="false">A</button>
-            <button type="button" class="chip" data-k="B1" aria-pressed="false">B1</button>
-            <button type="button" class="chip" data-k="B2" aria-pressed="false">B2</button>
-            <button type="button" class="chip" data-k="B3" aria-pressed="false">B3</button>
-            <button type="button" class="chip" data-k="C" aria-pressed="false">C</button>
-          </div>
-          <button type="button" class="reset" id="reset">Atur Ulang</button>
-          <div class="daftar" id="daftar">
-            <div class="mini" data-kat="Dongeng" data-jenjang="A"><b>Buku contoh A</b><span class="badge">Dongeng</span><span class="badge badge-usia">A</span></div>
-            <div class="mini" data-kat="Cerita Rakyat" data-jenjang="B2"><b>Buku contoh B</b><span class="badge badge-kuning">Cerita Rakyat</span><span class="badge badge-usia">B2</span></div>
-            <div class="mini" data-kat="Dongeng" data-jenjang="B2"><b>Buku contoh C</b><span class="badge">Dongeng</span><span class="badge badge-usia">B2</span></div>
-            <div class="mini" data-kat="Sains" data-jenjang="C"><b>Buku contoh D</b><span class="badge badge-hijau">Sains</span><span class="badge badge-usia">C</span></div>
-            <div class="kosong" id="kosong">Belum ada buku untuk pilihan ini~</div>
-          </div>
-        </div>
-      </section>
+        <div class="pg-grid">
 
-      <section class="panel" aria-labelledby="judul-detail">
-        <div class="jb">
-          <span class="ik" style="background:var(--merah)"><svg class="st" viewBox="0 0 256 256" aria-hidden="true"><rect x="44" y="32" width="168" height="192" rx="24"/><rect x="72" y="62" width="56" height="52" rx="10"/><path d="M148 74h40M148 104h40M72 148h116M72 182h80"/></svg></span>
-          <h2 class="papan" id="judul-detail">Cara Membaca Detail Buku</h2>
-        </div>
-        <div class="kartu">
-          <p class="tip">Ketuk nama bagian untuk melihat letaknya di halaman detail.</p>
-          <div class="grup" id="g-bag">
-            <button type="button" class="chip" data-k="sampul" aria-pressed="true">Sampul</button>
-            <button type="button" class="chip" data-k="info" aria-pressed="false">Info buku</button>
-            <button type="button" class="chip" data-k="isi" aria-pressed="false">Isi cerita</button>
-            <button type="button" class="chip" data-k="sumber" aria-pressed="false">Sumber asli</button>
-          </div>
-          <div class="mock" aria-hidden="true">
-            <div class="bag m-sampul on" data-b="sampul"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.3 3.3 5 6.6 5c2 0 3.5 1.1 5.4 3 1.9-1.9 3.4-3 5.4-3 3.3 0 5.4 3.3 4.1 6.7C19.5 16.4 12 21 12 21z"/></svg></div>
-            <div class="kanan">
-              <div class="bag m-info" data-b="info"><b>Judul Buku</b><span>Penulis: Nama Penulis</span><span>Usia: Anak · Bahasa: Indonesia</span></div>
-              <div class="bag m-isi" data-b="isi"><i style="width:100%"></i><i style="width:88%"></i><i style="width:64%"></i></div>
-              <div class="bag m-tombol" data-b="sumber">Baca di Sumber Asli</div>
+          <!-- 1. JENJANG -->
+          <section class="card" id="jenjang" aria-labelledby="t-jenjang">
+            <h2 class="card__title" id="t-jenjang"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60ZM164,96h32a12,12,0,0,1,0,24H164a12,12,0,0,1,0-24Zm44,52a12,12,0,0,1-12,12H164a12,12,0,0,1,0-24h32A12,12,0,0,1,208,148Z"/></svg>Memilih bacaan sesuai jenjang</h2>
+            <p class="pg-lead">Jenjang menunjukkan tingkat kemampuan membaca yang cocok, mengikuti perjenjangan buku Kemendikbudristek. Ketuk salah satu.</p>
+            <div class="pg-jenjang chips" role="group" aria-label="Pilih jenjang" id="pilJenjang">
+              <button type="button" data-k="A" aria-pressed="true"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/></svg><span>A</span></button>
+              <button type="button" data-k="B1" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/></svg><span>B1</span></button>
+              <button type="button" data-k="B2" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/></svg><span>B2</span></button>
+              <button type="button" data-k="B3" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/><rect x="8" y="11" width="44" height="8" rx="3" fill="#FFB705"/></svg><span>B3</span></button>
+              <button type="button" data-k="C" aria-pressed="false"><svg viewBox="0 0 60 48" aria-hidden="true"><rect x="6" y="38" width="48" height="8" rx="3" fill="#0EAC49"/><rect x="10" y="29" width="44" height="8" rx="3" fill="#ED1A26"/><rect x="4" y="20" width="46" height="8" rx="3" fill="#346FB6"/><rect x="8" y="11" width="44" height="8" rx="3" fill="#FFB705"/><rect x="5" y="2" width="47" height="8" rx="3" fill="#F78820"/></svg><span>C</span></button>
             </div>
-          </div>
-          <p class="penjelas" id="pen-bag" aria-live="polite"><span class="pj">Sampul: gambar depan buku, sekaligus membantu anak mengenali bukunya.</span></p>
-        </div>
-      </section>
+            <div class="info-balon" id="balonJenjang" aria-live="polite">
+              <div class="ganti"><p><b id="bjNama">A · Pembaca Dini</b> <span class="pg-usia" id="bjUsia">usia 0–7 tahun</span></p>
+              <p id="bjKet">Baru mengenal buku, banyak gambar, sedikit kata. Masih perlu didampingi saat membaca.</p></div>
+              <small>Usia hanya perkiraan. Pilih yang sesuai kemampuan membaca anak.</small>
+            </div>
+          </section>
 
-      <section class="panel lebar" aria-labelledby="judul-lisensi">
-        <div class="jb">
-          <span class="ik" style="background:var(--biru)"><svg class="st" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 28l76 28v66c0 50-34 84-76 106c-42-22-76-56-76-106V56z"/><path d="M92 124l26 26 46-48"/></svg></span>
-          <h2 class="papan" id="judul-lisensi">Sumber dan Lisensi</h2>
-        </div>
-        <div class="kartu">
-          <p class="tip">Cerita di RUBAKI berasal dari sumber terbuka berlisensi Creative Commons. Setiap buku mencantumkan penulis, sumber, dan lisensinya di halaman detail. Contoh lisensi:</p>
-          <span class="cc">CC BY-NC 4.0</span>
-          <div class="grup" id="g-lis">
-            <button type="button" class="chip" data-k="BY" aria-pressed="true">BY</button>
-            <button type="button" class="chip" data-k="NC" aria-pressed="false">NC</button>
-            <button type="button" class="chip" data-k="ND" aria-pressed="false">ND</button>
-          </div>
-          <p class="penjelas" id="pen-lis" aria-live="polite"><span class="pj">BY: boleh dibaca dan dibagikan, asal menyebut nama penulisnya.</span></p>
-        </div>
-      </section>
+          <!-- 2. KATEGORI (isi dari PR #18) -->
+          <section class="card" id="kategori" aria-labelledby="t-kategori">
+            <h2 class="card__title" id="t-kategori"><svg class="st" viewBox="0 0 256 256" aria-hidden="true"><rect x="40" y="40" width="76" height="76" rx="14"/><rect x="140" y="40" width="76" height="76" rx="14"/><rect x="40" y="140" width="76" height="76" rx="14"/><rect x="140" y="140" width="76" height="76" rx="14"/></svg>Penjelasan kategori</h2>
+            <p class="pg-lead">Label warna ini sama persis dengan yang muncul di kartu buku Koleksi.</p>
+            <ul class="pg-kat">
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,4 24.7,14.5 36,16 27.5,23.8 29.8,35 20,29.4 10.2,35 12.5,23.8 4,16 15.3,14.5" fill="#FFB705" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/></svg><div><span class="chip chip--blue">Dongeng</span><p>Cerita khayalan dengan tokoh ajaib atau hewan yang bisa bicara, biasanya membawa pesan baik.</p></div></li>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="19" width="22" height="16" fill="#fff" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/><polygon points="4,20 20,6 36,20" fill="#9A6330" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/><rect x="17" y="26" width="6" height="9" fill="#F78820"/></svg><div><span class="chip chip--gold">Cerita Rakyat</span><p>Cerita turun-temurun dari suatu daerah, sering menceritakan asal-usul tempat atau kebiasaan.</p></div></li>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#FFB705" stroke="#49351F" stroke-width="2"/><circle cx="14.5" cy="17" r="2" fill="#49351F"/><circle cx="25.5" cy="17" r="2" fill="#49351F"/><path d="M12 24 Q20 32 28 24" fill="none" stroke="#49351F" stroke-width="2.4" stroke-linecap="round"/></svg><div><span class="chip chip--rose">Cerita Sehari-hari</span><p>Kisah tentang keluarga, teman, dan sekolah yang dekat dengan kehidupan anak.</p></div></li>
+              <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33 C7 14 19 6 35 6 C35 23 27 35 7 33Z" fill="#0EAC49" stroke="#49351F" stroke-width="2" stroke-linejoin="round"/><path d="M7 33 L24 16" stroke="#49351F" stroke-width="2" stroke-linecap="round"/></svg><div><span class="chip chip--green">Sains, Alam, dan Pengetahuan</span><p>Bacaan tentang hewan, tumbuhan, alam, dan cara benda di sekitar kita bekerja.</p></div></li>
+            </ul>
+          </section>
 
-    </div>
-  </div>
-</section>
+          <!-- 3. FILTER: meniru panel "Cari & Filter" asli di Koleksi -->
+          <section class="card card--wide" id="filter" aria-labelledby="t-filter">
+            <h2 class="card__title" id="t-filter"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,47.91A20,20,0,0,0,216,36H40A20,20,0,0,0,25.2,69.45l.12.14L92,140.75V216a20,20,0,0,0,31.1,16.64l32-21.33A20,20,0,0,0,164,194.66V140.75l66.67-71.16.12-.14A20,20,0,0,0,234.29,47.91Zm-91,79.89A12,12,0,0,0,140,136v56.52l-24,16V136a12,12,0,0,0-3.25-8.2L49.23,60H206.77Z"/></svg>Cara memakai filter</h2>
+            <div class="pg-dua">
+              <div>
+                <ol class="pg-langkah">
+                  <li>Buka <b>Koleksi</b>, lalu tekan tombol <span class="pg-tiru">Cari &amp; Filter</span>.</li>
+                  <li>Pilih <b>kategori</b> dan <b>jenjang</b>. Boleh satu saja, boleh keduanya.</li>
+                  <li>Tekan <b>Tampilkan buku</b>. Tekan <b>Atur Ulang</b> untuk menghapus pilihan.</li>
+                </ol>
+                <p class="pg-catatan">Coba di sebelah. Tampilannya sama dengan panel di halaman Koleksi.</p>
+              </div>
+              <div class="pg-demo">
+                <p class="kf-judul">Kategori</p>
+                <div class="chips" role="group" aria-label="Kategori contoh" id="dKat">
+                  <button type="button" data-k="dongeng" aria-pressed="false">Dongeng</button>
+                  <button type="button" data-k="rakyat" aria-pressed="false">Cerita Rakyat</button>
+                  <button type="button" data-k="sains" aria-pressed="false">Sains</button>
+                </div>
+                <p class="kf-judul">Jenjang</p>
+                <div class="chips" role="group" aria-label="Jenjang contoh" id="dJen">
+                  <button type="button" data-k="A" aria-pressed="false">A</button>
+                  <button type="button" data-k="B1" aria-pressed="false">B1</button>
+                  <button type="button" data-k="B2" aria-pressed="false">B2</button>
+                  <button type="button" data-k="C" aria-pressed="false">C</button>
+                </div>
+                <div class="pg-demo__kaki">
+                  <button type="button" class="btn btn--ghost" id="dReset">Atur Ulang</button>
+                  <span class="pg-hasil" id="dHasil" aria-live="polite">4 buku</span>
+                </div>
+              </div>
+            </div>
+            <p class="pg-contoh">Data contoh</p>
+            <div class="book-grid pg-buku" id="dBuku"></div>
+          </section>
 
+          <!-- 4. HALAMAN BUKU: meniru kotak detail dan halaman baca yang sekarang -->
+          <section class="card card--wide" id="detail" aria-labelledby="t-detail">
+            <h2 class="card__title" id="t-detail"><svg class="st" viewBox="0 0 256 256" aria-hidden="true"><rect x="44" y="32" width="168" height="192" rx="24"/><rect x="72" y="62" width="56" height="52" rx="10"/><path d="M148 74h40M148 104h40M72 148h116M72 182h80"/></svg>Cara membaca halaman buku</h2>
+            <p class="pg-lead">Ketuk nama bagian untuk melihat letaknya.</p>
+            <div class="chips" role="group" aria-label="Bagian halaman buku" id="gBag">
+              <button type="button" data-b="sampul" aria-pressed="true">Sampul</button>
+              <button type="button" data-b="kat" aria-pressed="false">Label kategori</button>
+              <button type="button" data-b="usia" aria-pressed="false">Usia &amp; halaman</button>
+              <button type="button" data-b="baca" aria-pressed="false">Baca Sekarang</button>
+              <button type="button" data-b="fav" aria-pressed="false">Favorit</button>
+              <button type="button" data-b="huruf" aria-pressed="false">Ukuran tulisan</button>
+              <button type="button" data-b="sumber" aria-pressed="false">Sumber</button>
+            </div>
+            <div class="pg-dua pg-dua--mock">
+              <div class="pg-mock" aria-hidden="true">
+                <div class="bag pg-mock__sampul on" data-b="sampul"><svg viewBox="0 0 60 80"><rect width="60" height="80" fill="#F28C28"/><circle cx="30" cy="34" r="14" fill="#FFE6CC"/><rect x="10" y="58" width="40" height="5" rx="2.5" fill="#FFF8EE"/></svg></div>
+                <div class="pg-mock__info">
+                  <span class="bag chip chip--blue" data-b="kat">Dongeng</span>
+                  <b class="pg-mock__judul">Petualangan Si Kancil</b>
+                  <span class="bag pg-mock__meta" data-b="usia">Untuk usia 6 tahun ke atas · 12 halaman</span>
+                  <span class="pg-garis"></span><span class="pg-garis" style="width:80%"></span>
+                  <div class="pg-mock__aksi">
+                    <span class="bag btn btn--primary" data-b="baca">Baca Sekarang</span>
+                    <span class="bag btn btn--soft" data-b="fav"><svg><use href="#i-heart"/></svg>Simpan ke favorit</span>
+                  </div>
+                </div>
+                <div class="pg-mock__baca">
+                  <span class="bag pg-mock__huruf" data-b="huruf"><span class="icon-btn">A−</span><span class="icon-btn">A+</span></span>
+                  <span class="bag pg-mock__sumber" data-b="sumber">Sumber: Nama Sumber (CC BY 4.0) · Penulis: Nama Penulis</span>
+                </div>
+              </div>
+              <div class="info-balon info-balon--samping" aria-live="polite"><div class="ganti"><p id="penBag">Sampul membantu anak mengenali bukunya. Ketuk sampul di Koleksi untuk membuka kotak detail.</p></div></div>
+            </div>
+          </section>
+
+          <!-- 5. LISENSI: pakai daftar buka-tutup seperti FAQ di Tentang -->
+          <section class="card card--wide" id="lisensi" aria-labelledby="t-lisensi">
+            <h2 class="card__title" id="t-lisensi"><svg class="st" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 28l76 28v66c0 50-34 84-76 106c-42-22-76-56-76-106V56z"/><path d="M92 124l26 26 46-48"/></svg>Sumber dan lisensi</h2>
+            <p class="pg-lead pg-lead--lebar">Cerita di RUBAKI berasal dari sumber terbuka berlisensi Creative Commons. Penulis, sumber, dan lisensi tiap buku tertulis di bagian bawah halaman baca, misalnya <span class="chip chip--blue">CC BY-NC 4.0</span>. Arti tiap bagian kodenya:</p>
+            <div class="pg-faq">
+              <details open><summary>BY · sebut nama penulis</summary><p>Boleh dibaca dan dibagikan, asal menyebut nama penulis dan sumbernya.</p></details>
+              <details><summary>NC · bukan untuk dijual</summary><p>Tidak boleh dipakai untuk mencari untung, misalnya dicetak lalu dijual.</p></details>
+              <details><summary>ND · jangan diubah</summary><p>Cerita harus dibagikan utuh, tanpa diubah atau dipotong.</p></details>
+              <details><summary>SA · bagikan dengan lisensi sama</summary><p>Kalau cerita diubah, hasilnya wajib memakai lisensi yang sama.</p></details>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER: sama di semua halaman, jangan diubah -->
@@ -309,6 +296,6 @@
   <script src="data/buku.js" defer></script>
   <script src="js/main.js?v=2" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/panduan.js?v=2" defer></script>
+  <script src="js/panduan.js?v=3" defer></script>
 </body>
 </html>
