@@ -1,218 +1,234 @@
-/* RUBAKI · js/panduan.js. Script khusus halaman ini, fungsi umum ada di js/main.js. */
+/* =========================================================
+   RUBAKI · js/panduan.js (halaman Panduan Orang Tua & Guru)
+   Interaksi: jenjang, demo filter, bagian halaman buku, FAQ lisensi, tombol loncat,
+   dan kartu yang muncul saat digulir. Semua gerak dimatikan kalau pengunjung memilih
+   "kurangi gerakan" (prefers-reduced-motion), fungsinya tetap jalan.
+   Dijalankan ulang oleh js/navigasi.js setiap kali halaman ini dibuka, jadi semua
+   di dalam fungsi sendiri.
+   ========================================================= */
 (function () {
-  /* ---------- Gerak: boleh atau tidak ---------- */
-  var hemat = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  // Dicek tiap klik, jadi kalau pengunjung mengubah pengaturan, halaman langsung ikut.
-  function gerak() { return !(hemat && hemat.matches) && typeof document.body.animate === "function"; }
-  var LEMBUT = "cubic-bezier(.2, .7, .3, 1)";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const html = document.documentElement;
+  const tenang = matchMedia("(prefers-reduced-motion: reduce)");
+  const boleh = () => !tenang.matches;
+  const SEDANG = 260, CEPAT = 150, LAMBAT = 420;
+  const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-  function hentikan(el) {
-    if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
-  }
+  /* Ganti teks dengan memudar: keluar ke atas, masuk dari bawah. Kotak pembungkus ikut tinggi barunya pelan-pelan. */
+  const antrean = new WeakMap();
+  const gantiTeks = async (kotak, isi) => {
+    const el = $(".ganti", kotak);
+    if (!boleh()) { isi(); return; }
+    const no = (antrean.get(kotak) || 0) + 1; antrean.set(kotak, no);
+    const hAwal = kotak.offsetHeight;
+    el.classList.add("keluar");
+    await tunggu(CEPAT);
+    if (antrean.get(kotak) !== no) return;
+    isi();
+    el.classList.remove("keluar"); el.classList.add("masuk");
+    kotak.style.height = "auto";
+    const hAkhir = kotak.offsetHeight;
+    kotak.style.height = hAwal + "px";
+    await frame();
+    if (antrean.get(kotak) !== no) return;
+    kotak.style.height = hAkhir + "px";
+    el.classList.remove("masuk");
+    await tunggu(SEDANG);
+    if (antrean.get(kotak) === no) kotak.style.height = "";
+  };
 
-  // Supaya efek tekan (:active) juga terasa di Safari iPhone.
-  document.addEventListener("touchstart", function () {}, { passive: true });
+  const pilihSatu = (grup, btn) => $$("button", grup).forEach((b) => b.setAttribute("aria-pressed", b === btn));
 
-  /* ---------- Teks penjelas: memudar keluar, lalu memudar masuk sambil naik sedikit (±250 ms) ---------- */
-  function ganti(id, teks) {
-    var p = document.getElementById(id);
-    var s = p.querySelector(".pj");
-    var tujuan = p._tujuan === undefined ? s.textContent : p._tujuan;
-    if (tujuan === teks) return;
-    p._tujuan = teks;
+  /* 1. Jenjang */
+  const JENJANG = {
+    A:  ["A · Pembaca Dini", "usia 0–7 tahun", "Baru mengenal buku, banyak gambar, sedikit kata. Masih perlu didampingi saat membaca."],
+    B1: ["B1 · Pembaca Awal", "usia 6–7 tahun", "Kalimat pendek dan sederhana. Anak mulai membaca sendiri dengan sedikit bantuan."],
+    B2: ["B2 · Pembaca Awal", "usia 7–8 tahun", "Kalimat mulai lebih panjang, gambar masih membantu memahami cerita."],
+    B3: ["B3 · Pembaca Awal", "usia 8–10 tahun", "Beberapa kalimat dalam satu halaman. Cocok untuk anak yang mulai lancar."],
+    C:  ["C · Pembaca Semenjana", "usia 10–13 tahun", "Sudah lancar membaca paragraf dan cerita yang lebih panjang."]
+  };
+  const balon = $("#balonJenjang");
+  const geserEkor = (btn) => {
+    const x = btn.getBoundingClientRect().left + btn.offsetWidth / 2 - balon.getBoundingClientRect().left - 9;
+    balon.style.setProperty("--ekor", Math.max(14, x) + "px");
+  };
+  $("#pilJenjang").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+    pilihSatu(e.currentTarget, b);
+    geserEkor(b);
+    const [n, u, k] = JENJANG[b.dataset.k];
+    gantiTeks(balon, () => { $("#bjNama").textContent = n; $("#bjUsia").textContent = u; $("#bjKet").textContent = k; });
+  });
+  // setelah pindah halaman (js/navigasi.js) balon sudah lepas dari halaman, pengamatnya dihentikan
+  const ekorAwal = () => {
+    if (!balon.isConnected) { pantauBalon.disconnect(); return; }
+    geserEkor($("#pilJenjang [aria-pressed=true]"));
+  };
+  const pantauBalon = new ResizeObserver(ekorAwal);
+  pantauBalon.observe(balon);
 
-    if (!gerak()) { s.textContent = teks; return; }
-    // Kalau teks lama sedang memudar keluar, cukup ganti tujuannya: teks terakhir yang akan masuk.
-    if (p._keluar) return;
-
-    var op = parseFloat(getComputedStyle(s).opacity);
-    hentikan(s); hentikan(p);
-    p._keluar = s.animate(
-      [{ opacity: op, transform: "none" }, { opacity: 0, transform: "translateY(-2px)" }],
-      { duration: Math.max(40, 110 * op), easing: "ease-in", fill: "forwards" }
-    );
-    p._keluar.onfinish = function () {
-      var t0 = p.getBoundingClientRect().height;
-      s.textContent = p._tujuan;
-      // pasang animasi masuk dulu, baru lepas animasi keluar, supaya tidak ada kedipan
-      s.animate(
-        [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
-        { duration: 140, easing: LEMBUT }
-      );
-      p._keluar.cancel(); p._keluar = null;
-      // tinggi kotak ikut menyesuaikan dengan halus kalau jumlah baris teksnya berubah
-      var t1 = p.getBoundingClientRect().height;
-      if (Math.abs(t1 - t0) > 1) {
-        p.animate([{ height: t0 + "px" }, { height: t1 + "px" }], { duration: 200, easing: LEMBUT });
-      }
+  /* 3. Demo filter: buku yang tidak cocok memudar, sisanya meluncur ke tempat barunya (FLIP) */
+  const KAT = { dongeng: ["Dongeng", "chip--blue"], rakyat: ["Cerita Rakyat", "chip--gold"], sains: ["Sains", "chip--green"] };
+  const BUKU = [
+    ["Petualangan Si Kancil", "dongeng", "A", "#F28C28"],
+    ["Timun Mas yang Berani", "rakyat", "B2", "#C9483A"],
+    ["Kiko Ingin Bernyanyi", "dongeng", "B2", "#2F63A8"],
+    ["Dari Mana Datangnya Hujan?", "sains", "C", "#3B7A21"]
+  ];
+  const grid = $("#dBuku");
+  grid.innerHTML = BUKU.map(([j, k, u, w]) => `
+    <article class="book" data-kat="${k}" data-jen="${u}">
+      <div class="book__cover"><svg viewBox="0 0 60 80" aria-hidden="true"><rect width="60" height="80" fill="${w}"/><circle cx="30" cy="34" r="13" fill="#FFF8EE" opacity=".85"/><rect x="10" y="58" width="40" height="5" rx="2.5" fill="#FFF8EE"/></svg></div>
+      <h3 class="book__title">${j}</h3>
+      <div class="book__foot"><span class="chip ${KAT[k][1]}">${KAT[k][0]}</span><span class="chip chip--usia">${u}</span></div>
+    </article>`).join("") + `<p class="pg-kosong" hidden><b>Belum ada buku untuk pilihan ini</b>Coba pilih jenjang lain, atau tekan Atur Ulang.</p>`;
+  const kosong = $(".pg-kosong", grid);
+  const hasil = $("#dHasil");
+  let putaran = 0;
+  const saring = async () => {
+    const k = $("#dKat [aria-pressed=true]")?.dataset.k, u = $("#dJen [aria-pressed=true]")?.dataset.k;
+    const buku = $$(".book", grid);
+    const cocok = (b) => (!k || b.dataset.kat === k) && (!u || b.dataset.jen === u);
+    const n = buku.filter(cocok).length;
+    const terapkan = () => {
+      buku.forEach((b) => { b.hidden = !cocok(b); });
+      kosong.hidden = n > 0;
+      hasil.textContent = n + " buku";
     };
-  }
+    if (!boleh()) { buku.forEach((b) => { b.classList.remove("pergi"); b.style.transform = ""; }); terapkan(); return; }
 
-  /* ---------- Grup tombol yang selalu ada satu pilihan ---------- */
-  function satu(id, aksi) {
-    var g = document.getElementById(id);
-    if (!g) return;
-    g.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      aksi(b.dataset.k);
+    const no = ++putaran;
+    hasil.classList.remove("denyut"); void hasil.offsetWidth; hasil.classList.add("denyut");
+    // a. yang akan hilang memudar dulu
+    const pergi = buku.filter((b) => !b.hidden && !cocok(b));
+    pergi.forEach((b) => b.classList.add("pergi"));
+    if (pergi.length) await tunggu(CEPAT + 40);
+    if (no !== putaran) return;
+    // b. catat posisi lama, ubah susunan, lalu luncurkan dari posisi lama ke posisi baru
+    const hAwal = grid.offsetHeight;
+    const awal = new Map(buku.filter((b) => !b.hidden).map((b) => [b, b.getBoundingClientRect()]));
+    const baru = buku.filter((b) => b.hidden && cocok(b));
+    terapkan();
+    buku.forEach((b) => b.classList.remove("pergi"));
+    grid.style.height = "auto";
+    const hAkhir = grid.offsetHeight;
+    grid.style.height = hAwal + "px";
+    buku.filter((b) => !b.hidden).forEach((b) => {
+      b.style.transition = "none";
+      const r0 = awal.get(b);
+      if (r0) {
+        const r1 = b.getBoundingClientRect();
+        b.style.transform = `translate(${r0.left - r1.left}px, ${r0.top - r1.top}px)`;
+      } else { b.style.opacity = "0"; b.style.transform = "scale(.92)"; }
     });
-  }
-
-  var usia = {
-    "A": "A · Pembaca Dini (±0–7 tahun): masih perlu didampingi saat membaca.",
-    "B1": "B1 · Pembaca Awal (±6–7 tahun): mulai membaca kata dan kalimat pendek.",
-    "B2": "B2 · Pembaca Awal (±7–8 tahun): kalimatnya lebih panjang.",
-    "B3": "B3 · Pembaca Awal (±8–10 tahun): mulai membaca beberapa paragraf.",
-    "C": "C · Pembaca Semenjana (±10–13 tahun): sudah lancar membaca paragraf."
+    if (n === 0) { kosong.style.opacity = "0"; }
+    await frame();
+    if (no !== putaran) return;
+    grid.style.height = hAkhir + "px";
+    buku.filter((b) => !b.hidden).forEach((b, i) => {
+      b.style.transition = `transform ${LAMBAT}ms var(--halus), opacity ${SEDANG}ms ease`;
+      if (baru.includes(b)) b.style.transitionDelay = (60 + i * 40) + "ms";
+      b.style.transform = ""; b.style.opacity = "";
+    });
+    kosong.style.opacity = "";
+    await tunggu(LAMBAT + 200);
+    if (no !== putaran) return;
+    grid.style.height = "";
+    buku.forEach((b) => { b.style.transition = ""; b.style.transitionDelay = ""; });
   };
-  satu("usia-baris", function (k) { ganti("penjelas", usia[k]); });
-
-  /* ---------- Filter contoh ---------- */
-  var pk = "", pu = "";
-  var daftar = document.getElementById("daftar");
-  var items = Array.prototype.slice.call(daftar.querySelectorAll(".mini"));
-  var kosong = document.getElementById("kosong");
-
-  function lepasKeluar(it) {
-    it.classList.remove("keluar");
-    it.removeAttribute("aria-hidden");
-    it.style.left = it.style.top = it.style.width = it.style.height = "";
-  }
-
-  function tampil() {
-    var cocok = items.map(function (it) {
-      return (!pk || it.dataset.kat === pk) && (!pu || it.dataset.jenjang === pu);
-    });
-    var n = cocok.filter(Boolean).length;
-
-    if (!gerak()) {
-      items.forEach(function (it, i) { hentikan(it); lepasKeluar(it); it.hidden = !cocok[i]; });
-      hentikan(daftar); hentikan(kosong);
-      kosong.style.display = n ? "none" : "block";
-      return;
-    }
-
-    // 1. Catat yang sedang terlihat sekarang (posisi dan kepekatan), termasuk yang masih bergerak,
-    //    supaya klik beruntun melanjutkan gerakan dari posisi terakhir, bukan meloncat.
-    var kotak = daftar.getBoundingClientRect();
-    var awal = items.map(function (it) {
-      if (it.hidden) return null;
-      var r = it.getBoundingClientRect();
-      return { x: r.left, y: r.top, w: it.offsetWidth, h: it.offsetHeight, op: parseFloat(getComputedStyle(it).opacity) };
-    });
-    var opKosong = kosong.style.display === "block" ? parseFloat(getComputedStyle(kosong).opacity) : 0;
-
-    // 2. Pasang keadaan akhir (sama persis dengan versi tanpa animasi).
-    hentikan(daftar); hentikan(kosong);
-    items.forEach(function (it, i) {
-      // buku yang sedang memudar keluar dan tetap keluar dibiarkan menyelesaikan gerakannya
-      if (it.classList.contains("keluar") && !cocok[i]) return;
-      hentikan(it); lepasKeluar(it);
-      it.hidden = !cocok[i];
-    });
-    kosong.style.display = n ? "none" : "block";
-    var tinggiAkhir = daftar.getBoundingClientRect().height;
-
-    // 3. Gerakkan dari keadaan lama ke keadaan akhir.
-    items.forEach(function (it, i) {
-      var a = awal[i];
-      if (cocok[i] && a) {
-        // tetap tampil: bergeser halus ke tempat barunya
-        var r = it.getBoundingClientRect();
-        var dx = a.x - r.left, dy = a.y - r.top;
-        if (dx || dy || a.op < 1) {
-          it.animate(
-            [{ transform: "translate(" + dx + "px," + dy + "px)", opacity: a.op }, { transform: "none", opacity: 1 }],
-            { duration: 260, easing: LEMBUT }
-          );
-        }
-      } else if (cocok[i]) {
-        // masuk: memudar dan muncul dari sedikit lebih kecil
-        it.animate(
-          [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }],
-          { duration: 240, delay: 70, easing: LEMBUT, fill: "backwards" }
-        );
-      } else if (a) {
-        // keluar: tetap di tempatnya, memudar dan mengecil, lalu disembunyikan
-        it.hidden = false;
-        it.classList.add("keluar");
-        it.setAttribute("aria-hidden", "true");
-        it.style.left = (a.x - kotak.left) + "px";
-        it.style.top = (a.y - kotak.top) + "px";
-        it.style.width = a.w + "px"; it.style.height = a.h + "px";
-        var anim = it.animate(
-          [{ opacity: a.op, transform: "scale(1)" }, { opacity: 0, transform: "scale(.85)" }],
-          { duration: Math.max(60, 180 * a.op), easing: "ease-in", fill: "forwards" }
-        );
-        anim.onfinish = function () { anim.cancel(); lepasKeluar(it); it.hidden = true; };
-      }
-    });
-
-    // tinggi daftar ikut berubah halus
-    if (Math.abs(kotak.height - tinggiAkhir) > 1) {
-      daftar.animate(
-        [{ height: kotak.height + "px" }, { height: tinggiAkhir + "px" }],
-        { duration: 260, easing: LEMBUT }
-      );
-    }
-    // tulisan "Belum ada buku..." muncul memudar setelah buku yang keluar hampir hilang
-    if (!n && opKosong < 1) {
-      kosong.animate(
-        [{ opacity: opKosong, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
-        { duration: 240, delay: opKosong ? 0 : 120, easing: LEMBUT, fill: "backwards" }
-      );
-    }
-  }
-
-  function toggle(id, set) {
-    var g = document.getElementById(id);
-    g.addEventListener("click", function (e) {
-      var c = e.target.closest(".chip"); if (!c) return;
-      var aktif = c.getAttribute("aria-pressed") === "true";
-      g.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-      if (!aktif) c.setAttribute("aria-pressed", "true");
-      set(aktif ? "" : c.dataset.k); tampil();
-    });
-  }
-  toggle("g-kat", function (v) { pk = v; });
-  toggle("g-usia", function (v) { pu = v; });
-  document.getElementById("reset").addEventListener("click", function () {
-    pk = ""; pu = "";
-    document.querySelectorAll("#g-kat .chip, #g-usia .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-    tampil();
+  ["#dKat", "#dJen"].forEach((id) => $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const aktif = b.getAttribute("aria-pressed") === "true";
+    $$("button", e.currentTarget).forEach((x) => x.setAttribute("aria-pressed", "false"));
+    if (!aktif) b.setAttribute("aria-pressed", "true");
+    saring();
+  }));
+  $("#dReset").addEventListener("click", () => {
+    const ada = $$("#dKat [aria-pressed=true], #dJen [aria-pressed=true]");
+    if (!ada.length) return;
+    ada.forEach((x) => x.setAttribute("aria-pressed", "false"));
+    saring();
   });
 
-  /* ---------- Anatomi buku ---------- */
-  var bag = {
-    sampul: "Sampul: gambar depan buku, sekaligus membantu anak mengenali bukunya.",
-    info: "Info buku: judul, penulis, ilustrator (kalau ada), jenjang, bahasa, sumber, dan lisensi.",
-    isi: "Isi cerita: dibaca halaman demi halaman, tinggal geser ke halaman berikutnya.",
-    sumber: "Sumber asli: tombol ini membuka cerita di situs aslinya pada tab baru."
+  /* 4. Bagian halaman buku */
+  const BAG = {
+    sampul: "Sampul membantu anak mengenali bukunya. Ketuk sampul di Koleksi untuk membuka kotak detail.",
+    kat: "Label kategori, warnanya sama dengan label di kartu buku dan di filter.",
+    usia: "Perkiraan usia termuda dan jumlah halaman, supaya bisa menakar lama membaca.",
+    baca: "Tombol utama untuk membuka halaman baca. Halaman dibalik dengan tombol, panah keyboard, atau geser layar.",
+    fav: "Simpan buku ke favorit. Tersimpan di perangkat ini saja, tanpa akun.",
+    huruf: "A− dan A+ di halaman baca mengecilkan atau membesarkan tulisan.",
+    sumber: "Sumber asli, lisensi, dan penulis tertulis di bawah halaman baca. Lihat bagian Sumber dan lisensi."
   };
-  document.querySelectorAll(".panduan .mock .bag").forEach(function (x) {
-    x.addEventListener("animationend", function () { x.classList.remove("denyut"); });
-  });
-  satu("g-bag", function (k) {
-    document.querySelectorAll(".panduan .mock .bag").forEach(function (x) {
-      var pilih = x.dataset.b === k;
-      // denyut sekali hanya untuk bagian yang baru dipilih
-      if (pilih && !x.classList.contains("on") && gerak()) {
-        x.classList.remove("denyut"); void x.offsetWidth; x.classList.add("denyut");
-      }
-      if (!pilih) x.classList.remove("denyut");
-      x.classList.toggle("on", pilih);
+  const penBag = $("#penBag").closest(".info-balon");
+  $("#gBag").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+    pilihSatu(e.currentTarget, b);
+    $$(".pg-mock .bag").forEach((x) => {
+      const on = x.dataset.b === b.dataset.b;
+      x.classList.toggle("on", on); x.classList.remove("denyut");
+      if (on && boleh()) { void x.offsetWidth; x.classList.add("denyut"); }
     });
-    ganti("pen-bag", bag[k]);
+    gantiTeks(penBag, () => { $("#penBag").textContent = BAG[b.dataset.b]; });
   });
 
-  /* ---------- Lisensi ---------- */
-  var lis = {
-    BY: "BY: boleh dibaca dan dibagikan, asal menyebut nama penulisnya.",
-    NC: "NC: hanya untuk non-komersial, jadi tidak boleh dijual atau dipakai cari untung.",
-    ND: "ND: tidak boleh diubah atau diadaptasi. Hanya ada di beberapa buku."
-  };
-  satu("g-lis", function (k) { ganti("pen-lis", lis[k]); });
+  /* 5. FAQ lisensi: buka dan tutup dengan tinggi yang mengalir */
+  $$(".pg-faq details").forEach((d) => {
+    const s = $("summary", d), p = $("p", d);
+    s.addEventListener("click", async (e) => {
+      if (!boleh()) return;
+      e.preventDefault();
+      if (d.dataset.jalan) return;
+      d.dataset.jalan = "1";
+      const buka = !d.open;
+      if (buka) d.open = true;
+      const h = p.scrollHeight;
+      const anim = p.animate(
+        buka ? [{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }]
+             : [{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }],
+        { duration: SEDANG, easing: "cubic-bezier(.2,.7,.3,1)" });
+      await anim.finished.catch(() => {});
+      if (!buka) d.open = false;
+      delete d.dataset.jalan;
+    });
+  });
+
+  /* 6. Tombol loncat: gulir halus, lalu kartu tujuan disorot sebentar */
+  $$(".pg-loncat a").forEach((a) => a.addEventListener("click", (e) => {
+    const t = $(a.getAttribute("href")); if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: boleh() ? "smooth" : "auto", block: "start" });
+    if (!boleh()) return;
+    t.classList.remove("dituju");
+    let selesai = false;
+    const sorot = () => { if (selesai) return; selesai = true; void t.offsetWidth; t.classList.add("dituju"); };
+    if ("onscrollend" in window) addEventListener("scrollend", sorot, { once: true });
+    setTimeout(sorot, 900);
+  }));
+  $$(".card").forEach((c) => c.addEventListener("animationend", () => c.classList.remove("dituju")));
+
+  /* 7. Kartu dan isinya muncul saat digulir masuk layar, bergiliran sedikit */
+  if (boleh() && "IntersectionObserver" in window) {
+    const target = [
+      [".pg-hero", 0], [".pg-grid > .card", 0],
+      [".pg-kat li", 70], [".pg-buku .book", 60]
+    ];
+    target.forEach(([sel, jeda]) => $$(sel).forEach((el, i) => {
+      el.classList.add("muncul");
+      if (jeda) el.style.setProperty("--tunda", (80 + (i % 4) * jeda) + "ms");
+    }));
+    html.classList.add("gerak");
+    const pengamat = new IntersectionObserver((isi) => isi.forEach((x) => {
+      if (!x.isIntersecting) return;
+      x.target.classList.add("tampil");
+      pengamat.unobserve(x.target);
+      // lepas kelas setelah selesai, supaya transform hover dan filter tidak terganggu
+      setTimeout(() => { x.target.classList.remove("muncul", "tampil"); x.target.style.removeProperty("--tunda"); }, LAMBAT + 400);
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    $$(".muncul").forEach((el) => pengamat.observe(el));
+  }
 })();
 
 /* ---------- Navbar bening saat posisi paling atas (sama seperti Beranda dan Koleksi) ---------- */
