@@ -386,6 +386,31 @@
         transform: none;
       }
     }
+    /* ===== Balon bio: muncul di bawah kartu saat diklik ===== */
+    .bio-balon { position: absolute; z-index: 60; width: 250px; padding: 14px 16px 12px; border-radius: 22px;
+      background: var(--paper); border: 3px solid var(--bio-warna, #C3DDF5); box-shadow: 0 14px 30px rgba(60, 40, 20, .18);
+      color: var(--ink); transform-origin: var(--ekor-x, 50%) top; }
+    .bio-balon[hidden] { display: none; }
+    .bio-balon.di-atas { transform-origin: var(--ekor-x, 50%) bottom; }
+    .bio-balon.muncul { animation: balon-pop .38s cubic-bezier(.2, 1.4, .4, 1); }
+    @keyframes balon-pop { 0% { opacity: 0; transform: scale(.6) translateY(-6px); } 100% { opacity: 1; transform: none; } }
+    .bio-balon::before { content: ""; position: absolute; top: -11px; left: var(--ekor-x, 50%); width: 18px; height: 18px; margin-left: -9px;
+      background: var(--paper); border-left: 3px solid var(--bio-warna); border-top: 3px solid var(--bio-warna);
+      border-radius: 5px 0 0 0; transform: rotate(45deg); }
+    .bio-balon.di-atas::before { top: auto; bottom: -11px; transform: rotate(225deg); }
+    .bb__salam { display: flex; align-items: center; gap: 6px; margin: 0 26px 6px 0; font: 700 1rem/1.2 var(--font-head); }
+    .bb__salam span { display: inline-block; animation: lambai 1.2s ease 2; }
+    @keyframes lambai { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-10deg); } }
+    .bb__motto { margin: 0 0 10px; padding: 6px 10px; border-radius: 12px; font-size: .86rem; line-height: 1.45; font-style: italic;
+      background: color-mix(in srgb, var(--bio-warna) 35%, transparent); }
+    .bb__fakta { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .bb__fakta li { display: flex; gap: 6px; align-items: flex-start; padding: 5px 10px; border-radius: 12px;
+      background: var(--bio-warna); color: #4A3420; font-size: .8rem; font-weight: 600; line-height: 1.35; }
+    .bb__fakta b { font-family: var(--font-head); white-space: nowrap; }
+    .bb__tutup { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%;
+      background: transparent; color: var(--ink-soft); font-size: .95rem; cursor: pointer; }
+    .bb__tutup:hover, .bb__tutup:focus-visible { background: var(--sand-line); }
+    @media (prefers-reduced-motion: reduce) { .bio-balon.muncul, .bb__salam span { animation: none; } }
   </style>
 
   <section class="halaman kontributor">
@@ -432,115 +457,191 @@ var WARNA_HOODIE = {
       peran: "Ketua",
       jabatan: "Pimpinan", // tulisan di badge, menggantikan "Ketua"
       divisi: "Pimpinan Project",
-      foto: "01-zahra.png"
+      foto: "01-zahra.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Satu halaman sehari, lama-lama jadi buku.",
+      bukuFavorit: "Kancil dan Buaya",
+      hobi: "Menggambar"
     },
     {
       nama: "Rahmi Nur'arifah",
       peran: "Ketua",
       divisi: "Divisi Riset",
-      foto: "05-rahmi.png"
+      foto: "05-rahmi.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Pelan-pelan asal sampai.",
+      bukuFavorit: "Ayo, Kenali Indra Kita!",
+      hobi: "Fotografi"
     },
     {
       nama: "Neshadzira Assyifa Yudha",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "02-neshadzira.png"
+      foto: "02-neshadzira.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Belajar itu seru kalau bareng-bareng.",
+      bukuFavorit: "Malin Kundang",
+      hobi: "Berenang"
     },
     {
       nama: "Hasna Syakiran Jamaludin",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "04-hasna.png"
+      foto: "04-hasna.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Jangan takut salah, takutlah berhenti mencoba.",
+      bukuFavorit: "Petualangan di Hutan",
+      hobi: "Membaca komik"
     },
     {
       nama: "Shahia Athifa Zarra",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "03-shahia.png"
+      foto: "03-shahia.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Buku adalah jendela dunia.",
+      bukuFavorit: "Apakah Sudah Asin?",
+      hobi: "Nonton film animasi"
     },
     {
       nama: "Fadzhyra Naurha Ramadhani Saputra",
       peran: "Ketua",
       divisi: "Divisi Konten",
-      foto: "07-fadzhyra.png"
+      foto: "07-fadzhyra.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Senyum dulu, kerjain kemudian.",
+      bukuFavorit: "Bawang Merah Bawang Putih",
+      hobi: "Membuat kerajinan"
     },
     {
       nama: "Widya Pitaloka",
       peran: "Anggota",
       divisi: "Divisi Konten",
-      foto: "06-widya.png"
+      foto: "06-widya.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Kecil-kecil cabe rawit!",
+      bukuFavorit: "Si Kancil yang Cerdik",
+      hobi: "Memasak kue"
     },
     {
       nama: "Aqila Naufal Rafif",
       peran: "Anggota",
       divisi: "Divisi Konten",
-      foto: "08-aqila.png"
+      foto: "08-aqila.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Hari ini lebih baik dari kemarin.",
+      bukuFavorit: "Aku Sayang Ibu",
+      hobi: "Jalan-jalan ke perpustakaan"
     },
     {
       nama: "Muhammad Mughny Assyidiqi",
       peran: "Ketua",
       divisi: "Divisi HTML & CSS",
-      foto: "12-mughny.png"
+      foto: "12-mughny.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Baca, bayangkan, berkarya.",
+      bukuFavorit: "Timun Mas",
+      hobi: "Mengoleksi stiker"
     },
     {
       nama: "Muhamad Fauzan Habibie",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "13-fauzan.png"
+      foto: "13-fauzan.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Rajin pangkal pandai.",
+      bukuFavorit: "Hewan-Hewan di Sekitarku",
+      hobi: "Merawat tanaman"
     },
     {
       nama: "Hanifa Tazkiyah",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "09-hanifa-t.png"
+      foto: "09-hanifa-t.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Mimpi besar dimulai dari langkah kecil.",
+      bukuFavorit: "Kancil dan Buaya",
+      hobi: "Menyanyi"
     },
     {
       nama: "Nur Fadillah Azzakiyah",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "10-nurfa.png"
+      foto: "10-nurfa.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Santai tapi pasti.",
+      bukuFavorit: "Ayo, Kenali Indra Kita!",
+      hobi: "Main gitar"
     },
     {
       nama: "Tazqia Dewi Stepani",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "11-tazqia.png"
+      foto: "11-tazqia.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Selesaikan yang dimulai.",
+      bukuFavorit: "Malin Kundang",
+      hobi: "Menulis cerita"
     },
     {
       nama: "Abdan Syakura Zidan",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "14-abdan-syakura-zidan.png"
+      foto: "14-abdan-syakura-zidan.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Bermanfaat untuk sesama.",
+      bukuFavorit: "Petualangan di Hutan",
+      hobi: "Main catur"
     },
     {
       nama: "Zunita Rafa Ayu Cintya",
       peran: "Ketua",
       divisi: "Divisi Jaringan",
-      foto: "15-zunita.png"
+      foto: "15-zunita.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Terus penasaran, terus belajar.",
+      bukuFavorit: "Apakah Sudah Asin?",
+      hobi: "Bersepeda sore"
     },
     {
       nama: "Muhamad Febrian Azhar",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "19-febrian.png"
+      foto: "19-febrian.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Tidak ada usaha yang sia-sia.",
+      bukuFavorit: "Bawang Merah Bawang Putih",
+      hobi: "Main game puzzle"
     },
     {
       nama: "Nur Afifah Ainul Mardhiyah",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "17-afifah.png"
+      foto: "17-afifah.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Jadilah versi terbaik dirimu.",
+      bukuFavorit: "Si Kancil yang Cerdik",
+      hobi: "Lari pagi"
     },
     {
       nama: "Hilyah Ajrillah",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "16-hilyah.png"
+      foto: "16-hilyah.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Berani mencoba hal baru.",
+      bukuFavorit: "Aku Sayang Ibu",
+      hobi: "Main bulu tangkis"
     },
     {
       nama: "Saihan Nawawi Alghifari",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "18-saihan.png"
+      foto: "18-saihan.png",
+      // isi sementara, ganti dengan isi asli
+      motto: "Bersyukur setiap hari.",
+      bukuFavorit: "Timun Mas",
+      hobi: "Merajut"
     }
   ];
 
@@ -559,6 +660,62 @@ var WARNA_HOODIE = {
     document.addEventListener("click", function (e) {
       if (!e.target.closest || !e.target.closest(".kartu-orang")) tutupSemua();
     });
+
+    // ===== Balon bio =====
+    var WARNA_BALON = { oranye: "#FFD2A6", hijau: "#CBEABD", kuning: "#F8E08E", abu: "#DADADA", biru: "#C3DDF5" };
+    var balon = document.createElement("div");
+    balon.className = "bio-balon";
+    balon.hidden = true;
+    balon.setAttribute("role", "dialog");
+    root.appendChild(balon);
+    var kartuAktif = null;
+    function teks(tag, kelas, isi) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (isi) e.textContent = isi; return e; }
+    function tutupBalon() { balon.hidden = true; kartuAktif = null; }
+    function bukaBalon(li, a) {
+      if (kartuAktif === li) { tutupBalon(); return; }
+      kartuAktif = li;
+      balon.style.setProperty("--bio-warna", WARNA_BALON[WARNA_HOODIE[a.foto]] || WARNA_BALON.biru);
+      balon.innerHTML = "";
+      var x = teks("button", "bb__tutup", "\u2715");
+      x.type = "button"; x.setAttribute("aria-label", "Tutup bio");
+      x.addEventListener("click", function (e) { e.stopPropagation(); tutupBalon(); li.focus(); });
+      var salam = teks("p", "bb__salam", "Halo, aku " + a.nama.split(" ")[0] + "! ");
+      salam.appendChild(teks("span", "", "\uD83D\uDC4B"));
+      balon.appendChild(x);
+      balon.appendChild(salam);
+      if (a.motto) balon.appendChild(teks("p", "bb__motto", "\u201C" + a.motto + "\u201D"));
+      var ul = teks("ul", "bb__fakta");
+      [["\uD83D\uDCDA", "Buku favorit:", a.bukuFavorit], ["\uD83C\uDFA8", "Hobi:", a.hobi]].forEach(function (f) {
+        if (!f[2]) return;
+        var item = teks("li", "", f[0] + " ");
+        item.appendChild(teks("b", "", f[1]));
+        item.appendChild(document.createTextNode(" " + f[2]));
+        ul.appendChild(item);
+      });
+      balon.appendChild(ul);
+      balon.setAttribute("aria-label", "Bio " + a.nama);
+      balon.hidden = false;
+      balon.classList.remove("muncul", "di-atas");
+      // posisi: di bawah kartu, atau di atas kalau tempat di bawah tidak cukup
+      var r = li.getBoundingClientRect();
+      var induk = (balon.offsetParent || document.body).getBoundingClientRect();
+      var lebar = balon.offsetWidth, tinggi = balon.offsetHeight, layar = document.documentElement.clientWidth;
+      var kiri = Math.max(10, Math.min(r.left + r.width / 2 - lebar / 2, layar - lebar - 10));
+      var atas = r.bottom + 14;
+      if (r.bottom + 14 + tinggi > window.innerHeight - 70 && r.top - 14 - tinggi > 80) { atas = r.top - 14 - tinggi; balon.classList.add("di-atas"); }
+      balon.style.setProperty("--ekor-x", (r.left + r.width / 2 - kiri) + "px");
+      balon.style.left = (kiri - induk.left) + "px";
+      balon.style.top = (atas - induk.top) + "px";
+      void balon.offsetWidth;
+      balon.classList.add("muncul");
+    }
+    document.addEventListener("click", function (e) {
+      if (!balon.hidden && !balon.contains(e.target) && !(e.target.closest && e.target.closest(".kartu-orang"))) tutupBalon();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !balon.hidden) { var k = kartuAktif; tutupBalon(); if (k) k.focus(); }
+    });
+    window.addEventListener("resize", tutupBalon);
 
     DIVISI.forEach(function (d) {
       var sec = document.createElement("section");
@@ -666,10 +823,18 @@ var WARNA_HOODIE = {
           li.classList.remove("pop");
           void li.offsetWidth; // mulai ulang animasi kalau diklik berturut-turut
           li.classList.add("pop");
+          bukaBalon(li, a);
           if (jenisSentuh === "mouse") return; // di laptop cukup hover
           var buka = !li.classList.contains("nongol");
           tutupSemua();
           if (buka) li.classList.add("nongol");
+        });
+
+        // keyboard: Tab ke kartu, Enter atau Spasi membuka bio
+        li.tabIndex = 0;
+        li.setAttribute("aria-haspopup", "dialog");
+        li.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jenisSentuh = "mouse"; li.click(); }
         });
 
         ul.appendChild(li);
