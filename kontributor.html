@@ -398,6 +398,7 @@
       background: var(--paper); border-left: 3px solid var(--bio-warna); border-top: 3px solid var(--bio-warna);
       border-radius: 5px 0 0 0; transform: rotate(45deg); }
     .bio-balon.di-atas::before { top: auto; bottom: -11px; transform: rotate(225deg); }
+    .bio-balon.di-sela { position: relative; width: auto; margin: 0; list-style: none; }
     .bb__salam { display: flex; align-items: center; gap: 6px; margin: 0 26px 6px 0; font: 700 1rem/1.2 var(--font-head); }
     .bb__salam span { display: inline-block; animation: lambai 1.2s ease 2; }
     @keyframes lambai { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-10deg); } }
@@ -695,7 +696,20 @@ var WARNA_HOODIE = {
       balon.appendChild(ul);
       balon.setAttribute("aria-label", "Bio " + a.nama);
       balon.hidden = false;
-      balon.classList.remove("muncul", "di-atas");
+      balon.classList.remove("muncul", "di-atas", "di-sela");
+      balon.style.left = balon.style.top = "";
+      // HP (kartu satu kolom): balon disisipkan tepat di bawah kartu dan mendorong
+      // kartu berikutnya ke bawah, jadi tidak ada yang tertutup
+      if (window.matchMedia("(max-width: 599px)").matches) {
+        balon.classList.add("di-sela");
+        li.after(balon);
+        var rk = li.getBoundingClientRect(), rb = balon.getBoundingClientRect();
+        balon.style.setProperty("--ekor-x", Math.max(30, rk.left + 64 - rb.left) + "px");
+        void balon.offsetWidth;
+        balon.classList.add("muncul");
+        return;
+      }
+      if (balon.parentNode !== root) root.appendChild(balon);
       // posisi: di bawah kartu, atau di atas kalau tempat di bawah tidak cukup
       var r = li.getBoundingClientRect();
       var induk = (balon.offsetParent || document.body).getBoundingClientRect();
@@ -715,7 +729,11 @@ var WARNA_HOODIE = {
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !balon.hidden) { var k = kartuAktif; tutupBalon(); if (k) k.focus(); }
     });
-    window.addEventListener("resize", tutupBalon);
+    // tutup hanya kalau lebar layar berubah (di HP, bilah alamat yang naik-turun juga memicu resize)
+    var lebarTerakhir = window.innerWidth;
+    window.addEventListener("resize", function () {
+      if (window.innerWidth !== lebarTerakhir) { lebarTerakhir = window.innerWidth; tutupBalon(); }
+    });
 
     DIVISI.forEach(function (d) {
       var sec = document.createElement("section");
