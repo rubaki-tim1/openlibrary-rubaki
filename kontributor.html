@@ -399,6 +399,19 @@
       border-radius: 5px 0 0 0; transform: rotate(45deg); }
     .bio-balon.di-atas::before { top: auto; bottom: -11px; transform: rotate(225deg); }
     .bio-balon.di-sela { position: relative; width: auto; margin: 0; list-style: none; }
+    /* Tablet dan laptop: bubble jadi satu "kartu" di kisi, tepat di kanan kartu yang dipencet */
+    .kontributor .grid-orang.ada-balon { grid-auto-flow: row dense; }
+    .bio-balon.di-kanan, .bio-balon.di-bawah-kanan { position: relative; width: auto; list-style: none; }
+    .bio-balon.di-kanan { align-self: center; margin: 0 0 0 12px; transform-origin: left center; }
+    .bio-balon.di-kanan::before { top: 50%; left: -11px; margin: -9px 0 0; transform: rotate(-45deg); }
+    .bio-balon.di-bawah-kanan { align-self: start; margin: 12px 0 0; }
+    .bio-balon.di-bawah-kanan::before { left: 50%; }
+    .bio-balon.di-kanan.muncul, .bio-balon.di-bawah-kanan.muncul { animation: balon-kanan .4s cubic-bezier(.25, 1.2, .4, 1) .12s backwards; }
+    @keyframes balon-kanan { from { opacity: 0; transform: translateX(-14px) scale(.94); } }
+    .bio-balon.balon-hantu { position: fixed; margin: 0; z-index: 59; pointer-events: none; animation: balon-pudar .22s ease forwards; }
+    @keyframes balon-pudar { to { opacity: 0; transform: scale(.94); } }
+    .kontributor.sedang-geser .kartu-orang, .kontributor.sedang-geser .kartu-orang:hover { transform: none; box-shadow: none; }
+    .kontributor.sedang-geser .kartu-orang .avatar-orang { scale: 1; }
     .bb__salam { display: flex; align-items: center; gap: 6px; margin: 0 26px 6px 0; font: 700 1rem/1.2 var(--font-head); }
     .bb__salam span { display: inline-block; animation: lambai 1.2s ease 2; }
     @keyframes lambai { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-10deg); } }
@@ -411,7 +424,7 @@
     .bb__tutup { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%;
       background: transparent; color: var(--ink-soft); font-size: .95rem; cursor: pointer; }
     .bb__tutup:hover, .bb__tutup:focus-visible { background: var(--sand-line); }
-    @media (prefers-reduced-motion: reduce) { .bio-balon.muncul, .bb__salam span { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .bio-balon.muncul, .bb__salam span, .balon-hantu { animation: none; } }
   </style>
 
   <section class="halaman kontributor">
@@ -671,22 +684,82 @@ var WARNA_HOODIE = {
     root.appendChild(balon);
     var kartuAktif = null;
     function teks(tag, kelas, isi) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (isi) e.textContent = isi; return e; }
-    function tutupBalon() { balon.hidden = true; kartuAktif = null; }
+    var halamanKontributor = root.closest(".kontributor") || root;
+    var timerGeser;
+    function layarHP() { return window.matchMedia("(max-width: 599px)").matches; }
+    // Nama panggilan di sapaan: kalau nama depan Muhammad/Muhamad (atau Moh., M.), pakai nama kedua
+    function panggilan(nama) {
+      var k = nama.trim().split(/\s+/);
+      return /^(muh+am+ad|moh?am+ad|muh\.?|moh\.?|m\.?)$/i.test(k[0]) && k[1] ? k[1] : k[0];
+    }
+    // Geser halus (FLIP): catat posisi semua kartu sebelum susunan berubah,
+    // lalu setiap kartu meluncur dari posisi lama ke posisi barunya
+    function rekamPosisi() {
+      var peta = new Map();
+      root.querySelectorAll(".kartu-orang").forEach(function (k) { peta.set(k, k.getBoundingClientRect()); });
+      return peta;
+    }
+    function luncurkan(peta) {
+      var ada = false;
+      peta.forEach(function (r0, k) {
+        var r1 = k.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+        if (Math.abs(dx) + Math.abs(dy) < 1 || !k.animate) return;
+        ada = true;
+        k.animate([{ translate: dx + "px " + dy + "px" }, { translate: "0 0" }], { duration: 460, easing: "cubic-bezier(.22, .8, .28, 1)" });
+      });
+      if (!ada) return;
+      // selama kartu bergeser, efek hover dimatikan supaya kartu yang lewat di bawah kursor tidak loncat
+      halamanKontributor.classList.add("sedang-geser");
+      clearTimeout(timerGeser);
+      timerGeser = setTimeout(function () { halamanKontributor.classList.remove("sedang-geser"); }, 480);
+    }
+    // bubble lama memudar di tempatnya, tidak langsung hilang
+    function pudarkanBalonLama() {
+      if (balon.hidden || balon.parentNode === root) return;
+      var r = balon.getBoundingClientRect();
+      var hantu = balon.cloneNode(true);
+      hantu.classList.remove("muncul");
+      hantu.classList.add("balon-hantu");
+      hantu.removeAttribute("role");
+      hantu.setAttribute("aria-hidden", "true");
+      hantu.style.left = r.left + "px"; hantu.style.top = r.top + "px";
+      hantu.style.width = r.width + "px"; hantu.style.height = r.height + "px";
+      document.body.appendChild(hantu);
+      setTimeout(function () { hantu.remove(); }, 260);
+    }
+    function lepasBalon() {
+      var ul = balon.parentNode;
+      if (ul && ul.classList && ul.classList.contains("grid-orang")) ul.classList.remove("ada-balon");
+      balon.classList.remove("muncul", "di-sela", "di-kanan", "di-bawah-kanan");
+      balon.style.gridColumn = "";
+      if (balon.parentNode !== root) root.appendChild(balon);
+    }
+    function tutupBalon() {
+      if (balon.hidden) { kartuAktif = null; return; }
+      var peta = rekamPosisi();
+      pudarkanBalonLama();
+      balon.hidden = true;
+      kartuAktif = null;
+      lepasBalon();
+      luncurkan(peta);
+    }
     function bukaBalon(li, a) {
       if (kartuAktif === li) { tutupBalon(); return; }
+      var peta = rekamPosisi();
+      pudarkanBalonLama();
       kartuAktif = li;
       balon.style.setProperty("--bio-warna", WARNA_BALON[WARNA_HOODIE[a.foto]] || WARNA_BALON.biru);
       balon.innerHTML = "";
-      var x = teks("button", "bb__tutup", "\u2715");
+      var x = teks("button", "bb__tutup", "✕");
       x.type = "button"; x.setAttribute("aria-label", "Tutup bio");
       x.addEventListener("click", function (e) { e.stopPropagation(); tutupBalon(); li.focus(); });
-      var salam = teks("p", "bb__salam", "Halo, aku " + a.nama.split(" ")[0] + "! ");
-      salam.appendChild(teks("span", "", "\uD83D\uDC4B"));
+      var salam = teks("p", "bb__salam", "Halo, aku " + panggilan(a.nama) + "! ");
+      salam.appendChild(teks("span", "", "👋"));
       balon.appendChild(x);
       balon.appendChild(salam);
-      if (a.motto) balon.appendChild(teks("p", "bb__motto", "\u201C" + a.motto + "\u201D"));
+      if (a.motto) balon.appendChild(teks("p", "bb__motto", "“" + a.motto + "”"));
       var ul = teks("ul", "bb__fakta");
-      [["\uD83D\uDCDA", "Buku favorit:", a.bukuFavorit], ["\uD83C\uDFA8", "Hobi:", a.hobi]].forEach(function (f) {
+      [["📚", "Buku favorit:", a.bukuFavorit], ["🎨", "Hobi:", a.hobi]].forEach(function (f) {
         if (!f[2]) return;
         var item = teks("li", "", f[0] + " ");
         item.appendChild(teks("b", "", f[1]));
@@ -695,33 +768,31 @@ var WARNA_HOODIE = {
       });
       balon.appendChild(ul);
       balon.setAttribute("aria-label", "Bio " + a.nama);
+      lepasBalon();
       balon.hidden = false;
-      balon.classList.remove("muncul", "di-atas", "di-sela");
-      balon.style.left = balon.style.top = "";
-      // HP (kartu satu kolom): balon disisipkan tepat di bawah kartu dan mendorong
-      // kartu berikutnya ke bawah, jadi tidak ada yang tertutup
-      if (window.matchMedia("(max-width: 599px)").matches) {
+      var grid = li.parentNode;
+      if (layarHP()) {
+        // HP (kartu satu kolom): bubble disisipkan tepat di bawah kartu dan mendorong
+        // kartu berikutnya ke bawah, jadi tidak ada yang tertutup
         balon.classList.add("di-sela");
         li.after(balon);
         var rk = li.getBoundingClientRect(), rb = balon.getBoundingClientRect();
         balon.style.setProperty("--ekor-x", Math.max(30, rk.left + 64 - rb.left) + "px");
-        void balon.offsetWidth;
-        balon.classList.add("muncul");
-        return;
+      } else {
+        // Tablet dan laptop: bubble mengambil tempat tepat di kanan kartu, kartu sesudahnya
+        // bergeser ke kanan dan yang paling kanan turun ke baris berikutnya.
+        // Kartu paling kanan: bubble muncul di bawahnya, kartu lain mengisi tempat kosong.
+        var kolom = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+        var semua = Array.prototype.filter.call(grid.children, function (k) { return k.classList.contains("kartu-orang"); });
+        var posisi = semua.indexOf(li) % kolom;
+        grid.classList.add("ada-balon");
+        if (posisi < kolom - 1) balon.classList.add("di-kanan");
+        else { balon.classList.add("di-bawah-kanan"); balon.style.gridColumn = String(posisi + 1); }
+        li.after(balon);
       }
-      if (balon.parentNode !== root) root.appendChild(balon);
-      // posisi: di bawah kartu, atau di atas kalau tempat di bawah tidak cukup
-      var r = li.getBoundingClientRect();
-      var induk = (balon.offsetParent || document.body).getBoundingClientRect();
-      var lebar = balon.offsetWidth, tinggi = balon.offsetHeight, layar = document.documentElement.clientWidth;
-      var kiri = Math.max(10, Math.min(r.left + r.width / 2 - lebar / 2, layar - lebar - 10));
-      var atas = r.bottom + 14;
-      if (r.bottom + 14 + tinggi > window.innerHeight - 70 && r.top - 14 - tinggi > 80) { atas = r.top - 14 - tinggi; balon.classList.add("di-atas"); }
-      balon.style.setProperty("--ekor-x", (r.left + r.width / 2 - kiri) + "px");
-      balon.style.left = (kiri - induk.left) + "px";
-      balon.style.top = (atas - induk.top) + "px";
       void balon.offsetWidth;
       balon.classList.add("muncul");
+      luncurkan(peta);
     }
     document.addEventListener("click", function (e) {
       if (!balon.hidden && !balon.contains(e.target) && !(e.target.closest && e.target.closest(".kartu-orang"))) tutupBalon();
