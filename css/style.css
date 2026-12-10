@@ -691,16 +691,17 @@ svg.rh-bagian { overflow: visible; }
   80%, 87% { rotate: 10deg; scale: 1 .88; }
   90% { rotate: 0deg; scale: 1 1; }
 }
-/* ekor mengibas: ayunan lebar, sesekali dua kibasan cepat */
+/* ekor mengibas dari pangkalnya di balik tepi kiri buku: ayunan lebar, sesekali dua kibasan cepat */
 @keyframes rh-ekor {
   0%, 100% { rotate: 0deg; }
-  20% { rotate: 8deg; }
-  45% { rotate: -5deg; }
-  60% { rotate: 9deg; }
-  68% { rotate: 1deg; }
-  76% { rotate: 8deg; }
-  88% { rotate: -3deg; }
+  20% { rotate: -6deg; }
+  45% { rotate: 4deg; }
+  60% { rotate: -7deg; }
+  68% { rotate: -1deg; }
+  76% { rotate: -6deg; }
+  88% { rotate: 3deg; }
 }
+
 
 /* Kelopak (satuan kotak mata 40 x 50): -5 terbuka, 19 separuh turun saat menunduk membaca,
    39 tertutup saat berkedip; bersamaan bola mata memipih ke bawah, jadi yang tampak garis bulu mata melengkung. Kedip sekali, dua kali, lalu sekali lagi
