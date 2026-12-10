@@ -8,7 +8,7 @@
    - telinga berkedut seperti telinga kucing, sesekali merebah ke belakang
    - ekor bergoyang, kaki depan mengetuk sampul, kaki kanan mengangkat saat membalik halaman
    - halaman buku terbalik dari kanan ke kiri
-   - mulut membentuk vokal A, I, U, E, O mengikuti suara sapaan
+   - mulut membentuk vokal A, I, U, E, O mengikuti suara sapaan, dan mingkem sebentar saat serius membaca
 
    Dipakai oleh js/rubah.js (maskot yang menyapa) dan untuk maskot tanpa sapaan:
    <span class="..." data-maskot></span>  (Panduan, Pojok Orang Tua & Guru di Beranda) */
@@ -18,14 +18,14 @@
      [nama, kiri, atas, lebar, tinggi, poros-x, poros-y]. Poros = titik putar dalam persen kotak bagiannya. */
   var BAGIAN = [
     ["dasar", 14.73, 12.195, 82.988, 85.041],
-    ["telinga-kiri", 16.805, 6.992, 23.237, 25.285, 61.6, 72.0],
-    ["telinga-kanan", 60.788, 2.114, 27.386, 28.537, 54.5, 77.5],
+    ["telinga-kiri", 16.805, 6.992, 25.726, 23.659, 47.6, 83.8],
+    ["telinga-kanan", 62.759, 2.114, 25.415, 25.447, 51.0, 81.2],
     ["halaman"],
     ["sampul", 16.183, 56.016, 81.535, 41.463],
-    ["ekor", 2.282, 65.691, 51.556, 33.171, 30.2, 7.8],
+    ["ekor", 2.282, 66.26, 51.556, 32.602, 30.2, 6.2],
     ["sampul-tepi", 17.22, 64.39, 4.357, 8.455],
-    ["kaki-kiri", 20.747, 50.163, 19.71, 8.455, 52.6, 99.0],
-    ["kaki-kanan", 72.614, 49.837, 18.465, 8.455, 50.6, 95.2],
+    ["kaki-kiri", 23.133, 50.488, 15.871, 8.13, 50.3, 99.0],
+    ["kaki-kanan", 75.104, 49.837, 15.975, 8.455, 42.9, 95.2],
     ["mata-kiri", 37.759, 38.537, 8.299, 8.049],
     ["mata-kanan", 66.701, 36.667, 8.299, 8.13],
     ["alis-kiri", 35.477, 28.537, 6.12, 3.089],
@@ -87,17 +87,19 @@
 
   /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
      Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
-  /* Bola mata: elips untuk memotong kelopak, dalam satuan kotak mata (piksel gambar asli) */
+  /* Bola mata: elips untuk memotong kelopak, dalam satuan kotak mata (piksel gambar asli),
+     dan kotak kilau putih (persen terhadap kotak mata). Kilau turun bersama kelopak saat membaca. */
   var MATA = {
-    "mata-kiri": { w: 40.0, h: 49.5, e: [19.71, 24.7, 20.95, 25.82] },
-    "mata-kanan": { w: 40.0, h: 50.0, e: [19.86, 25.02, 20.82, 25.95] }
+    "mata-kiri": { w: 40.0, h: 49.5, e: [19.71, 24.7, 20.95, 25.82], kilau: [36.25, 16.16, 35.0, 30.3] },
+    "mata-kanan": { w: 40.0, h: 50.0, e: [19.86, 25.02, 20.82, 25.95], kilau: [32.5, 16.0, 37.5, 31.0] }
   };
   /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
      Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img src="' + D + b[0] + '.png?v=4" alt="" draggable="false">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=6" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=6" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
@@ -113,7 +115,7 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=4" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=6" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });

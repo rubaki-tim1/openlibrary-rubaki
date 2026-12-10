@@ -649,14 +649,15 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 .rh-kanvas { position: relative; display: block; aspect-ratio: 482 / 615; height: 100%; max-width: 100%; margin: auto auto 0; }
 .rh-bagian { position: absolute; display: block; max-width: none; margin: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 svg.rh-bagian { overflow: visible; }
-.rh-mata img, .rh-kelopak { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rh-mata .rh-bola, .rh-kelopak { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rh-mata .rh-kilau { position: absolute; display: block; max-width: none; }
 .rh-kelopak-baca { transform: translateY(-5px); }
 .rh-vokal { opacity: 0; }
 .rh-vokal .rh-v { display: none; }
 .rh-vokal[data-v="A"] .rh-v--A, .rh-vokal[data-v="E"] .rh-v--E, .rh-vokal[data-v="I"] .rh-v--I,
 .rh-vokal[data-v="O"] .rh-v--O, .rh-vokal[data-v="U"] .rh-v--U, .rh-vokal[data-v="M"] .rh-v--M { display: inline; }
 .rh-bicara .rh-vokal { opacity: 1; }
-.rh-bicara .rh-mulut { opacity: 0; }
+.rh-bicara .rh-mulut { opacity: 0 !important; }
 .rh-halaman { translate: 0 32%; }   /* halaman bersembunyi di balik sampul sampai dibalik */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -665,14 +666,16 @@ svg.rh-bagian { overflow: visible; }
   .rh-ekor { will-change: transform; animation: rh-ekor 3.2s ease-in-out infinite; }
   .rh-mata { will-change: transform; animation: rh-baca 9s ease-in-out infinite; }
   .rh-kelopak-baca { animation: rh-kelopak 9s ease-in-out infinite; }
-  .rh-mata img { transform-origin: 50% 86%; will-change: transform; animation: rh-kedip-bola 9s ease-in-out infinite; }
+  .rh-mata .rh-bola { transform-origin: 50% 86%; will-change: transform; animation: rh-kedip-bola 9s ease-in-out infinite; }
+  .rh-mata .rh-kilau { will-change: transform; animation: rh-kilau 9s ease-in-out infinite; }
+  .rh-mulut { animation: rh-mingkem 9s ease-in-out infinite; }
   .rh-alis-kiri { transform-origin: 70% 80%; will-change: transform; animation: rh-alis-kiri 9s ease-in-out infinite; }
   .rh-alis-kanan { transform-origin: 30% 80%; will-change: transform; animation: rh-alis-kanan 9s ease-in-out infinite; }
   .rh-kaki-kiri { will-change: transform; animation: rh-ketuk 9s ease-in-out infinite; }
   .rh-kaki-kanan { will-change: transform; animation: rh-angkat 9s ease-in-out infinite; }
   .rh-halaman { transform-origin: 50% 94.7%; will-change: transform; animation: rh-halaman 9s ease-in-out infinite; }
   /* saat menyapa: menatap pengunjung dengan alis terangkat */
-  .menyapa .rh-mata, .menyapa .rh-kelopak-baca, .menyapa .rh-mata img { animation: none; }
+  .menyapa .rh-mata, .menyapa .rh-kelopak-baca, .menyapa .rh-mata img, .menyapa .rh-mulut { animation: none; }
   .menyapa .rh-alis-kiri { animation: rh-alis-sapa-kiri 2.8s ease both; }
   .menyapa .rh-alis-kanan { animation: rh-alis-sapa-kanan 2.8s ease both; }
   .rh-jeda .rh-bagian { animation-play-state: paused !important; }
@@ -711,7 +714,18 @@ svg.rh-bagian { overflow: visible; }
   10%, 19%, 21.5%, 46.5%, 49%, 51.5%, 76% { transform: translateY(19px); }
   20.2%, 47.7%, 50.2%, 94.5% { transform: translateY(39px); }
   80% { transform: translateY(15px); }
-}@keyframes rh-kedip-bola {
+}/* kilau putih mata ikut turun saat kelopak turun (menunduk membaca), naik lagi saat menatap pengunjung */
+@keyframes rh-kilau {
+  0%, 4%, 86%, 100% { translate: 0 0; }
+  10%, 76% { translate: 0 105%; }
+  80% { translate: 0 80%; }
+}
+/* mulut mingkem sebentar saat serius membaca, lalu tersenyum terbuka lagi */
+@keyframes rh-mingkem {
+  0%, 24%, 72%, 100% { opacity: 1; }
+  26.5%, 69.5% { opacity: 0; }
+}
+@keyframes rh-kedip-bola {
   0%, 19%, 21.5%, 46.5%, 49%, 51.5%, 93%, 96%, 100% { scale: 1 1; }
   20.2%, 47.7%, 50.2%, 94.5% { scale: 1 .18; }
 }
