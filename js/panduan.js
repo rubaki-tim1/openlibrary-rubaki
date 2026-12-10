@@ -212,26 +212,36 @@
   tulisKode("BY"); tulisContoh("BY");
   $('#lisFaq details[data-kode="BY"]').classList.add("pilih");
 
-  /* 5. FAQ lisensi: buka dan tutup dengan tinggi yang mengalir */
-  $$(".pg-faq details").forEach((d) => {
-    const s = $("summary", d), p = $("p", d);
-    s.addEventListener("click", async (e) => {
-      if (!d.open && d.dataset.kode) pilihKode(d.dataset.kode);
-      else if (d.open && d.dataset.kode && d.dataset.kode !== kodeAktif) { e.preventDefault(); pilihKode(d.dataset.kode); return; }
-      if (!boleh()) return;
+  /* 5. FAQ lisensi: model akordeon, satu terbuka dan yang lain otomatis menutup.
+     Gerak langsung mulai dari tinggi saat ini, jadi bisa dibalik di tengah jalan tanpa loncat. */
+  const faq = $("#lisFaq");
+  faq.classList.add("dikelola");
+  const lipat = (d, buka) => {
+    const p = $("p", d);
+    d.classList.toggle("buka", buka);
+    if (!boleh()) { d.open = buka; return; }
+    const dari = d.open ? p.offsetHeight : 0;
+    const pbDari = d.open ? getComputedStyle(p).paddingBottom : "0px";
+    const opDari = d.open ? getComputedStyle(p).opacity : "0";
+    if (d._anim) d._anim.cancel();
+    d.open = true;
+    const penuh = p.scrollHeight;
+    const pbPenuh = getComputedStyle(p).paddingBottom;
+    const anim = p.animate([
+      { height: dari + "px", paddingBottom: pbDari, opacity: opDari },
+      { height: (buka ? penuh : 0) + "px", paddingBottom: buka ? pbPenuh : "0px", opacity: buka ? 1 : 0 }
+    ], { duration: SEDANG, easing: "cubic-bezier(.2,.7,.3,1)" });
+    d._anim = anim;
+    anim.onfinish = () => { d._anim = null; if (!buka) d.open = false; };
+  };
+  $$("details", faq).forEach((d) => {
+    d.classList.toggle("buka", d.open);
+    $("summary", d).addEventListener("click", (e) => {
       e.preventDefault();
-      if (d.dataset.jalan) return;
-      d.dataset.jalan = "1";
-      const buka = !d.open;
-      if (buka) d.open = true;
-      const h = p.scrollHeight;
-      const anim = p.animate(
-        buka ? [{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }]
-             : [{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }],
-        { duration: SEDANG, easing: "cubic-bezier(.2,.7,.3,1)" });
-      await anim.finished.catch(() => {});
-      if (!buka) d.open = false;
-      delete d.dataset.jalan;
+      if (d.classList.contains("buka")) { lipat(d, false); return; }
+      $$("details.buka", faq).forEach((x) => lipat(x, false));
+      lipat(d, true);
+      if (d.dataset.kode) pilihKode(d.dataset.kode);
     });
   });
 
