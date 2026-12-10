@@ -69,6 +69,7 @@
       clearTimeout(jamSelesai);
       jamSelesai = setTimeout(function () {
         sedang = false;
+        rubah.classList.remove("menyapa");   // kembali membaca: mata, kelopak, dan alis ikut siklus membaca lagi
         if (antre) { antre = false; mulai(); }
       }, LAMA);
     }

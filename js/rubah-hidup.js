@@ -5,6 +5,7 @@
    Yang bergerak (semua memakai transform/opacity, jadi digerakkan GPU dan ringan di HP):
    - mata berkedip, melirik ke buku dan menyusuri baris, sesekali menatap pengunjung
    - alis terangkat saat menyapa dan sesekali saat membaca
+   - telinga berkedut seperti telinga kucing, sesekali merebah ke belakang
    - ekor bergoyang, kaki depan mengetuk sampul, kaki kanan mengangkat saat membalik halaman
    - halaman buku terbalik dari kanan ke kiri
    - mulut membentuk vokal A, I, U, E, O mengikuti suara sapaan
@@ -16,6 +17,8 @@
   /* posisi tiap bagian dalam persen terhadap gambar 482 x 615 piksel: [kiri, atas, lebar, tinggi] */
   var BAGIAN = [
     ["dasar", 0, 0, 100, 100],
+    ["telinga-kiri", 16.598, 6.829, 23.444, 25.854],
+    ["telinga-kanan", 60.996, 1.951, 27.386, 28.943],
     ["halaman"],
     ["sampul", 15.975, 55.772, 81.95, 41.626],
     ["ekor", 2.075, 66.016, 52.905, 33.008],
