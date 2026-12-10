@@ -286,6 +286,13 @@
       overflow-wrap: break-word;
       text-wrap: balance;
     }
+    /* Nama yang dipecah manual (data "baris"): tiap baris tidak dibungkus lagi,
+       jadi selalu tepat sesuai pecahan di data. Di layar sempit baris boleh
+       sedikit masuk ke ruang simbol, simbolnya tetap di bawah teks. */
+    .kontributor .nama-orang .nama-baris {
+      display: block;
+      white-space: nowrap;
+    }
     .kontributor .badge-ketua {
       position: relative;
       z-index: 3;
@@ -520,6 +527,7 @@ var WARNA_HOODIE = {
     },
     {
       nama: "Fadzhyra Naurha Ramadhani Saputra",
+      baris: ["Fadzhyra Naurha", "Ramadhani Saputra"], // tampil 2 baris di kartu
       peran: "Ketua",
       divisi: "Divisi Konten",
       foto: "07-fadzhyra.png",
@@ -858,7 +866,17 @@ var WARNA_HOODIE = {
         // Nama anggota
         var n = document.createElement("span");
         n.className = "nama-orang";
-        n.textContent = a.nama;
+        if (a.baris) {
+          // Nama dipecah sesuai data, satu span per baris
+          a.baris.forEach(function (t) {
+            var bs = document.createElement("span");
+            bs.className = "nama-baris";
+            bs.textContent = t;
+            n.appendChild(bs);
+          });
+        } else {
+          n.textContent = a.nama;
+        }
 
         li.appendChild(ik);
         li.appendChild(bingkai);
