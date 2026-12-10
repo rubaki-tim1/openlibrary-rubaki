@@ -9,7 +9,7 @@
    - Pengunjung yang mematikan musik tidak diputarkan lagi (disimpan di localStorage).
    - Musik tetap berjalan saat pindah tab browser, tanpa jeda dan tanpa mulai ulang. */
 (function () {
-  var SUMBER = "audio/latar.mp3?v=3"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
+  var SUMBER = "audio/latar.mp3?v=4"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
   /* file lagu sudah dilembutkan (nada tinggi diredam, kekerasan diratakan), volume ini menjaganya tetap di belakang */
   var VOLUME = 0.5;
   var KUNCI_PILIHAN = "rubaki-musik";       // "nyala" atau "mati"
@@ -24,7 +24,8 @@
   var audio = document.createElement("audio");
   audio.src = SUMBER;
   audio.loop = true;
-  audio.preload = "auto";
+  /* lagu baru diunduh kalau memang akan diputar, jadi pengunjung yang mematikan musik tidak menghabiskan kuota */
+  audio.preload = ambil(localStorage, KUNCI_PILIHAN) === "mati" ? "none" : "auto";
 
   var tombol = document.createElement("button");
   tombol.type = "button";

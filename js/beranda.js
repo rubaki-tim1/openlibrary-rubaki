@@ -253,6 +253,14 @@ const carousel = (() => {
     x0 = null;
   }, { passive: true });
 
+  /* hemat tenaga: animasi pemandangan dan carousel berhenti saat hero di luar layar */
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => {
+      hero.classList.toggle("is-jeda", !e.isIntersecting);
+      if (e.isIntersecting) jalan(); else clearInterval(timer);
+    }).observe(hero);
+  }
+
   return { mulai: jalan, henti: () => clearInterval(timer) };
 })();
 

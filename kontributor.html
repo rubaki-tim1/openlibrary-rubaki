@@ -268,6 +268,7 @@
       filter: drop-shadow(0 2px 2px rgba(73, 53, 31, 0.12));
       animation: ava-melayang 3.4s ease-in-out infinite alternate;
     }
+    .kontributor .kartu-orang:not(.di-layar) .avatar-orang { animation-play-state: paused; }
     .kontributor .kartu-orang:nth-child(2n) .avatar-orang { animation-delay: -1.2s; }
     .kontributor .kartu-orang:nth-child(3n) .avatar-orang { animation-delay: -2.1s; }
     @keyframes ava-melayang {
@@ -935,6 +936,17 @@ var WARNA_HOODIE = {
 
       root.appendChild(sec);
     });
+
+    /* Hemat tenaga di HP: avatar hanya melayang saat kartunya terlihat di layar */
+    var semuaKartu = root.querySelectorAll(".kartu-orang");
+    if ("IntersectionObserver" in window) {
+      var pengamatKartu = new IntersectionObserver(function (isi) {
+        isi.forEach(function (x) { x.target.classList.toggle("di-layar", x.isIntersecting); });
+      });
+      semuaKartu.forEach(function (k) { pengamatKartu.observe(k); });
+    } else {
+      semuaKartu.forEach(function (k) { k.classList.add("di-layar"); });
+    }
   })();
   </script>
   </main>
