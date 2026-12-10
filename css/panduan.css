@@ -125,7 +125,7 @@
 .pg .pg-faq summary { min-height: 48px; padding: 12px 36px 12px 0; position: relative; font: 600 1.08rem var(--font-head); list-style: none; }
 .pg .pg-faq summary::-webkit-details-marker { display: none; }
 .pg .pg-faq summary::after { content: "+"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 1.5rem/1 var(--font-head); color: var(--orange-deep); }
-.pg .pg-faq details[open] summary::after { content: "−"; }
+.pg .pg-faq:not(.dikelola) details[open] summary::after, .pg .pg-faq details.buka summary::after { content: "−"; }
 .pg .pg-faq details p { padding: 0 0 14px; color: var(--ink-soft); }
 
 /* lisensi: contoh kaki halaman baca (pola sama dengan contoh halaman buku) + balon contoh boleh/jangan */
@@ -270,7 +270,7 @@
 /* FAQ lisensi: isi dibuka/ditutup dengan tinggi yang dianimasikan (js), tanda + berputar jadi − */
 .pg .pg-faq details > p { overflow: hidden; }
 .pg .pg-faq summary::after { transition: transform var(--sedang) var(--pantul); }
-.pg .pg-faq details[open] summary::after { transform: translateY(-50%) rotate(180deg); }
+.pg .pg-faq:not(.dikelola) details[open] summary::after, .pg .pg-faq details.buka summary::after { transform: translateY(-50%) rotate(180deg); }
 .pg .pg-faq summary { transition: color var(--cepat) ease; }
 @media (hover: hover) { .pg .pg-faq summary:hover { color: var(--orange-deep); } }
 [data-tema="gelap"] .pg .pg-faq summary:hover { color: #F7A04B; }
