@@ -60,7 +60,7 @@
 .pg .pg-jenjang { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pg .pg-jenjang button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: 18px; }
 .pg .pg-jenjang svg { width: 44px; height: 34px; }
-.pg .pg-usia { color: var(--ink-soft); font-weight: 700; font-size: .92rem; }
+.pg .pg-usia { display: block; margin-top: 2px; color: var(--ink-soft); font-weight: 700; font-size: .92rem; }
 
 /* kategori */
 .pg .pg-kat { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -128,10 +128,39 @@
 .pg .pg-faq details[open] summary::after { content: "−"; }
 .pg .pg-faq details p { padding: 0 0 14px; color: var(--ink-soft); }
 
+/* lisensi: contoh kaki halaman baca (pola sama dengan contoh halaman buku) + balon contoh boleh/jangan */
+.pg .pg-dua--lisensi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.pg .pg-lis { display: grid; gap: 14px; }
+.pg .pg-lis__hal {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; align-items: center;
+  padding: 16px; background: var(--cream); border: 2px solid var(--sand-line); border-radius: var(--r-lg);
+}
+.pg .pg-lis__sampul { width: 64px; aspect-ratio: 3 / 4; height: auto; border-radius: 4px 8px 8px 4px; box-shadow: 0 6px 12px rgba(40, 30, 20, .18); }
+.pg .pg-lis__teks { display: grid; gap: 8px; }
+.pg .pg-lis__kaki { grid-column: 1 / -1; padding-top: 10px; border-top: 2px dashed var(--sand-line); font-size: .85rem; color: var(--ink-soft); }
+.pg .pg-lis__kode { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pg .pg-lis__kode .bag { display: inline-block; min-width: 40px; padding: 4px 10px; text-align: center; font: 700 .9rem var(--font-head); }
+.pg .pg-lis__kode .chip--blue { border-radius: 8px; }
+.pg .pg-lis__versi { font: 700 .9rem var(--font-head); color: var(--ink-soft); margin-left: 2px; }
+.pg .pg-lis__contoh { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.pg .pg-lis__contoh li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.pg .pg-lis__contoh svg { width: 28px; height: 28px; padding: 5px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pg .pg-lis__contoh .boleh svg { background: #2B8A3E; }
+.pg .pg-lis__contoh .jangan svg { background: #C9483A; }
+.pg .pg-lis__tag { font: 700 .95rem var(--font-head); }
+.pg .pg-lis__contoh .boleh .pg-lis__tag { color: #2B6119; }
+.pg .pg-lis__contoh .jangan .pg-lis__tag { color: #8A3426; }
+[data-tema="gelap"] .pg .pg-lis__contoh .boleh .pg-lis__tag { color: #BFE3A8; }
+[data-tema="gelap"] .pg .pg-lis__contoh .jangan .pg-lis__tag { color: #F5C4BC; }
+.pg .pg-dua--lisensi .pg-faq { grid-template-columns: minmax(0, 1fr); }
+.pg .pg-faq details.pilih summary { color: var(--orange-deep); }
+[data-tema="gelap"] .pg .pg-faq details.pilih summary { color: #F7A04B; }
+
 [data-tema="gelap"] .pg .card { border-color: var(--sand-line); }
 
 @media (max-width: 900px) {
-  .pg .pg-dua, .pg .pg-dua--mock { grid-template-columns: minmax(0, 1fr); }
+  .pg .pg-dua, .pg .pg-dua--mock, .pg .pg-dua--lisensi { grid-template-columns: minmax(0, 1fr); }
+  .pg .pg-dua--lisensi { gap: 18px; }
 }
 @media (max-width: 760px) {
   .pg .pg-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px; }
@@ -179,9 +208,10 @@
 /* tombol chip: warna berganti halus, mengecil cepat saat ditekan, memantul pelan saat dilepas */
 .pg .chips button, .pg .pill-link, .pg .btn, .pg .icon-btn {
   -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--cepat) ease, border-color var(--cepat) ease, color var(--cepat) ease,
               box-shadow var(--sedang) var(--halus), transform var(--sedang) var(--pantul);
 }
-  .pg transition: background-color var(--cepat) ease, .pg border-color var(--cepat) ease, .pg color var(--cepat) ease, .pg .chips button:active, .pg .pill-link:active, .pg .btn:active, .pg .icon-btn:active {
+.pg .chips button:active, .pg .pill-link:active, .pg .btn:active, .pg .icon-btn:active {
   transform: scale(.94); transition-duration: var(--cepat), var(--cepat), var(--cepat), var(--cepat), 90ms;
 }
 .pg .btn--primary:active { transform: translateY(3px); }
@@ -225,7 +255,7 @@
 /* buku keluar/masuk filter */
 .pg .pg-buku { position: relative; transition: height var(--lambat) var(--halus); }
 .pg .pg-buku .book.pergi { opacity: 0; transform: scale(.92); pointer-events: none; }
-.pg .pg-buku .pg .pg-kosong { transition: opacity var(--sedang) ease; }
+.pg .pg-kosong { transition: opacity var(--sedang) ease; }
 
 /* sorotan bagian di contoh halaman buku: cincin meluncur lembut */
 .pg .bag { transition: box-shadow var(--sedang) var(--halus); }
