@@ -650,8 +650,7 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 .rh-bagian { position: absolute; display: block; max-width: none; margin: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 svg.rh-bagian { overflow: visible; }
 .rh-mata img, .rh-kelopak { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.rh-kelopak-baca, .rh-kelopak-kedip { transform: translateY(-3px); }
-.rh-kelopak-kedip { transform: none; }
+.rh-kelopak-baca { transform: translateY(-5px); }
 .rh-vokal { opacity: 0; }
 .rh-vokal .rh-v { display: none; }
 .rh-vokal[data-v="A"] .rh-v--A, .rh-vokal[data-v="E"] .rh-v--E, .rh-vokal[data-v="I"] .rh-v--I,
@@ -661,18 +660,19 @@ svg.rh-bagian { overflow: visible; }
 .rh-halaman { translate: 0 32%; }   /* halaman bersembunyi di balik sampul sampai dibalik */
 
 @media (prefers-reduced-motion: no-preference) {
-  .rh-telinga-kiri { transform-origin: 61.9% 71.1%; will-change: transform; animation: rh-telinga-kiri 6.7s ease-in-out infinite; }
-  .rh-telinga-kanan { transform-origin: 53.8% 77%; will-change: transform; animation: rh-telinga-kanan 8.3s ease-in-out infinite; }
-  .rh-ekor { transform-origin: 33.3% 16.7%; will-change: transform; animation: rh-ekor 3.2s ease-in-out infinite; }
+  .rh-telinga-kiri { will-change: transform; animation: rh-telinga-kiri 6.7s ease-in-out infinite; }
+  .rh-telinga-kanan { will-change: transform; animation: rh-telinga-kanan 8.3s ease-in-out infinite; }
+  .rh-ekor { will-change: transform; animation: rh-ekor 3.2s ease-in-out infinite; }
   .rh-mata { will-change: transform; animation: rh-baca 9s ease-in-out infinite; }
   .rh-kelopak-baca { animation: rh-kelopak 9s ease-in-out infinite; }
+  .rh-mata img { transform-origin: 50% 86%; will-change: transform; animation: rh-kedip-bola 9s ease-in-out infinite; }
   .rh-alis-kiri { transform-origin: 70% 80%; will-change: transform; animation: rh-alis-kiri 9s ease-in-out infinite; }
   .rh-alis-kanan { transform-origin: 30% 80%; will-change: transform; animation: rh-alis-kanan 9s ease-in-out infinite; }
-  .rh-kaki-kiri { transform-origin: 50% 90%; will-change: transform; animation: rh-ketuk 9s ease-in-out infinite; }
-  .rh-kaki-kanan { transform-origin: 45% 90%; will-change: transform; animation: rh-angkat 9s ease-in-out infinite; }
+  .rh-kaki-kiri { will-change: transform; animation: rh-ketuk 9s ease-in-out infinite; }
+  .rh-kaki-kanan { will-change: transform; animation: rh-angkat 9s ease-in-out infinite; }
   .rh-halaman { transform-origin: 50% 94.7%; will-change: transform; animation: rh-halaman 9s ease-in-out infinite; }
   /* saat menyapa: menatap pengunjung dengan alis terangkat */
-  .menyapa .rh-mata, .menyapa .rh-kelopak-baca { animation: none; }
+  .menyapa .rh-mata, .menyapa .rh-kelopak-baca, .menyapa .rh-mata img { animation: none; }
   .menyapa .rh-alis-kiri { animation: rh-alis-sapa-kiri 2.8s ease both; }
   .menyapa .rh-alis-kanan { animation: rh-alis-sapa-kanan 2.8s ease both; }
   .rh-jeda .rh-bagian { animation-play-state: paused !important; }
@@ -693,22 +693,29 @@ svg.rh-bagian { overflow: visible; }
 }
 /* ekor mengibas: ayunan lebar, sesekali dua kibasan cepat */
 @keyframes rh-ekor {
-  0%, 100% { rotate: -7deg; }
-  25% { rotate: 11deg; }
-  50% { rotate: -7deg; }
-  62% { rotate: 13deg; }
-  70% { rotate: -2deg; }
-  78% { rotate: 12deg; }
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: 8deg; }
+  45% { rotate: -5deg; }
+  60% { rotate: 9deg; }
+  68% { rotate: 1deg; }
+  76% { rotate: 8deg; }
+  88% { rotate: -3deg; }
 }
-/* Kelopak (satuan gambar mata 45 x 55): -3 terbuka, 17 separuh turun saat menunduk membaca,
-   50 tertutup saat berkedip (garis bulu mata jatuh di tepi bawah mata). Kedip sekali, dua kali, lalu sekali lagi
+
+/* Kelopak (satuan kotak mata 40 x 50): -5 terbuka, 19 separuh turun saat menunduk membaca,
+   39 tertutup saat berkedip; bersamaan bola mata memipih ke bawah, jadi yang tampak garis bulu mata melengkung. Kedip sekali, dua kali, lalu sekali lagi
    saat menatap pengunjung. */
 @keyframes rh-kelopak {
-  0%, 4%, 86%, 93%, 96%, 100% { transform: translateY(-3px); }
-  10%, 19%, 21.5%, 46.5%, 49%, 51.5%, 76% { transform: translateY(17px); }
-  20.2%, 47.7%, 50.2%, 94.5% { transform: translateY(50px); }
-  80% { transform: translateY(13px); }
+  0%, 4%, 86%, 93%, 96%, 100% { transform: translateY(-5px); }
+  10%, 19%, 21.5%, 46.5%, 49%, 51.5%, 76% { transform: translateY(19px); }
+  20.2%, 47.7%, 50.2%, 94.5% { transform: translateY(39px); }
+  80% { transform: translateY(15px); }
+}@keyframes rh-kedip-bola {
+  0%, 19%, 21.5%, 46.5%, 49%, 51.5%, 93%, 96%, 100% { scale: 1 1; }
+  20.2%, 47.7%, 50.2%, 94.5% { scale: 1 .18; }
 }
+
+
 @keyframes rh-baca {
   0%, 4%, 90%, 100% { translate: 0 0; }
   10% { translate: -6% 8%; }  28% { translate: 6% 8%; }

@@ -14,53 +14,65 @@
    <span class="..." data-maskot></span>  (Panduan, Pojok Orang Tua & Guru di Beranda) */
 (function () {
   var D = "img/rubah/";
-  /* posisi tiap bagian dalam persen terhadap gambar 482 x 615 piksel: [kiri, atas, lebar, tinggi] */
+  /* posisi tiap bagian dalam persen terhadap gambar 482 x 615 (gambar bagian 2x lebih tajam):
+     [nama, kiri, atas, lebar, tinggi, poros-x, poros-y]. Poros = titik putar dalam persen kotak bagiannya. */
   var BAGIAN = [
-    ["dasar", 0, 0, 100, 100],
-    ["telinga-kiri", 16.598, 6.829, 23.444, 25.854],
-    ["telinga-kanan", 60.996, 1.951, 27.386, 28.943],
+    ["dasar", 14.73, 12.195, 82.988, 85.041],
+    ["telinga-kiri", 16.805, 6.992, 23.237, 25.285, 61.6, 72.0],
+    ["telinga-kanan", 60.788, 2.114, 27.386, 28.537, 54.5, 77.5],
     ["halaman"],
-    ["sampul", 15.975, 55.772, 81.95, 41.626],
-    ["ekor", 2.075, 66.016, 52.905, 33.008],
-    ["kaki-kiri", 22.822, 49.919, 17.427, 9.268],
-    ["kaki-kanan", 72.407, 49.268, 18.88, 9.593],
-    ["mata-kiri", 37.137, 38.049, 9.336, 8.943],
-    ["mata-kanan", 66.183, 36.26, 9.336, 8.943],
-    ["alis-kiri", 35.062, 28.13, 6.846, 3.902],
-    ["alis-kanan", 67.22, 26.016, 7.469, 3.415],
-    ["mulut", 48.133, 49.431, 18.257, 8.78],
+    ["sampul", 16.183, 56.016, 81.535, 41.463],
+    ["ekor", 2.282, 66.26, 51.556, 32.602, 91.3, 90.0],
+    ["kaki-kiri", 20.747, 50.163, 19.71, 8.455, 52.6, 99.0],
+    ["kaki-kanan", 72.614, 49.837, 18.465, 8.455, 50.6, 95.2],
+    ["mata-kiri", 37.759, 38.537, 8.299, 8.049],
+    ["mata-kanan", 66.701, 36.667, 8.299, 8.13],
+    ["alis-kiri", 35.477, 28.537, 6.12, 3.089],
+    ["alis-kanan", 67.739, 26.423, 6.432, 2.602],
+    ["mulut", 48.133, 49.187, 18.154, 8.943],
     ["vokal"]
   ];
 
-  /* Bentuk mulut. lebar = setengah lebar bukaan, dalam = kedalaman bukaan (satuan gambar asli). */
+  /* Bentuk mulut saat bicara. Garis senyum (lengan, garis W, filtrum) selalu dari gambar dasar, jadi garisnya
+     tidak pernah berubah; yang berganti hanya bukaan di bawah garis W. Warna dan tebal garis sama dengan gambar.
+     lebar = setengah lebar bukaan, dalam = kedalaman bukaan (piksel gambar asli). */
   var VOKAL = {
-    A: { lebar: 27, dalam: 33, gigi: true, lidah: true },
-    E: { lebar: 26, dalam: 19, gigi: true, lidah: true },
-    I: { lebar: 28, dalam: 10, gigi: true, lidah: false },
-    O: { lebar: 15, dalam: 26, gigi: false, lidah: true },
-    U: { lebar: 10, dalam: 15, gigi: false, lidah: true },
-    M: { lebar: 22, dalam: 3, gigi: false, lidah: false }   // mulut nyaris tertutup (huruf mati dan jeda)
+    A: { lebar: 26, dalam: 32, gigi: true, lidah: true },
+    E: { lebar: 25, dalam: 18, gigi: true, lidah: true },
+    I: { lebar: 26, dalam: 9, gigi: true, lidah: false },
+    O: { lebar: 14, dalam: 25, gigi: false, lidah: true },
+    U: { lebar: 9, dalam: 14, gigi: false, lidah: true },
+    M: null   // mulut tertutup: cukup garis senyum
   };
-  var CX = 276, TY = 321, WARNA = "#532F21";
-
+  /* garis tengah W (diukur dari gambar), dan tebal garisnya */
+  var GARIS_W = [[249.0,322.43],[251.7,323.59],[253.8,324.33],[255.5,324.68],[257.0,324.82],[258.5,324.84],[260.0,324.74],[261.5,324.53],[263.0,324.22],[264.5,323.79],[266.0,323.22],[267.5,322.49],[269.0,321.45],[270.5,320.03],[272.0,318.35],[273.5,316.62],[275.0,315.40],[276.5,315.01],[278.0,315.45],[279.5,316.63],[281.0,318.04],[282.5,319.34],[284.0,320.41],[285.5,321.16],[287.0,321.70],[288.5,322.07],[290.0,322.30],[291.5,322.41],[293.0,322.43],[294.5,322.35],[296.0,322.17],[297.5,321.84],[299.1,321.40],[300.7,320.84],[302.5,320.15],[303.1,319.88]], TEBAL = 3.9, CX = 276.5, TUA = "#4C2C1C";
+  function yW(x) {
+    for (var i = 1; i < GARIS_W.length; i++) {
+      if (x <= GARIS_W[i][0]) {
+        var a = GARIS_W[i - 1], b = GARIS_W[i], t = (x - a[0]) / (b[0] - a[0]);
+        return a[1] + (b[1] - a[1]) * t;
+      }
+    }
+    return GARIS_W[GARIS_W.length - 1][1];
+  }
   function mulutSvg() {
     var isi = "";
     Object.keys(VOKAL).forEach(function (k) {
-      var v = VOKAL[k], l = CX - v.lebar, r = CX + v.lebar, b = TY + v.dalam * 1.33;
-      var buka = "M" + l + " " + TY + " Q" + (CX - v.lebar / 2) + " " + (TY + 2) + " " + CX + " " + (TY - 4) +
-                 " Q" + (CX + v.lebar / 2) + " " + (TY + 2) + " " + r + " " + TY +
-                 " C" + r + " " + b + " " + l + " " + b + " " + l + " " + TY + "Z";
+      var v = VOKAL[k];
+      if (!v) { isi += '<g class="rh-v rh-v--' + k + '"></g>'; return; }
+      var l = CX - v.lebar, r = CX + v.lebar, atas = "", x;
+      for (x = l; x <= r + 0.01; x += 2) atas += (x === l ? "M" : " L") + x.toFixed(1) + " " + yW(x).toFixed(2);
+      var yl = yW(l), yr = yW(r), b = Math.max(yl, yr) + v.dalam * 1.33;
+      var buka = atas + " C" + r + " " + b.toFixed(1) + " " + l + " " + b.toFixed(1) + " " + l + " " + yl.toFixed(2) + "Z";
       isi += '<g class="rh-v rh-v--' + k + '">' +
         '<clipPath id="rhk-' + k + '"><path d="' + buka + '"/></clipPath>' +
-        '<path d="M237 310 Q' + (l - 4) + ' ' + (TY + 2) + ' ' + l + ' ' + TY + ' M315 306 Q' + (r + 4) + ' ' + (TY + 2) + ' ' + r + ' ' + TY + '" fill="none" stroke="' + WARNA + '" stroke-width="4.2" stroke-linecap="round"/>' +
-        '<path d="' + buka + '" fill="' + WARNA + '" stroke="' + WARNA + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+        '<path d="' + buka + '" fill="' + TUA + '" stroke="' + TUA + '" stroke-width="' + TEBAL + '" stroke-linejoin="round"/>' +
         '<g clip-path="url(#rhk-' + k + ')">' +
-          (v.lidah ? '<ellipse cx="' + CX + '" cy="' + (TY + v.dalam * 0.86) + '" rx="' + (v.lebar * 0.62) + '" ry="' + Math.max(3, v.dalam * 0.36) + '" fill="#EC7A56"/>' : "") +
-          (v.gigi ? '<rect x="' + (CX - v.lebar * 0.72) + '" y="' + (TY - 2) + '" width="' + (v.lebar * 1.44) + '" height="' + Math.min(6, v.dalam * 0.45 + 2) + '" rx="1.5" fill="#FFFDF6"/>' : "") +
+          (v.lidah ? '<ellipse cx="' + CX + '" cy="' + (yW(CX) + v.dalam * 0.9) + '" rx="' + (v.lebar * 0.62) + '" ry="' + Math.max(3, v.dalam * 0.36) + '" fill="#E67950"/>' : "") +
+          (v.gigi ? '<rect x="' + (CX - v.lebar * 0.7) + '" y="' + (yW(CX) + TEBAL / 2 - 0.5) + '" width="' + (v.lebar * 1.4) + '" height="' + Math.min(5.5, v.dalam * 0.4 + 1.5) + '" rx="1.5" fill="#FFFDF6"/>' : "") +
         '</g></g>';
     });
-    return '<svg class="rh-bagian rh-vokal" viewBox="228 300 100 66" style="left:47.303%;top:48.780%;width:20.747%;height:10.732%" aria-hidden="true">' +
-      '<path d="M277 304 V317" stroke="' + WARNA + '" stroke-width="3.6" stroke-linecap="round"/>' + isi + '</svg>';
+    return '<svg class="rh-bagian rh-vokal" viewBox="228 300 100 66" style="left:47.303%;top:48.780%;width:20.747%;height:10.732%" aria-hidden="true">' + isi + '</svg>';
   }
 
   /* Halaman: lembar tipis yang muncul di atas tepi sampul kanan, terbalik ke kiri, lalu turun lagi.
@@ -74,16 +86,23 @@
 
   /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
      Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
+  /* Bola mata: elips untuk memotong kelopak, dalam satuan kotak mata (piksel gambar asli) */
+  var MATA = {
+    "mata-kiri": { w: 40.0, h: 49.5, e: [19.71, 24.7, 20.95, 25.82] },
+    "mata-kanan": { w: 40.0, h: 50.0, e: [19.86, 25.02, 20.82, 25.95] }
+  };
+  /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
+     Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
   function mata(b) {
-    var id = "rhm-" + b[0] + "-" + (++nomor);
+    var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img src="' + D + b[0] + '.png" alt="" draggable="false">' +
-      '<svg class="rh-kelopak" viewBox="0 0 45 55" aria-hidden="true">' +
-        '<clipPath id="' + id + '"><ellipse cx="22.4" cy="27" rx="21.8" ry="26.3"/></clipPath>' +
-        '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca"><g class="rh-kelopak-kedip">' +
-          '<path d="M-3 -70 H48 V-1 Q22.5 6 -3 -1 Z" fill="#FBF4DA"/>' +
-          '<path d="M-3 -1 Q22.5 6 48 -1" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/>' +
-        '</g></g></g></svg></span>';
+      '<img src="' + D + b[0] + '.png?v=2" alt="" draggable="false">' +
+      '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
+        '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
+        '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
+          '<path d="M-3 -80 H' + (m.w + 3) + ' V-1 Q' + (m.w / 2) + ' 6 -3 -1 Z" fill="#FCF2DC"/>' +
+          '<path d="M-3 -1 Q' + (m.w / 2) + ' 6 ' + (m.w + 3) + ' -1" fill="none" stroke="#4C2C1C" stroke-width="2.6" stroke-linecap="round"/>' +
+        '</g></g></svg></span>';
   }
   var nomor = 0;
 
@@ -93,8 +112,9 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png" alt="" draggable="false" ' +
-           'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">';
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=2" alt="" draggable="false" ' +
+           'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
+           (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
     return s + "</span>";
   }
