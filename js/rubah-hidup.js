@@ -18,7 +18,7 @@
     ["dasar", 0, 0, 100, 100],
     ["halaman"],
     ["sampul", 15.975, 55.772, 81.95, 41.626],
-    ["ekor", 2.075, 66.341, 51.867, 32.683],
+    ["ekor", 2.075, 66.016, 52.905, 33.008],
     ["kaki-kiri", 22.822, 49.919, 17.427, 9.268],
     ["kaki-kanan", 72.407, 49.268, 18.88, 9.593],
     ["mata-kiri", 37.137, 38.049, 9.336, 8.943],
@@ -69,11 +69,27 @@
     '</svg>';
   }
 
+  /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
+     Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
+  function mata(b) {
+    var id = "rhm-" + b[0] + "-" + (++nomor);
+    return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
+      '<img src="' + D + b[0] + '.png" alt="" draggable="false">' +
+      '<svg class="rh-kelopak" viewBox="0 0 45 55" aria-hidden="true">' +
+        '<clipPath id="' + id + '"><ellipse cx="22.4" cy="27" rx="21.8" ry="26.3"/></clipPath>' +
+        '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca"><g class="rh-kelopak-kedip">' +
+          '<path d="M-3 -70 H48 V-1 Q22.5 6 -3 -1 Z" fill="#FBF4DA"/>' +
+          '<path d="M-3 -1 Q22.5 6 48 -1" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/>' +
+        '</g></g></g></svg></span>';
+  }
+  var nomor = 0;
+
   function html() {
     var s = '<span class="rh-kanvas">';
     BAGIAN.forEach(function (b) {
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
+      if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
       s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">';
     });
