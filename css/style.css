@@ -667,8 +667,7 @@ svg.rh-bagian { overflow: visible; }
   .rh-mata { will-change: transform; animation: rh-baca 9s ease-in-out infinite; }
   .rh-kelopak-baca { animation: rh-kelopak 9s ease-in-out infinite; }
   .rh-mata .rh-bola { transform-origin: 50% 86%; will-change: transform; animation: rh-kedip-bola 9s ease-in-out infinite; }
-  .rh-mata .rh-kilau { will-change: transform; animation: rh-kilau 9s ease-in-out infinite; }
-  .rh-mulut { animation: rh-mingkem 9s ease-in-out infinite; }
+  .rh-mulut { transform-origin: 50% 14%; will-change: transform; animation: rh-mingkem 9s ease-in-out infinite; }
   .rh-alis-kiri { transform-origin: 70% 80%; will-change: transform; animation: rh-alis-kiri 9s ease-in-out infinite; }
   .rh-alis-kanan { transform-origin: 30% 80%; will-change: transform; animation: rh-alis-kanan 9s ease-in-out infinite; }
   .rh-kaki-kiri { will-change: transform; animation: rh-ketuk 9s ease-in-out infinite; }
@@ -706,25 +705,21 @@ svg.rh-bagian { overflow: visible; }
 }
 
 
-/* Kelopak (satuan kotak mata 40 x 50): -5 terbuka, 19 separuh turun saat menunduk membaca,
+/* Kelopak (satuan kotak mata 40 x 50): -5 terbuka, 14 separuh turun (kilau putih masih terlihat tipis) saat menunduk membaca,
    39 tertutup saat berkedip; bersamaan bola mata memipih ke bawah, jadi yang tampak garis bulu mata melengkung. Kedip sekali, dua kali, lalu sekali lagi
    saat menatap pengunjung. */
 @keyframes rh-kelopak {
   0%, 4%, 86%, 93%, 96%, 100% { transform: translateY(-5px); }
-  10%, 19%, 21.5%, 46.5%, 49%, 51.5%, 76% { transform: translateY(19px); }
+  10%, 19%, 21.5%, 46.5%, 49%, 51.5%, 76% { transform: translateY(14px); }
   20.2%, 47.7%, 50.2%, 94.5% { transform: translateY(39px); }
-  80% { transform: translateY(15px); }
-}/* kilau putih mata ikut turun saat kelopak turun (menunduk membaca), naik lagi saat menatap pengunjung */
-@keyframes rh-kilau {
-  0%, 4%, 86%, 100% { translate: 0 0; }
-  10%, 76% { translate: 0 105%; }
-  80% { translate: 0 80%; }
-}
-/* mulut mingkem sebentar saat serius membaca, lalu tersenyum terbuka lagi */
+  80% { transform: translateY(11px); }
+}/* mulut mingkem sebentar saat serius membaca: bukaan memipih ke atas masuk ke garis senyum, lalu terbuka lagi */
 @keyframes rh-mingkem {
-  0%, 24%, 72%, 100% { opacity: 1; }
-  26.5%, 69.5% { opacity: 0; }
+  0%, 23%, 73%, 100% { scale: 1 1; opacity: 1; }
+  25.5%, 70.5% { scale: 1 .08; opacity: 1; }
+  26%, 70% { scale: 1 0; opacity: 0; }
 }
+
 @keyframes rh-kedip-bola {
   0%, 19%, 21.5%, 46.5%, 49%, 51.5%, 93%, 96%, 100% { scale: 1 1; }
   20.2%, 47.7%, 50.2%, 94.5% { scale: 1 .18; }
