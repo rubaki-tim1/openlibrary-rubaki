@@ -47,7 +47,7 @@
     B1: ["B1 · Pembaca Awal", "usia 6–7 tahun", "Kalimat pendek dan sederhana. Anak mulai membaca sendiri dengan sedikit bantuan."],
     B2: ["B2 · Pembaca Awal", "usia 7–8 tahun", "Kalimat mulai lebih panjang, gambar masih membantu memahami cerita."],
     B3: ["B3 · Pembaca Awal", "usia 8–10 tahun", "Beberapa kalimat dalam satu halaman. Cocok untuk anak yang mulai lancar."],
-    C:  ["C · Pembaca Semenjana", "usia 10–13 tahun", "Sudah lancar membaca paragraf dan cerita yang lebih panjang."]
+    C:  ["C · Pembaca Semenjana", "usia 10–13 tahun", "Beberapa paragraf dalam satu halaman, gambar makin sedikit. Cocok untuk anak yang sudah lancar membaca sendiri."]
   };
   const balon = $("#balonJenjang");
   const geserEkor = (btn) => {
@@ -174,10 +174,50 @@
     gantiTeks(penBag, () => { $("#penBag").textContent = BAG[b.dataset.b]; });
   });
 
+  /* 5a. Contoh lisensi: kode yang dipilih disorot di kaki halaman baca, balon berisi contoh boleh/jangan */
+  const LISENSI = {
+    BY: ["BY · sebut nama penulis", ["BY"],
+      "membacakan cerita di kelas sambil menyebut penulis dan sumbernya.",
+      "menyalin cerita ke lembar tugas tanpa nama penulis."],
+    NC: ["NC · bukan untuk dijual", ["BY", "NC"],
+      "mencetak cerita untuk pojok baca kelas dan dibagikan gratis.",
+      "mencetak cerita lalu menjualnya di bazar sekolah."],
+    ND: ["ND · jangan diubah", ["BY", "ND"],
+      "membagikan tautan atau salinan cerita yang utuh.",
+      "memotong cerita atau mengganti akhir ceritanya."],
+    SA: ["SA · bagikan dengan lisensi sama", ["BY", "SA"],
+      "menerjemahkan cerita ke bahasa daerah, lalu membagikannya dengan lisensi yang sama.",
+      "menerjemahkan cerita, lalu melarang orang lain membagikan hasilnya."]
+  };
+  const balonLis = $("#balonLisensi");
+  const tulisKode = (kode, denyut) => {
+    const [, bagian] = LISENSI[kode];
+    $("#lisKode").innerHTML = ["CC", ...bagian].map((x) =>
+      `<span class="bag chip chip--blue${x === kode ? " on" : ""}">${x}</span>`).join("") + `<span class="pg-lis__versi">4.0</span>`;
+    const on = $("#lisKode .on");
+    if (on && denyut && boleh()) { void on.offsetWidth; on.classList.add("denyut"); }
+  };
+  const tulisContoh = (kode) => {
+    const [n, , y, t] = LISENSI[kode];
+    $("#lisNama").textContent = n; $("#lisBoleh").textContent = y; $("#lisJangan").textContent = t;
+  };
+  let kodeAktif = "BY";
+  const pilihKode = (kode) => {
+    if (kode === kodeAktif) return;
+    kodeAktif = kode;
+    $$("#lisFaq details").forEach((d) => d.classList.toggle("pilih", d.dataset.kode === kode));
+    tulisKode(kode, true);
+    gantiTeks(balonLis, () => tulisContoh(kode));
+  };
+  tulisKode("BY"); tulisContoh("BY");
+  $('#lisFaq details[data-kode="BY"]').classList.add("pilih");
+
   /* 5. FAQ lisensi: buka dan tutup dengan tinggi yang mengalir */
   $$(".pg-faq details").forEach((d) => {
     const s = $("summary", d), p = $("p", d);
     s.addEventListener("click", async (e) => {
+      if (!d.open && d.dataset.kode) pilihKode(d.dataset.kode);
+      else if (d.open && d.dataset.kode && d.dataset.kode !== kodeAktif) { e.preventDefault(); pilihKode(d.dataset.kode); return; }
       if (!boleh()) return;
       e.preventDefault();
       if (d.dataset.jalan) return;
