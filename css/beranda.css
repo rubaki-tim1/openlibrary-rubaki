@@ -53,7 +53,7 @@
 /* Rubah setinggi gambar di sorotan 2 dan 3, jadi tinggi hero tidak berubah saat slide berganti */
 /* bayangan dipasang di gambar rubah, bukan di tombolnya: kalau di tombol, bayangan digambar ulang tiap frame selama rubah bergoyang */
 .slide__art--fox { width: min(100%, 280px); }
-.slide__art--fox .rs-gambar { filter: drop-shadow(0 10px 12px rgba(80, 50, 20, .18)); }
+.slide__art--fox .rh-dasar, .slide__art--fox .rh-ekor { filter: drop-shadow(0 10px 12px rgba(80, 50, 20, .18)); }
 .slide__art--cal { width: min(100%, 320px); }
 /* Slide "Lanjutkan ceritamu": bar progres, tombol, dan saran buku */
 .resume-bar { width: min(100%, 320px); height: 10px; margin: -2px 0 12px; border-radius: 999px; background: rgba(255, 253, 249, .75); overflow: hidden; }
@@ -455,7 +455,7 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
   width: min(1180px, 100% - 40px); margin-inline: auto; padding: 54px 20px 58px;
   display: grid; grid-template-columns: minmax(160px, 250px) 1fr; gap: 36px; align-items: center;
 }
-.pojok__maskot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 14px rgba(90, 60, 30, .2)); }
+.pojok__maskot .rh-dasar, .pojok__maskot .rh-ekor { filter: drop-shadow(0 12px 14px rgba(90, 60, 30, .2)); }
 .pojok__label { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--font-head); color: #9A4E12; }
 [data-tema="gelap"] .pojok__label { color: #F2B57A; }
 .pojok__label svg { width: 16px; height: 16px; }

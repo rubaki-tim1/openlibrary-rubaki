@@ -588,7 +588,7 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 .rubah-sapa:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
 .rs-wadah { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 95%; will-change: transform; }
 .rs-gambar {
-  display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  position: relative; display: block; width: 100%; height: 100%;
   transform-origin: 50% 90%; user-select: none; -webkit-user-drag: none; pointer-events: none;
 }
 .rs-balon {
@@ -639,4 +639,67 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
   92%, 100% { opacity: 0; transform: scale(.8); }
 }
 @keyframes rs-balon-diam { 0% { opacity: 1; } 90% { opacity: 0; } }
+
+/* ---------- Rubah hidup (js/rubah-hidup.js) ----------
+   Gambar maskot dipotong per bagian tubuh (img/rubah/) dan ditumpuk di posisi aslinya.
+   Kanvas mengikuti perbandingan gambar 482 x 615 dan selalu rata bawah, seperti object-fit: contain.
+   Satu siklus membaca 9 detik: mata menyusuri baris di buku, kaki kiri mengetuk, kaki kanan membalik halaman,
+   lalu rubah menatap pengunjung sambil mengangkat alis. Semua gerak memakai transform, jadi ringan di HP. */
+.rubah-hidup { display: block; }
+.rh-kanvas { position: relative; display: block; aspect-ratio: 482 / 615; height: 100%; max-width: 100%; margin: auto auto 0; }
+.rh-bagian { position: absolute; display: block; max-width: none; margin: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+svg.rh-bagian { overflow: visible; }
+.rh-vokal { opacity: 0; }
+.rh-vokal .rh-v { display: none; }
+.rh-vokal[data-v="A"] .rh-v--A, .rh-vokal[data-v="E"] .rh-v--E, .rh-vokal[data-v="I"] .rh-v--I,
+.rh-vokal[data-v="O"] .rh-v--O, .rh-vokal[data-v="U"] .rh-v--U, .rh-vokal[data-v="M"] .rh-v--M { display: inline; }
+.rh-bicara .rh-vokal { opacity: 1; }
+.rh-bicara .rh-mulut { opacity: 0; }
+.rh-halaman { translate: 0 32%; }   /* halaman bersembunyi di balik sampul sampai dibalik */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rh-ekor { transform-origin: 34% 16%; will-change: transform; animation: rh-ekor 2.6s ease-in-out infinite alternate; }
+  .rh-mata-kiri, .rh-mata-kanan { will-change: transform; animation: rh-kedip 7.3s linear infinite, rh-baca 9s ease-in-out infinite; }
+  .rh-alis-kiri, .rh-alis-kanan { will-change: transform; animation: rh-alis 9s ease-in-out infinite; }
+  .rh-kaki-kiri { transform-origin: 50% 90%; will-change: transform; animation: rh-ketuk 9s ease-in-out infinite; }
+  .rh-kaki-kanan { transform-origin: 45% 90%; will-change: transform; animation: rh-angkat 9s ease-in-out infinite; }
+  .rh-halaman { transform-origin: 50% 94.7%; will-change: transform; animation: rh-halaman 9s ease-in-out infinite; }
+  /* saat menyapa: menatap pengunjung dengan alis terangkat */
+  .menyapa .rh-mata-kiri, .menyapa .rh-mata-kanan { animation: rh-kedip 7.3s linear infinite; }
+  .menyapa .rh-alis-kiri, .menyapa .rh-alis-kanan { animation: rh-alis-sapa 2.8s ease both; }
+  .rh-jeda .rh-bagian { animation-play-state: paused !important; }
+}
+@keyframes rh-ekor { from { rotate: -3deg; } to { rotate: 4deg; } }
+@keyframes rh-kedip {
+  0%, 40%, 44%, 90%, 93%, 96%, 100% { scale: 1 1; }
+  42%, 91.5%, 94.5% { scale: 1 .1; }
+}
+@keyframes rh-baca {
+  0%, 4%, 90%, 100% { translate: 0 0; }
+  10% { translate: -6% 8%; }  28% { translate: 6% 8%; }
+  33% { translate: -6% 10%; } 51% { translate: 6% 10%; }
+  56% { translate: -6% 12%; } 72% { translate: 6% 12%; }
+  78%, 84% { translate: -2% 10%; }
+}
+@keyframes rh-alis {
+  0%, 84%, 97%, 100% { translate: 0 0; }
+  88%, 93% { translate: 0 -22%; }
+}
+@keyframes rh-alis-sapa { 0%, 100% { translate: 0 0; } 12%, 72% { translate: 0 -26%; } }
+@keyframes rh-ketuk {
+  0%, 14%, 17%, 20%, 23%, 46%, 49%, 52%, 100% { translate: 0 0; }
+  15.5%, 21.5%, 47.5%, 50.5% { translate: 0 -7%; }
+}
+@keyframes rh-angkat {
+  0%, 73%, 86%, 100% { translate: 0 0; rotate: 0deg; }
+  77% { translate: -6% -24%; rotate: -9deg; }
+  81% { translate: -14% -14%; rotate: -4deg; }
+}
+@keyframes rh-halaman {
+  0%, 74% { translate: 0 32%; scale: 1 1; }
+  77.5% { translate: 0 0; scale: 1 1; }
+  81.5% { translate: 0 -4%; scale: -1 1; }
+  84.5% { translate: 0 32%; scale: -1 1; }
+  85%, 100% { translate: 0 32%; scale: 1 1; }
+}
 

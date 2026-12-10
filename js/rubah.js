@@ -1,5 +1,6 @@
 /* RUBAKI · js/rubah.js
    Maskot rubah yang menyapa. Dipakai di Beranda (melambai, "Halo!"), Event (menunjuk, "Ayo ikut event!"), dan Tentang (melambai, "Kenalan yuk!").
+   Gambar dan gerak tubuhnya dari js/rubah-hidup.js (harus dimuat lebih dulu).
    Pasang dengan: <button class="rubah-sapa" data-rubah="lambai|tunjuk" data-balon="kiri|atas" data-ucapan="Halo!" data-suara="audio/rubah-halo.mp3" aria-label="Sapa si rubah"></button>
 
    - Saat halaman dibuka, rubah langsung beraksi: melompat kecil (atau mengangguk di Event) dan balon ucapan muncul.
@@ -15,7 +16,7 @@
      "atas"  balon di atas kepala (Event dan Tentang). */
   function gambar(posisi) {
     return '<span class="rs-wadah">' +
-      '<img class="rs-gambar" src="img/maskot.png" alt="" width="482" height="615" draggable="false">' +
+      '<span class="rs-gambar">' + RubahHidup.html() + '</span>' +
       '<span class="rs-balon rs-balon--' + (posisi === "atas" ? "atas" : "kiri") + '" aria-hidden="true"></span>' +
     '</span>';
   }
@@ -41,14 +42,18 @@
     if (audio) audio.preload = "auto";
 
     rubah.innerHTML = gambar(rubah.getAttribute("data-balon") || "kiri");
+    var kanvas = rubah.querySelector(".rh-kanvas");
+    RubahHidup.pasang(kanvas);
+    var garisMulut = RubahHidup.garisWaktu(rekaman);
     rubah.querySelector(".rs-balon").textContent = ucapan;
     rubah.classList.add("rubah-sapa", "rubah--" + (rubah.getAttribute("data-rubah") || "lambai"));
 
     function bersuara() {
-      if (!audio) { suaraBawaan(ucapan); return; }
+      if (!audio) { suaraBawaan(ucapan); RubahHidup.bicara(kanvas, garisMulut, null); return; }
       audio.currentTime = 0;
       var main = audio.play();
-      if (main && main.catch) main.catch(function () { suaraBawaan(ucapan); });
+      RubahHidup.bicara(kanvas, garisMulut, audio);
+      if (main && main.catch) main.catch(function () { suaraBawaan(ucapan); RubahHidup.bicara(kanvas, garisMulut, null); });
     }
 
     /* Satu sapaan berlangsung 2,8 detik dan selalu berakhir di pose diam yang sama dengan pose awal.
@@ -75,7 +80,8 @@
         return;
       }
       mulai();
-      if (denganSuara) setTimeout(bersuara, 350);
+      /* tanpa suara (belum boleh bersuara), mulut tetap bergerak mengikuti balon ucapan */
+      setTimeout(denganSuara ? bersuara : function () { RubahHidup.bicara(kanvas, garisMulut, null); }, 350);
     }
 
     rubah.addEventListener("click", function () { sapa(true); });
