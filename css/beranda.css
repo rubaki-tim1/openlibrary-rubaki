@@ -9,6 +9,17 @@
 .hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; contain: strict; }
 /* Hero di luar layar (sudah digulir ke bawah): awan, kincir, bintang, dan rubah berhenti sejenak supaya HP tidak menggambar ulang yang tidak terlihat (js/beranda.js) */
 .hero.is-jeda .hero__scene *, .hero.is-jeda .rs-wadah { animation-play-state: paused !important; }
+/* ---------- Hero versi ringan untuk HP dan tablet (js/beranda.js) ----------
+   Laptop tetap memakai pemandangan lengkap. Di HP dan tablet:
+   - awan dikurangi dan dipindah ke lapisan sendiri yang digeser GPU, jalurnya sama persis dengan awan di laptop,
+     jadi pemandangan tidak perlu digambar ulang tiap frame;
+   - kincir (di luar layar HP), sinar matahari, dan kelip bintang diam, karena gerak di dalam gambar SVG
+     membuat seluruh pemandangan digambar ulang. */
+.hero__awan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
+.hero--ringan .hero__awan { display: block; }
+.hero--ringan .awan-awan { display: none; }
+.hero--ringan .awan, .hero--ringan .windmill, .hero--ringan .matahari__sinar, .hero--ringan .bintang { animation: none !important; }
+.hero__awan svg { position: absolute; left: 0; top: var(--y); width: var(--w); height: auto; overflow: visible; will-change: transform; }
 /* Ketiga sorotan ditumpuk di satu sel grid. Sorotan yang tersembunyi tetap memakan tempat (tapi tidak terlihat
    dan tidak terbaca), jadi tinggi hero selalu setinggi sorotan paling tinggi dan tidak melompat saat berganti. */
 .hero__slides { position: relative; height: 100%; display: grid; }
@@ -86,7 +97,7 @@
 /* ---------- Langit hero: palet terang dan gelap ----------
    Semua warna pemandangan diambil dari variabel di bawah. Mode gelap hanya mengganti paletnya,
    jadi langit, bukit, pohon, awan, kincir, dan lumbung berubah warna bersamaan dengan halus. */
-.hero__scene {
+.hero__scene, .hero__awan {
   --langit-1: #BFE3FA; --langit-2: #EAF6FD;
   --awan-bayang: #CFE2F3; --awan-badan: #F4F9FE; --awan-kilau: #FFFFFF;
   --bukit-jauh-kilau: #CDE9A4; --bukit-jauh: #B7DC86;
@@ -100,7 +111,7 @@
   --rumput-gelap: #5E9A3E; --rumput-terang: #9ACB6C;
   --bunga: #FFFFFF; --bunga-bayang: #E3D3E8; --putik: #F5B82E; --batang: #5E9A3E;
 }
-[data-tema="gelap"] .hero__scene {
+[data-tema="gelap"] .hero__scene, [data-tema="gelap"] .hero__awan {
   --langit-1: #101C40; --langit-2: #34477C;
   --awan-bayang: #33426E; --awan-badan: #4A5B8C; --awan-kilau: #62739F;
   --bukit-jauh-kilau: #4E7056; --bukit-jauh: #3F5E45;
@@ -114,7 +125,7 @@
   --rumput-gelap: #22392A; --rumput-terang: #3E6046;
   --bunga: #B9C2DC; --bunga-bayang: #8D96B4; --putik: #C9A24A; --batang: #2B4A33;
 }
-.hero__scene * { transition: fill .9s ease, stroke .9s ease, stop-color .9s ease, opacity .9s ease; }
+.hero__scene *, .hero__awan * { transition: fill .9s ease, stroke .9s ease, stop-color .9s ease, opacity .9s ease; }
 .langit-atas { stop-color: var(--langit-1); }
 .langit-bawah { stop-color: var(--langit-2); }
 .awan__bayang { fill: var(--awan-bayang); }

@@ -264,6 +264,72 @@ const carousel = (() => {
   return { mulai: jalan, henti: () => clearInterval(timer) };
 })();
 
+/* ---------- Awan ringan untuk HP dan tablet (css/beranda.css, bagian "Hero versi ringan") ----------
+   Sebagian awan dari pemandangan disalin ke lapisan HTML sendiri, lalu ditempatkan dan digeser
+   persis seperti di dalam gambar SVG (preserveAspectRatio xMidYMax slice). */
+(() => {
+  const hero = $("#hero");
+  const scene = hero && hero.querySelector(".hero__scene");
+  if (!scene || hero.querySelector(".hero__awan")) return;
+  const layarRingan = matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)");
+  const PILIHAN = [0, 2, 4, 6, 8];     // 5 dari 10 awan
+  const lapisan = document.createElement("div");
+  lapisan.className = "hero__awan";
+  lapisan.setAttribute("aria-hidden", "true");
+
+  const awan = PILIHAN.map((i) => scene.querySelectorAll(".awan")[i]).filter(Boolean).map((g) => {
+    const isi = g.firstElementChild;                       // <g transform="translate(0 y)">
+    const k = isi.getBBox();
+    const m = isi.transform.baseVal.consolidate();
+    const y = (m ? m.matrix.f : 0) + k.y;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `${k.x} ${k.y} ${k.width} ${k.height}`);
+    svg.innerHTML = isi.innerHTML;
+    lapisan.appendChild(svg);
+    const lama = parseFloat(g.style.getPropertyValue("--lama")) || 80;
+    const mulai = parseFloat(g.style.getPropertyValue("--mulai")) || 0;
+    return { svg, k, y, lama, mulai, gerak: null };
+  });
+  scene.after(lapisan);
+  const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let terlihat = true;
+
+  function tata() {
+    const ringan = layarRingan.matches;
+    hero.classList.toggle("hero--ringan", ringan);
+    if (!ringan) return;
+    const W = scene.clientWidth || hero.clientWidth, H = scene.clientHeight || hero.clientHeight;
+    const s = Math.max(W / 1200, H / 460);                 // skala gambar seperti "slice"
+    const offX = (W - 1200 * s) / 2, offY = H - 460 * s;   // tengah mendatar, rata bawah
+    awan.forEach(({ svg, k, y }) => {
+      svg.style.setProperty("--w", k.width * s + "px");
+      svg.style.setProperty("--y", offY + y * s + "px");
+    });
+    /* Digeser dengan Web Animations berangka pasti (bukan var CSS), supaya dikerjakan GPU.
+       Jalurnya sama dengan @keyframes awan-jalan: dari -260 sampai 1460 satuan gambar. */
+    awan.forEach((a) => {
+      const waktu = a.gerak ? a.gerak.currentTime : null;
+      if (a.gerak) a.gerak.cancel();
+      a.gerak = a.svg.animate([
+        { transform: `translateX(${offX + (a.k.x - 260) * s}px)` },
+        { transform: `translateX(${offX + (a.k.x + 1460) * s}px)` },
+      ], { duration: a.lama * 1000, delay: a.mulai * 1000, iterations: Infinity, easing: "linear" });
+      if (waktu !== null) a.gerak.currentTime = waktu;
+      if (kurangiGerak || !terlihat) a.gerak.pause();
+    });
+  }
+  /* berhenti saat hero di luar layar, seperti animasi pemandangan lainnya */
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => {
+      terlihat = e.isIntersecting;
+      awan.forEach((a) => { if (!a.gerak) return; if (terlihat && !kurangiGerak) a.gerak.play(); else a.gerak.pause(); });
+    }).observe(hero);
+  }
+  let antre = 0;
+  window.addEventListener("resize", () => { cancelAnimationFrame(antre); antre = requestAnimationFrame(tata); });
+  tata();
+})();
+
 RUBAKI.saatFavoritBerubah = renderBeranda;
 renderBeranda();
 carousel.mulai();
