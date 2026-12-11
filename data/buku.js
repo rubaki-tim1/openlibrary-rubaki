@@ -1,5 +1,5 @@
-/* Data koleksi RUBAKI.
-   Di proyek akhir, bagian ini bisa diganti dengan data dari server (fetch ke file JSON atau API). */
+/* RUBAKI · data/buku.js
+   Label dan warna kategori, serta gambar sampul cadangan untuk buku yang belum punya link sampul. */
 
 const KATEGORI = {
   dongeng:      { label: "Dongeng",         cls: "chip--blue" },
@@ -8,88 +8,9 @@ const KATEGORI = {
   cerita:       { label: "Cerita Bergambar", cls: "chip--rose" }
 };
 
-const BUKU = [
-  {
-    id: "kancil", judul: "Petualangan Si Kancil", kategori: "dongeng", umur: 5, favorit: true,
-    sinopsis: "Si Kancil ingin menyeberang sungai yang penuh buaya. Dengan kepala dingin, ia menemukan cara yang cerdik.",
-    halaman: [
-      "Pada suatu pagi, Si Kancil berjalan ke tepi sungai. Di seberang ada kebun timun yang hijau dan segar. Perutnya keroncongan, tetapi sungainya dalam dan arusnya deras.",
-      "Di dalam air, banyak buaya sedang berjemur. Kancil mendapat ide. \"Hai, Buaya! Raja hutan ingin tahu berapa jumlah kalian. Ayo berbaris dari tepi ke tepi supaya aku bisa menghitung!\"",
-      "Para buaya pun berbaris rapi. Kancil melompat dari punggung ke punggung sambil berhitung, \"Satu, dua, tiga, empat…\" Hap! Ia sampai di seberang dengan selamat.",
-      "Kancil tertawa lega. Hari itu ia belajar bahwa berpikir tenang bisa menolong kita keluar dari masalah. Tapi ingat, membohongi teman tetap bukan hal yang baik, ya."
-    ]
-  },
-  {
-    id: "alam", judul: "Mengenal Alam Semesta", kategori: "sains", umur: 7, favorit: true,
-    sinopsis: "Kenalan dengan Matahari, planet-planet, dan roket yang membawa manusia menjelajah luar angkasa.",
-    halaman: [
-      "Matahari adalah bintang yang paling dekat dengan Bumi. Cahayanya membuat siang menjadi terang dan hangat.",
-      "Bumi berputar seperti gasing. Saat tempat kita menghadap Matahari, terjadilah siang. Saat membelakanginya, terjadilah malam.",
-      "Ada delapan planet yang mengelilingi Matahari. Jupiter yang paling besar, sedangkan Merkurius yang paling dekat dengan Matahari.",
-      "Untuk menjelajah luar angkasa, manusia membuat roket. Siapa tahu, suatu hari kamu ikut terbang melihat bintang dari dekat!"
-    ]
-  },
-  {
-    id: "hewan", judul: "Dunia Hewan", kategori: "ensiklopedia", umur: 6, favorit: true,
-    sinopsis: "Gajah, jerapah, dan zebra punya keunikan masing-masing. Yuk, cari tahu apa saja!",
-    halaman: [
-      "Gajah adalah hewan darat terbesar. Belalainya bisa dipakai untuk minum, mengambil makanan, bahkan menyapa temannya.",
-      "Jerapah punya leher yang sangat panjang. Dengan leher itu, ia bisa memetik daun di pucuk pohon yang tinggi.",
-      "Tidak ada dua zebra yang belangnya sama persis. Belang zebra itu unik, seperti sidik jari kita.",
-      "Setiap hewan punya cara hidupnya sendiri. Yuk, sayangi hewan dan jaga rumah mereka di alam!"
-    ]
-  },
-  {
-    id: "timun", judul: "Timun Mas yang Berani", kategori: "dongeng", umur: 6, favorit: false,
-    sinopsis: "Dikejar raksasa, Timun Mas berlari sambil membawa empat bungkusan ajaib dari ibunya.",
-    halaman: [
-      "Di sebuah desa, hiduplah Mbok Sirni dan anak perempuannya, Timun Mas. Timun Mas lahir dari sebuah timun emas yang besar.",
-      "Suatu hari, raksasa datang ingin membawa Timun Mas pergi. Mbok Sirni memberinya empat bungkusan kecil berisi biji timun, jarum, garam, dan terasi.",
-      "Timun Mas berlari sekuat tenaga. Setiap kali raksasa mendekat, ia melempar satu bungkusan. Muncullah ladang timun, hutan bambu, lalu lautan luas!",
-      "Bungkusan terakhir berubah menjadi lautan lumpur yang menghentikan raksasa. Timun Mas pulang dan memeluk ibunya. Keberaniannya menyelamatkan mereka berdua."
-    ]
-  },
-  {
-    id: "hujan", judul: "Dari Mana Datangnya Hujan?", kategori: "sains", umur: 6, favorit: false,
-    sinopsis: "Perjalanan setetes air dari kolam, naik ke awan, lalu turun lagi sebagai hujan.",
-    halaman: [
-      "Saat matahari bersinar, air di laut, sungai, dan kolam pelan-pelan menguap naik ke langit.",
-      "Di atas sana udaranya dingin. Uap air berkumpul menjadi titik-titik kecil dan membentuk awan.",
-      "Semakin banyak titik air, awan menjadi berat dan gelap. Akhirnya, air jatuh kembali sebagai hujan.",
-      "Air hujan mengalir ke sungai dan laut, lalu naik lagi ke langit. Perjalanan ini disebut siklus air, dan terjadi terus-menerus."
-    ]
-  },
-  {
-    id: "serangga", judul: "Serangga di Kebun", kategori: "ensiklopedia", umur: 5, favorit: false,
-    sinopsis: "Kupu-kupu, lebah, dan semut ternyata punya tugas penting di kebun kita.",
-    halaman: [
-      "Serangga punya enam kaki dan tubuh yang terbagi tiga, yaitu kepala, dada, dan perut.",
-      "Kupu-kupu dulunya ulat. Ulat makan banyak daun, lalu membungkus diri menjadi kepompong, dan keluar sebagai kupu-kupu.",
-      "Lebah membantu bunga berbuah dengan membawa serbuk sari dari satu bunga ke bunga lain.",
-      "Semut bekerja sama membawa makanan ke sarangnya. Walau kecil, mereka bisa mengangkat benda yang jauh lebih berat dari tubuhnya."
-    ]
-  },
-  {
-    id: "kelinci", judul: "Kiko Ingin Bernyanyi", kategori: "cerita", umur: 4, favorit: false,
-    sinopsis: "Kiko si kelinci suka bernyanyi, tapi hanya kalau sedang sendirian. Bisakah ia berani tampil?",
-    halaman: [
-      "Kiko si kelinci suka bernyanyi, tetapi hanya kalau sedang sendirian di balik semak.",
-      "Suatu sore, burung-burung mendengar suaranya. \"Merdu sekali! Ayo ikut bernyanyi di pesta panen besok,\" ajak mereka.",
-      "Kiko gemetar. Ia takut suaranya sumbang. Sahabatnya, Tupai, berkata, \"Bernyanyilah seperti saat kamu sendirian. Aku ada di barisan depan.\"",
-      "Esok harinya, Kiko bernyanyi sambil menatap Tupai. Semua bertepuk tangan. Kiko tersenyum, ternyata berani itu bisa dilatih sedikit demi sedikit."
-    ]
-  },
-  {
-    id: "lampion", judul: "Lampion untuk Nenek", kategori: "cerita", umur: 4, favorit: false,
-    sinopsis: "Nenek tidak bisa datang ke festival lampion. Rara punya cara supaya festival datang ke rumah.",
-    halaman: [
-      "Nenek Rara tidak bisa ke lapangan untuk melihat festival lampion karena kakinya sedang sakit.",
-      "Rara punya ide. Ia mengumpulkan kertas warna-warni, lem, dan benang dari laci meja.",
-      "Sepanjang sore Rara melipat dan menempel. Jadilah tiga lampion kecil berbentuk bulan, bintang, dan ikan.",
-      "Malamnya, Rara menggantung lampion di teras. \"Festivalnya datang ke rumah kita, Nek!\" Nenek tertawa dan memeluk Rara erat-erat."
-    ]
-  }
-];
+/* Daftar buku asli diambil dari spreadsheet Divisi Jaringan (lihat SHEET_CSV_URL di js/main.js).
+   BUKU sengaja kosong. Halaman Beranda, Koleksi, dan baca mengisinya dari Sheet saat dibuka. */
+const BUKU = [];
 
 /* Sampul buku digambar dengan SVG, jadi tidak perlu file gambar terpisah. */
 function sampulSVG(id, judul) {
