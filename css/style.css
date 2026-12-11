@@ -230,9 +230,7 @@ main:focus { outline: none; }
 .chip--green { background: #DDF0D2; color: #2B6119; }
 .chip--gold  { background: #FCE7B0; color: #6E4A00; }
 .chip--rose  { background: #FADBD6; color: #8A3426; }
-/* ---------- Agenda ---------- */
-.panel--agenda { display: flex; flex-direction: column; }
-.agenda-mini { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+/* ---------- Kotak kosong (dipakai Beranda dan Koleksi) ---------- */
 .empty {
   flex: 1;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -242,25 +240,6 @@ main:focus { outline: none; }
 .empty svg { width: 120px; height: 120px; }
 .empty__title { font: 600 1.25rem/1.3 var(--font-head); }
 .empty__text { color: var(--ink-soft); max-width: 32ch; }
-.agenda-item {
-  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start;
-  background: var(--paper); border-radius: var(--r-md); padding: 14px;
-  border: 2px solid #F6E3C9;
-}
-.date-badge {
-  width: 64px; text-align: center; border-radius: 14px; overflow: hidden;
-  background: #fff; border: 2px solid #E9C9A0;
-}
-.date-badge__m { display: block; background: var(--orange-deep); color: #fff; font: 600 .8rem/1.8 var(--font-head); text-transform: uppercase; }
-.date-badge__d { display: block; font: 700 1.6rem/1.4 var(--font-head); color: var(--ink); }
-.agenda-item h3 { font-size: 1.12rem; font-weight: 600; margin-bottom: 4px; }
-.agenda-item__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .92rem; color: var(--ink-soft); }
-.agenda-item__meta span { display: inline-flex; align-items: center; gap: 4px; }
-.agenda-item__meta svg { width: 16px; height: 16px; color: var(--orange-deep); }
-.agenda-item__ket { margin-top: 6px; font-size: .95rem; }
-.agenda-item__del { margin-top: 8px; }
-.agenda-item--past { opacity: .8; }
-.agenda-mini .link-all { align-self: flex-start; }
 /* ---------- Halaman umum ---------- */
 .page { padding: 40px 0 0; }
 .page__head { margin-bottom: 24px; }
@@ -493,14 +472,12 @@ mark { background: #FFE08A; color: inherit; border-radius: 3px; padding: 0 2px; 
 [data-tema="gelap"] .panel,
 [data-tema="gelap"] .about-hero { background: #241B15; }
 [data-tema="gelap"] .book,
-[data-tema="gelap"] .agenda-item,
 [data-tema="gelap"] .card,
 [data-tema="gelap"] .reader__card { border-color: var(--sand-line); }
 [data-tema="gelap"] .book:hover { box-shadow: 0 10px 22px rgba(0, 0, 0, .4); }
 [data-tema="gelap"] .fav-btn { background: rgba(40, 31, 24, .95); color: #8A7868; }
 [data-tema="gelap"] .fav-btn[aria-pressed="true"],
 [data-tema="gelap"] .fav-toggle[aria-pressed="true"] svg { color: #FF6B73; }
-[data-tema="gelap"] .date-badge { background: var(--paper); border-color: #5A4530; }
 [data-tema="gelap"] .status--open { color: #9BD67A; }
 [data-tema="gelap"] .status--closed { color: #F2A396; }
 

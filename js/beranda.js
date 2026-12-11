@@ -1,7 +1,7 @@
 /* =========================================================
    RUBAKI · js/beranda.js (halaman Beranda)
    Isi: buku favorit, lanjut membaca, carousel hero.
-   Fungsi umum (kartuBuku, kartuAgenda, state, dst.) ada di js/main.js.
+   Fungsi umum (kartuBuku, state, dst.) ada di js/main.js.
    ========================================================= */
 
 /* ---------- Koleksi Buku Favorit: buku asli dari spreadsheet tim ----------

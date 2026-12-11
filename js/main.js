@@ -1,7 +1,7 @@
 /* =========================================================
    RUBAKI · js/main.js (dipakai semua halaman, punya CSS Global)
    Isi: penyimpanan lokal, toast, kartu buku, favorit,
-   dialog detail buku, agenda bersama, pencarian, tombol ke atas.
+   dialog detail buku, pencarian, tombol ke atas.
    Script halaman (beranda.js, koleksi.js, dst.) dimuat sesudah file ini,
    jadi semua fungsi di sini bisa langsung dipakai di sana.
    ========================================================= */
@@ -25,11 +25,8 @@ const simpan = {
 const state = {
   favorit: new Set(simpan.ambil("favorit", [])),
   progres: simpan.ambil("progres", {}),        // { idBuku: indeksHalaman }
-  terakhir: simpan.ambil("terakhir", null),    // id buku terakhir dibaca
-   /* data/agenda.js hanya dimuat di agenda.html; halaman lain tidak menyentuh agenda */
-  agenda: typeof agendaAwal === "function" ? (simpan.ambil("agenda", null) || agendaAwal()) : []
+  terakhir: simpan.ambil("terakhir", null)     // id buku terakhir dibaca
 };
-if (typeof agendaAwal === "function") simpan.taruh("agenda", state.agenda);
 const cariBuku = (id) => BUKU.find((b) => b.id === id);
 const hariIni = () => tanggalLokal(new Date());
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -210,51 +207,8 @@ function sinkronTombolFavModal(id) {
 
 $("#bmFav").addEventListener("click", () => bukuDibuka && toggleFavorit(bukuDibuka));
 
-/* =========================================================
-   Agenda bersama (dipakai Beranda, Agenda, dan pencarian)
-   ========================================================= */
+/* Nama bulan singkat, dipakai Beranda dan Event */
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-
-function urutAgenda() {
-  const h = hariIni();
-  const mendatang = state.agenda.filter((a) => a.tanggal >= h).sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
-  const lewat = state.agenda.filter((a) => a.tanggal < h).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-  return { mendatang, lewat };
-}
-
-function kartuAgenda(a, { bisaHapus = false, lewat = false } = {}) {
-  const [y, m, d] = a.tanggal.split("-").map(Number);
-  const tgl = new Date(y, m - 1, d);
-  const hariNama = tgl.toLocaleDateString("id-ID", { weekday: "long" });
-  return `
-    <article class="agenda-item ${lewat ? "agenda-item--past" : ""}">
-      <div class="date-badge" aria-hidden="true">
-        <span class="date-badge__m">${BULAN[m - 1]}</span>
-        <span class="date-badge__d">${d}</span>
-      </div>
-      <div>
-        <h3>${esc(a.judul)}</h3>
-        <div class="agenda-item__meta">
-          <span><svg aria-hidden="true"><use href="#i-cal"/></svg>${hariNama}, ${d} ${BULAN[m - 1]} ${y}</span>
-          <span><svg aria-hidden="true"><use href="#i-clock"/></svg>${a.jam.replace(":", ".")} WIB</span>
-          <span><svg aria-hidden="true"><use href="#i-pin"/></svg>${esc(a.tempat || "Ruang baca")}</span>
-        </div>
-        ${a.ket ? `<p class="agenda-item__ket">${esc(a.ket)}</p>` : ""}
-        ${bisaHapus ? `<button type="button" class="btn btn--ghost agenda-item__del" data-hapus="${a.id}"><svg aria-hidden="true"><use href="#i-trash"/></svg>Hapus</button>` : ""}
-      </div>
-    </article>`;
-}
-
-const ilustrasiKalender = `
-  <svg viewBox="0 0 200 200" aria-hidden="true">
-    <path d="M40 150 C20 130 26 100 46 104 C44 124 50 138 60 146Z" fill="#7DB653"/>
-    <rect x="44" y="44" width="124" height="116" rx="16" fill="#FFF8EE" stroke="#B5603A" stroke-width="6" transform="rotate(-6 106 102)"/>
-    <g transform="rotate(-6 106 102)">
-      <rect x="44" y="44" width="124" height="28" rx="14" fill="#E9761A"/>
-      <g stroke="#E8D3BC" stroke-width="3"><path d="M44 100h124M44 130h124M86 72v88M128 72v88"/></g>
-      <path d="m106 82 8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z" fill="#F5C030" stroke="#C98A00" stroke-width="3" stroke-linejoin="round"/>
-    </g>
-  </svg>`;
 
 /* =========================================================
    Pencarian cepat (tombol kaca pembesar atau tombol /)

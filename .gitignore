@@ -1,0 +1,8 @@
+# Pengaturan editor di laptop masing-masing
+.vscode/
+.idea/
+
+# File sampah sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
