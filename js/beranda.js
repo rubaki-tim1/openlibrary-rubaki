@@ -1,14 +1,14 @@
 /* =========================================================
    RUBAKI · js/beranda.js (halaman Beranda)
    Isi: buku favorit, lanjut membaca, carousel hero.
-   Fungsi umum (kartuBuku, kartuAgenda, state, dst.) ada di js/main.js.
+   Fungsi umum (kartuBuku, state, dst.) ada di js/main.js.
    ========================================================= */
 
 /* ---------- Koleksi Buku Favorit: buku asli dari spreadsheet tim ----------
    Spreadsheet tidak punya kolom favorit, jadi tiga buku dipilih dengan urutan:
    buku yang disimpan pengunjung ke favorit, lalu buku yang bisa dibaca langsung di RUBAKI,
    lalu buku yang punya sampul. Urutan di spreadsheet dipakai sebagai penentu terakhir, jadi pilihannya tetap.
-   Kalau spreadsheet gagal dimuat, Beranda memakai buku contoh di data/buku.js. */
+   Kalau spreadsheet gagal dimuat, Beranda menampilkan pesan dan tidak memakai buku contoh. */
 const JENJANG_BERANDA = {
   A: { umur: 5, ket: "Usia 0–7 tahun" }, B1: { umur: 6, ket: "Usia 6–7 tahun" }, B2: { umur: 7, ket: "Usia 7–8 tahun" },
   B3: { umur: 8, ket: "Usia 8–10 tahun" }, C: { umur: 10, ket: "Usia 10–13 tahun" },
@@ -39,7 +39,7 @@ async function muatBukuBeranda() {
 }
 
 function pilihFavorit() {
-  if (!bukuSheet) return BUKU.filter((b) => b.favorit && !b.dariSheet).slice(0, 3);
+  if (!bukuSheet) return [];
   const skor = (b) => (state.favorit.has(b.id) ? 4 : 0) + (b.halaman.length ? 2 : 0) + (b.sampul ? 1 : 0);
   return bukuSheet.map((b, i) => [skor(b), i, b]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map((x) => x[2]).slice(0, 3);
 }
@@ -122,7 +122,12 @@ function renderBeranda() {
   const wadah = $("#homeBooks");
   wadah.innerHTML = bukuSheet === undefined
     ? `<p class="muat-buku" role="status">Memuat koleksi buku…</p>`
-    : pilihFavorit().map(kartuBeranda).join("");
+    : bukuSheet === null
+      ? `<div class="empty" style="grid-column:1/-1">
+           <p class="empty__title">Koleksi belum bisa dimuat</p>
+           <p class="empty__text">Periksa koneksi internet, lalu muat ulang halaman ini.</p>
+         </div>`
+      : pilihFavorit().map(kartuBeranda).join("");
   renderLanjutBaca();
 }
 

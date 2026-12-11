@@ -8,7 +8,7 @@ Design System & UI Guidelines. Dokumen ini adalah pedoman utama tampilan dan pen
 
 ## 1. Identitas Website
 
-RUBAKI (Ruang Baca Kita) adalah website perpustakaan digital anak yang menyediakan katalog cerita dan bacaan edukatif berdasarkan kelompok usia dan kategori bacaan.
+RUBAKI (Ruang Baca Kita) adalah website perpustakaan digital anak yang menyediakan katalog cerita dan bacaan edukatif berdasarkan jenjang baca dan kategori bacaan.
 
 Konsep desain: **Classic Farm – Playful & Colorful**, yaitu suasana pedesaan yang hangat, maskot rubah, buku, dan elemen alam dengan warna-warna cerah.
 
@@ -262,11 +262,11 @@ Katalog adalah fitur utama RUBAKI. Kartu dibungkus `.grid-buku`.
 1. Sampul buku
 2. Judul
 3. Nama penulis
-4. Rentang usia (badge)
+4. Jenjang baca (badge)
 5. Kategori (badge)
 6. Tombol untuk melihat detail
 
-**Versi ringkas (Beranda):** sampul, judul, badge kategori, tombol panah. Penulis dan usia boleh ditiadakan.
+**Versi ringkas (Beranda):** sampul, judul, badge kategori, tombol panah. Penulis dan jenjang boleh ditiadakan.
 
 Aturan desain:
 - Class: `kartu-buku`, `kartu-sampul`, `kartu-judul`, `kartu-penulis`, `kartu-bawah`.
@@ -284,7 +284,7 @@ Warna badge kategori:
 | Cerita Sehari-hari | `badge badge-oranye` |
 | Sains, Alam, dan Pengetahuan | `badge badge-hijau` |
 
-Badge usia memakai `badge badge-usia` (latar putih, garis tepi Blue 2 px, teks Dark Brown) supaya berbeda dari badge Dongeng. Teks badge selalu Dark Brown.
+Badge jenjang memakai `badge badge-usia` (latar putih, garis tepi Blue 2 px, teks Dark Brown) supaya berbeda dari badge Dongeng. Teks badge selalu Dark Brown.
 
 Contoh:
 ```html
@@ -307,10 +307,10 @@ Contoh:
 ```
 
 **Filter katalog** (wajib, class `filter` dan `filter-pilihan`):
-- Filter usia: Anak (3–8 tahun), Anak Besar (9–12 tahun), Remaja (13–17 tahun).
+- Filter jenjang baca: A (usia 0–7 tahun), B1 (6–7 tahun), B2 (7–8 tahun), B3 (8–10 tahun), C (10–13 tahun).
 - Filter kategori: Dongeng, Cerita Rakyat, Cerita Sehari-hari, Sains/Alam/Pengetahuan.
-- Pengguna bisa memilih usia dan kategori sekaligus. Hasil menyesuaikan filter.
-- Hasil pencarian judul bekerja **bersamaan** dengan filter usia dan kategori.
+- Pengguna bisa memilih jenjang dan kategori sekaligus. Hasil menyesuaikan filter.
+- Hasil pencarian judul bekerja **bersamaan** dengan filter jenjang dan kategori.
 - Wajib ada tombol **Atur Ulang** untuk menghapus filter.
 - Tombol filter wajib berupa `<button type="button" class="filter-pilihan" aria-pressed="false">`. Saat aktif, `aria-pressed` menjadi `"true"`.
 - Gaya aktif (latar oranye, teks Dark Brown, dan tanda centang, bukan hanya warna) berlaku untuk `.filter-pilihan.aktif` dan `.filter-pilihan[aria-pressed="true"]`.
@@ -326,7 +326,7 @@ Contoh:
 
 ## 10. Halaman Detail Buku
 
-Informasi wajib: sampul, judul, penulis, ilustrator (jika ada), rentang usia, bahasa, kategori, abstrak/ringkasan, sumber asli, informasi lisensi, tautan sumber asli.
+Informasi wajib: sampul, judul, penulis, ilustrator (jika ada), jenjang baca, bahasa, kategori, abstrak/ringkasan, sumber asli, informasi lisensi, tautan sumber asli.
 
 Tombol utama: **"Baca di Sumber Asli"** (`tombol`, Orange). Tombol mengarah ke sumber asli, **bukan** menyediakan salinan cerita di website. Buka di tab baru (`target="_blank" rel="noopener"`).
 
@@ -353,7 +353,7 @@ Katalog hanya memakai status Prioritas dan Perlu Cek. Informasi lisensi harus se
 
 ## 12. Halaman Panduan Orang Tua dan Guru
 
-Isi: penjelasan RUBAKI, panduan memilih bacaan sesuai usia, penjelasan kategori, cara memakai filter, cara membaca detail buku, penjelasan sumber dan lisensi.
+Isi: penjelasan RUBAKI, panduan memilih bacaan sesuai jenjang baca, penjelasan kategori, cara memakai filter, cara membaca detail buku, penjelasan sumber dan lisensi.
 
 Desain: bahasa sederhana dan informatif, susun dalam beberapa section/card (`.kartu`), pakai ikon pendukung, utamakan keterbacaan.
 
@@ -463,7 +463,7 @@ RUBAKI mengutamakan privasi anak:
 **Dibuat:**
 1. Website responsif
 2. Katalog buku berbentuk card
-3. Filter usia dan kategori
+3. Filter jenjang dan kategori
 4. Pencarian judul
 5. Halaman detail buku
 6. Abstrak/ringkasan bacaan
@@ -495,14 +495,14 @@ Struktur data sama di katalog dan halaman detail.
 | Judul | `judul` | Nama buku/cerita |
 | Penulis | `penulis` | Nama penulis |
 | Ilustrator | `ilustrator` | Boleh kosong |
-| Usia | `usia` | `anak`, `anak-besar`, atau `remaja` |
+| Jenjang | `jenjang` | `A`, `B1`, `B2`, `B3`, atau `C` |
 | Bahasa | `bahasa` | Bahasa yang digunakan |
 | Kategori | `kategori` | `dongeng`, `cerita-rakyat`, `cerita-sehari-hari`, atau `sains-alam-pengetahuan` |
 | Abstrak | `abstrak` | Ringkasan isi |
 | Sumber | `sumber` | Asal konten |
 | Lisensi | `lisensi` | Informasi lisensi |
 | Tautan | `tautan` | URL ke sumber asli |
-| Sampul | `sampul` | Path gambar sampul |
+| Sampul | `sampul` | Link gambar sampul (bukan gambar yang ditempel di sel Sheet) |
 
 Jika ilustrator kosong, bagian itu tidak ditampilkan.
 
@@ -571,7 +571,7 @@ Butuh gaya yang belum ada? Buat di file CSS halamanmu sendiri memakai variabel w
 2. Pakai Fredoka dan Nunito.
 3. Pakai navbar dan footer yang seragam.
 4. Pakai desain tombol dan card sesuai pedoman.
-5. Terapkan filter usia dan kategori sesuai ketentuan.
+5. Terapkan filter jenjang dan kategori sesuai ketentuan.
 6. Pastikan metadata buku seragam.
 7. Tampilkan sumber dan lisensi dengan jelas.
 8. Terapkan aksesibilitas dan privasi.

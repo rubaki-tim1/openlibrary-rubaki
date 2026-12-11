@@ -1,7 +1,7 @@
 /* =========================================================
    RUBAKI · js/main.js (dipakai semua halaman, punya CSS Global)
    Isi: penyimpanan lokal, toast, kartu buku, favorit,
-   dialog detail buku, agenda bersama, pencarian, tombol ke atas.
+   dialog detail buku, pencarian, tombol ke atas.
    Script halaman (beranda.js, koleksi.js, dst.) dimuat sesudah file ini,
    jadi semua fungsi di sini bisa langsung dipakai di sana.
    ========================================================= */
@@ -25,11 +25,8 @@ const simpan = {
 const state = {
   favorit: new Set(simpan.ambil("favorit", [])),
   progres: simpan.ambil("progres", {}),        // { idBuku: indeksHalaman }
-  terakhir: simpan.ambil("terakhir", null),    // id buku terakhir dibaca
-   /* data/agenda.js hanya dimuat di agenda.html; halaman lain tidak menyentuh agenda */
-  agenda: typeof agendaAwal === "function" ? (simpan.ambil("agenda", null) || agendaAwal()) : []
+  terakhir: simpan.ambil("terakhir", null)     // id buku terakhir dibaca
 };
-if (typeof agendaAwal === "function") simpan.taruh("agenda", state.agenda);
 const cariBuku = (id) => BUKU.find((b) => b.id === id);
 const hariIni = () => tanggalLokal(new Date());
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -113,6 +110,44 @@ async function muatHalamanSheet() {
   }
 }
 
+/* Seluruh koleksi dari spreadsheet, dimuat sekali lalu disimpan selama tab terbuka.
+   Dipakai pencarian di navbar, jadi halaman yang tidak memuat Sheet sendiri (Event, Panduan,
+   Tentang, Kontributor) tetap bisa mencari buku asli. */
+let janjiKoleksi = null;
+let koleksiSheet = null;
+function muatKoleksiSheet() {
+  if (!janjiKoleksi) {
+    janjiKoleksi = Promise.all([fetch(SHEET_CSV_URL), muatHalamanSheet()])
+      .then(async ([res, halaman]) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        koleksiSheet = csvKeObjek(await res.text()).filter((r) => r.id && r.judul).map((r) => ({
+          ...r,
+          jenjang: (r.jenjang || "").toUpperCase(),
+          sinopsis: r.abstrak || "",
+          halaman: halaman[r.id] || [],
+          dariSheet: true
+        }));
+        return koleksiSheet;
+      })
+      .catch((err) => { janjiKoleksi = null; throw err; });
+  }
+  return janjiKoleksi;
+}
+
+/* Label kategori untuk slug dari Sheet yang belum terdaftar di KATEGORI, misalnya "cerita-rakyat" jadi "Cerita Rakyat" */
+function infoKategori(slug) {
+  if (KATEGORI[slug]) return KATEGORI[slug];
+  const label = String(slug || "Lainnya").split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+  return { label, cls: "chip--blue" };
+}
+
+/* Sampul dari link di Sheet, atau gambar cadangan kalau kolom sampul kosong */
+function sampulBuku(b) {
+  return b.sampul
+    ? `<img src="${esc(b.sampul)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`
+    : sampulSVG(b.id, b.judul);
+}
+
 /* Halaman bisa mendaftarkan fungsi gambar ulang di sini.
    Dipanggil setiap kali favorit berubah, misalnya supaya ikon hati di grid ikut berganti. */
 const RUBAKI = { saatFavoritBerubah: null };
@@ -131,7 +166,7 @@ function toast(pesan) {
    Kartu buku (dipakai Beranda dan Koleksi)
    ========================================================= */
 function kartuBuku(b) {
-  const kat = KATEGORI[b.kategori];
+  const kat = infoKategori(b.kategori);
   const fav = state.favorit.has(b.id);
   const hal = state.progres[b.id];
   /* bar progres membaca: halaman terakhir yang dibuka dibagi jumlah halaman.
@@ -186,16 +221,28 @@ function bukaDetail(id) {
   const b = cariBuku(id);
   if (!b) return;
   bukuDibuka = id;
-  const kat = KATEGORI[b.kategori];
-  $("#bmCover").innerHTML = sampulSVG(b.id, b.judul);
+  const kat = infoKategori(b.kategori);
+  const jumlahHal = (b.halaman || []).length;
+  $("#bmCover").innerHTML = sampulBuku(b);
   $("#bmCat").className = "chip " + kat.cls;
   $("#bmCat").textContent = kat.label;
   $("#bmTitle").textContent = b.judul;
-  $("#bmMeta").textContent = `Untuk usia ${b.umur} tahun ke atas · ${b.halaman.length} halaman`;
-  $("#bmSyn").textContent = b.sinopsis;
-  const hal = state.progres[id];
-  $("#bmRead").textContent = hal !== undefined && hal < b.halaman.length ? `Lanjut Halaman ${hal + 1}` : "Baca Sekarang";
-  $("#bmRead").href = linkBaca(id);
+  $("#bmMeta").textContent = [b.jenjang ? `Jenjang ${b.jenjang}` : "", b.penulis || "", jumlahHal ? `${jumlahHal} halaman` : ""].filter(Boolean).join(" · ");
+  $("#bmSyn").textContent = b.sinopsis || b.abstrak || "";
+  const baca = $("#bmRead");
+  if (!jumlahHal && b.tautan) {
+    /* buku yang belum diketik di sheet Halaman dibaca di situs sumber aslinya */
+    baca.href = b.tautan;
+    baca.target = "_blank";
+    baca.rel = "noopener noreferrer";
+    baca.textContent = "Baca di Sumber Asli";
+  } else {
+    const hal = state.progres[id];
+    baca.removeAttribute("target");
+    baca.removeAttribute("rel");
+    baca.href = linkBaca(id);
+    baca.textContent = hal !== undefined && hal > 0 && hal < jumlahHal ? `Lanjut Halaman ${hal + 1}` : "Baca Sekarang";
+  }
   sinkronTombolFavModal(id);
   modalBuku.showModal();
 }
@@ -210,51 +257,8 @@ function sinkronTombolFavModal(id) {
 
 $("#bmFav").addEventListener("click", () => bukuDibuka && toggleFavorit(bukuDibuka));
 
-/* =========================================================
-   Agenda bersama (dipakai Beranda, Agenda, dan pencarian)
-   ========================================================= */
+/* Nama bulan singkat, dipakai Beranda dan Event */
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-
-function urutAgenda() {
-  const h = hariIni();
-  const mendatang = state.agenda.filter((a) => a.tanggal >= h).sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
-  const lewat = state.agenda.filter((a) => a.tanggal < h).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-  return { mendatang, lewat };
-}
-
-function kartuAgenda(a, { bisaHapus = false, lewat = false } = {}) {
-  const [y, m, d] = a.tanggal.split("-").map(Number);
-  const tgl = new Date(y, m - 1, d);
-  const hariNama = tgl.toLocaleDateString("id-ID", { weekday: "long" });
-  return `
-    <article class="agenda-item ${lewat ? "agenda-item--past" : ""}">
-      <div class="date-badge" aria-hidden="true">
-        <span class="date-badge__m">${BULAN[m - 1]}</span>
-        <span class="date-badge__d">${d}</span>
-      </div>
-      <div>
-        <h3>${esc(a.judul)}</h3>
-        <div class="agenda-item__meta">
-          <span><svg aria-hidden="true"><use href="#i-cal"/></svg>${hariNama}, ${d} ${BULAN[m - 1]} ${y}</span>
-          <span><svg aria-hidden="true"><use href="#i-clock"/></svg>${a.jam.replace(":", ".")} WIB</span>
-          <span><svg aria-hidden="true"><use href="#i-pin"/></svg>${esc(a.tempat || "Ruang baca")}</span>
-        </div>
-        ${a.ket ? `<p class="agenda-item__ket">${esc(a.ket)}</p>` : ""}
-        ${bisaHapus ? `<button type="button" class="btn btn--ghost agenda-item__del" data-hapus="${a.id}"><svg aria-hidden="true"><use href="#i-trash"/></svg>Hapus</button>` : ""}
-      </div>
-    </article>`;
-}
-
-const ilustrasiKalender = `
-  <svg viewBox="0 0 200 200" aria-hidden="true">
-    <path d="M40 150 C20 130 26 100 46 104 C44 124 50 138 60 146Z" fill="#7DB653"/>
-    <rect x="44" y="44" width="124" height="116" rx="16" fill="#FFF8EE" stroke="#B5603A" stroke-width="6" transform="rotate(-6 106 102)"/>
-    <g transform="rotate(-6 106 102)">
-      <rect x="44" y="44" width="124" height="28" rx="14" fill="#E9761A"/>
-      <g stroke="#E8D3BC" stroke-width="3"><path d="M44 100h124M44 130h124M86 72v88M128 72v88"/></g>
-      <path d="m106 82 8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z" fill="#F5C030" stroke="#C98A00" stroke-width="3" stroke-linejoin="round"/>
-    </g>
-  </svg>`;
 
 /* =========================================================
    Pencarian cepat (tombol kaca pembesar atau tombol /)
@@ -274,25 +278,33 @@ function renderCari() {
   const q = inputCari.value.trim().toLowerCase();
   const box = $("#searchResults");
   if (!q) {
-    box.innerHTML = `<p class="sr-empty">Ketik judul buku atau topik seperti <strong>planet</strong>.</p>`;
+    box.innerHTML = `<p class="sr-empty">Ketik judul buku, penulis, atau kategori seperti <strong>dongeng</strong>.</p>`;
     return;
   }
-  const buku = BUKU.filter((b) => (b.judul + " " + b.sinopsis + " " + KATEGORI[b.kategori].label).toLowerCase().includes(q));
+  if (!koleksiSheet) {
+    box.innerHTML = janjiKoleksi
+      ? `<p class="sr-empty">Sedang memuat koleksi…</p>`
+      : `<p class="sr-empty">Koleksi belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.</p>`;
+    return;
+  }
+  const buku = koleksiSheet.filter((b) =>
+    [b.judul, b.penulis, b.sinopsis, infoKategori(b.kategori).label].join(" ").toLowerCase().includes(q));
 
   if (!buku.length) {
     box.innerHTML = `<p class="sr-empty">Tidak ada hasil untuk "<strong>${esc(q)}</strong>". Coba kata yang lebih pendek.</p>`;
     return;
   }
   box.innerHTML = `<h3>Buku</h3>` + buku.map((b) => `
-      <button type="button" class="sr-item" data-sr-buku="${b.id}">
-        <span class="sr-item__thumb" aria-hidden="true">${sampulSVG(b.id, b.judul)}</span>
-        <span><span class="sr-item__title">${tandai(b.judul, q)}</span><br><span class="sr-item__sub">${KATEGORI[b.kategori].label} · usia ${b.umur}+</span></span>
+      <button type="button" class="sr-item" data-sr-buku="${esc(b.id)}">
+        <span class="sr-item__thumb" aria-hidden="true">${sampulBuku(b)}</span>
+        <span><span class="sr-item__title">${tandai(b.judul, q)}</span><br><span class="sr-item__sub">${esc(infoKategori(b.kategori).label)}${b.jenjang ? " · Jenjang " + esc(b.jenjang) : ""}</span></span>
       </button>`).join("");
 }
 
 function bukaCari() {
   inputCari.value = "";
   renderCari();
+  if (!koleksiSheet) muatKoleksiSheet().then(renderCari, renderCari);
   modalCari.showModal();
   inputCari.focus();
 }
@@ -320,7 +332,13 @@ document.addEventListener("click", (e) => {
   if (t.dataset.fav) toggleFavorit(t.dataset.fav);
   else if (t.dataset.detail) bukaDetail(t.dataset.detail);
   else if (t.hasAttribute("data-close")) t.closest("dialog").close();
-  else if (t.dataset.srBuku) { modalCari.close(); bukaDetail(t.dataset.srBuku); }
+  else if (t.dataset.srBuku) {
+    const id = t.dataset.srBuku;
+    const dariSheet = (koleksiSheet || []).find((b) => b.id === id);
+    if (dariSheet && !cariBuku(id)) BUKU.push(dariSheet);
+    modalCari.close();
+    bukaDetail(id);
+  }
 });
 
 /* Klik di luar kotak dialog menutup dialog */
