@@ -43,6 +43,10 @@ function labelKategori(slug) {
 }
 
 /* ---------- Isi tiap halaman ---------- */
+/* Buku yang halaman sambutannya memakai banner baru (img/sambutan-baca.jpg).
+   Tambahkan id buku lain di sini kalau banner mau dipakai juga. */
+const BUKU_BANNER_SAMBUTAN = ["aku-sayang-ibu"];
+
 function gambarSampul(b) {
   return b.sampul
     ? `<img src="${esc(b.sampul)}" alt="Sampul ${esc(b.judul)}">`
@@ -52,8 +56,13 @@ function gambarSampul(b) {
 function htmlIsi(item) {
   const b = bukuIni;
   if (item.jenis === "sambutan") {
+    // Percobaan: banner sambutan baru baru dipasang di buku tertentu dulu
+    const pakaiBanner = BUKU_BANNER_SAMBUTAN.includes(b.id);
+    const isiSambut = pakaiBanner
+      ? `<div class="flip__gambar flip__sambut flip__sambut--banner"><img src="img/sambutan-baca.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></div>`
+      : `<div class="flip__gambar flip__sambut">RUBAKI<br>Ruang Baca Kita</div>`;
     return { teksSaja: false, html: `
-      <div class="flip__gambar flip__sambut">RUBAKI<br>Ruang Baca Kita</div>
+      ${isiSambut}
       <p class="flip__teks">Selamat membaca!</p>` };
   }
   if (item.jenis === "sampul") {

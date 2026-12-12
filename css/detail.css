@@ -50,7 +50,9 @@
 .flip__hal--teks-saja .flip__teks { max-height: none; margin: auto 0; font-size: var(--reader-size, 1.3rem); line-height: 1.6; }
 .flip__kecil { display: block; color: #8A6B4E; font-size: .85rem; margin-top: 2px; }
 .flip__nomor { position: absolute; right: 16px; bottom: 8px; font: 600 .82rem var(--font-head); color: #8A6B4E; }
+/* halaman sambutan: banner RUBAKI, langit di atas dan rumput di bawah menyambung warna banner */
 .flip__sambut { background: var(--orange-deep); color: #fff; font: 700 1.3rem/1.4 var(--font-head); }
+.flip__sambut--banner { background: linear-gradient(#AFDEF2 0 50%, #90BB59 50% 100%); }
 .flip__tamat { background: #24402A; color: #DFF3D2; font: 700 1.25rem/1.5 var(--font-head); padding: 20px; }
 .flip__tamat .bm__actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; position: relative; }
 
