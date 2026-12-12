@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keamanan: daftar sumber yang boleh dimuat halaman ini (Content Security Policy).
+       GitHub Pages tidak bisa mengirim header keamanan, jadi aturannya ditaruh lewat tag meta.
+       'unsafe-inline' dan 'unsafe-eval' masih perlu karena tiap halaman punya script inline
+       dan js/navigasi.js menjalankan script halaman tujuan dengan new Function.
+       Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Kontributor · RUBAKI</title>
   <meta name="description" content="Tim di balik RUBAKI (Ruang Baca Kita), mini project open library Tim 1 IPII UIN Sunan Gunung Djati Bandung.">
   <!-- Info untuk mesin pencari dan pratinjau tautan -->
@@ -768,8 +775,8 @@ var WARNA_HOODIE = {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/musik.js?v=6" defer></script>
-  <script src="data/buku.js" defer></script>
-  <script src="js/main.js?v=3" defer></script>
+  <script src="data/buku.js?v=2" defer></script>
+  <script src="js/main.js?v=4" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
   <script src="js/kontributor.js?v=2" defer></script>
 </body>

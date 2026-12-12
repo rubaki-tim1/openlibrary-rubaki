@@ -81,14 +81,32 @@ function parseCSV(text) {
   return rows;
 }
 
-/* Ubah teks CSV jadi daftar objek berdasarkan baris judul kolom. */
+/* ---------- Penyaring link dari spreadsheet ----------
+   Kolom berisi alamat (tautan, sampul, gambar) hanya dipakai kalau alamatnya http/https
+   atau path di situs ini. Isian lain, misalnya "javascript:...", dikosongkan supaya
+   tidak pernah jadi link yang menjalankan skrip saat diklik. */
+const KOLOM_LINK = ["tautan", "sampul", "gambar"];
+function urlAman(alamat) {
+  const s = String(alamat || "").trim();
+  if (!s) return "";
+  try {
+    const protokol = new URL(s, location.href).protocol;
+    return protokol === "https:" || protokol === "http:" ? s : "";
+  } catch { return ""; }
+}
+function saringLink(baris) {
+  KOLOM_LINK.forEach((k) => { if (k in baris) baris[k] = urlAman(baris[k]); });
+  return baris;
+}
+
+/* Ubah teks CSV jadi daftar objek berdasarkan baris judul kolom (kolom link ikut disaring). */
 function csvKeObjek(teks) {
   const rows = parseCSV(teks);
   if (!rows.length) return [];
   const keys = rows[0].map((k) => k.trim());
   return rows.slice(1)
     .filter((r) => r.some((c) => c.trim() !== ""))
-    .map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? "").trim()])));
+    .map((r) => saringLink(Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? "").trim()]))));
 }
 
 /* Ambil isi halaman semua buku dari sheet "Halaman".
@@ -188,8 +206,8 @@ function kartuBuku(b) {
   return `
     <article class="book">
       <div class="book__media">
-        <button type="button" class="book__cover" data-detail="${b.id}" aria-label="Lihat detail ${esc(b.judul)}">${sampulSVG(b.id, b.judul)}</button>
-        <button type="button" class="fav-btn" data-fav="${b.id}" aria-pressed="${fav}" aria-label="${fav ? "Hapus" : "Simpan"} ${esc(b.judul)} ${fav ? "dari" : "ke"} favorit">
+        <button type="button" class="book__cover" data-detail="${esc(b.id)}" aria-label="Lihat detail ${esc(b.judul)}">${sampulSVG(b.id, b.judul)}</button>
+        <button type="button" class="fav-btn" data-fav="${esc(b.id)}" aria-pressed="${fav}" aria-label="${fav ? "Hapus" : "Simpan"} ${esc(b.judul)} ${fav ? "dari" : "ke"} favorit">
           <svg aria-hidden="true"><use href="#i-heart"/></svg>
         </button>
       </div>
@@ -197,7 +215,7 @@ function kartuBuku(b) {
       ${progres}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
-        <button type="button" class="book__open" data-detail="${b.id}" aria-label="Buka detail ${esc(b.judul)}">
+        <button type="button" class="book__open" data-detail="${esc(b.id)}" aria-label="Buka detail ${esc(b.judul)}">
           <svg aria-hidden="true"><use href="#i-arrow"/></svg>
         </button>
       </div>

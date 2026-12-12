@@ -68,7 +68,7 @@ function sampulPolos(b) {
     <path d="M0 300 C80 262 190 270 300 290 V400 H0Z" fill="${bukit1}"/>
     <path d="M0 345 C110 318 210 330 300 336 V400 H0Z" fill="${bukit2}"/>
     <rect x="0" y="0" width="14" height="400" fill="#000" opacity=".12"/>
-    <text x="150" y="70" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="${tinta}" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${pecahJudul(esc(b.judul))}</text>
+    <text x="150" y="70" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="${tinta}" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${pecahJudul(b.judul)}</text>
   </svg>`;
 }
 
@@ -156,7 +156,7 @@ function infoBukuTerakhir() {
 
 function sampulTerakhir(t) {
   if (t.sampul) return `<img src="${esc(t.sampul)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
-  return t.contoh ? sampulSVG(t.id, esc(t.judul)) : sampulPolos({ id: t.id, judul: t.judul });
+  return t.contoh ? sampulSVG(t.id, t.judul) : sampulPolos({ id: t.id, judul: t.judul });
 }
 
 /* Saran: buku yang bisa dibaca di RUBAKI dan belum tamat, kategori yang sama didahulukan */
@@ -171,7 +171,7 @@ function saranBuku(kecuali, kategori, n) {
 }
 
 function kartuSaran(b) {
-  const sampul = b.dariSheet ? sampulBeranda(b) : sampulSVG(b.id, esc(b.judul));
+  const sampul = b.dariSheet ? sampulBeranda(b) : sampulSVG(b.id, b.judul);
   const t = b.dariSheet ? tujuanBaca(b) : { href: linkBaca(b.id), luar: false };
   return `<a class="saran" href="${esc(t.href)}"${atributLuar(t)}><span class="saran__sampul" aria-hidden="true">${sampul}</span><span class="saran__judul">${esc(b.judul)}</span></a>`;
 }
@@ -195,7 +195,7 @@ function renderLanjutBaca() {
     bar.hidden = true;
     aksi.innerHTML = `<a class="btn btn--primary" href="koleksi.html">Pilih Buku${panah}</a>`;
     tampilSaran(usul.slice(0, 2), "Atau coba ini:");
-    sampul.innerHTML = usul[0] ? (usul[0].dariSheet ? sampulBeranda(usul[0]) : sampulSVG(usul[0].id, esc(usul[0].judul))) : "";
+    sampul.innerHTML = usul[0] ? (usul[0].dariSheet ? sampulBeranda(usul[0]) : sampulSVG(usul[0].id, usul[0].judul)) : "";
     return;
   }
 
@@ -600,7 +600,7 @@ function renderSorotanFavorit() {
   };
   const latarGambar = (b) => {
     if (b.sampul) return `url("${b.sampul.replace(/"/g, "%22")}")`;
-    let svg = b.dariSheet ? sampulPolos(b) : sampulSVG(b.id, esc(b.judul));
+    let svg = b.dariSheet ? sampulPolos(b) : sampulSVG(b.id, b.judul);
     if (!svg.includes("xmlns")) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   };

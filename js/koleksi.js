@@ -79,6 +79,7 @@ function csvKeBuku(csvText) {
     keys.forEach((k, idx) => {
       if (k) item[k] = (cells[idx] ?? "").trim();
     });
+    saringLink(item);   // tautan/sampul hanya http(s), lihat main.js
 
     if (!item.id || !item.judul) continue;
 
