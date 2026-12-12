@@ -40,7 +40,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=15">
-  <link rel="stylesheet" href="css/tentang.css">
+  <link rel="stylesheet" href="css/tentang.css?v=3">
 </head>
 <body data-halaman="tentang">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -93,6 +93,14 @@
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+      <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><circle cx="6" cy="10.5" r="2.2"/><circle cx="9.5" cy="6.8" r="2.2"/><circle cx="14.5" cy="6.8" r="2.2"/><circle cx="18" cy="10.5" r="2.2"/></g></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 3a2 2 0 0 1 2 2v1h4a1 1 0 0 1 1 1v4h1a2 2 0 1 1 0 4h-1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 1 0-4 0v1H4a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H3V7a1 1 0 0 1 1-1h4V5a2 2 0 0 1 2-2z" fill="currentColor"/></symbol>
+      <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#fff"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.6 5.5c2 1.7 3 4 3 6.5s-1 4.8-3 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
 
@@ -125,65 +133,217 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- ===== ISI HALAMAN TENTANG (bagian yang boleh kamu ubah) ===== -->
-    <section class="halaman" aria-labelledby="ttg-title">
-      <div class="wrap page">
-        <div class="about-hero">
-          <button type="button" class="about-hero__fox rubah-sapa" data-rubah="lambai" data-balon="atas" data-ucapan="Kenalan yuk!" data-suara="audio/rubah-kenalan.mp3" aria-label="Sapa si rubah"></button>
-          <div>
-            <h1 class="plank plank--lg" id="ttg-title"><svg aria-hidden="true"><use href="#i-info"/></svg>Tentang RUBAKI</h1>
-            <p class="about-hero__text">RUBAKI singkatan dari <strong>Ruang Baca Kita</strong>. Ruang baca ini dibuat supaya anak-anak punya tempat yang nyaman untuk membaca, mendengar dongeng, dan bertanya tentang apa saja. Maskotnya rubah kecil yang tidak pernah lepas dari buku, karena RUBAKI juga terdengar seperti <em>rubah</em>.</p>
-          </div>
+    <!-- jejak baca: bab yang sedang dibaca -->
+    <nav class="rel" id="rel" aria-label="Bab di halaman ini">
+      <a href="#bab-kenal" data-bab="kenal"><span>Kenalan</span></a>
+      <a href="#bab-cerita" data-bab="cerita"><span>Cerita</span></a>
+      <a href="#bab-nilai" data-bab="nilai"><span>Nilai</span></a>
+      <a href="#bab-maskot" data-bab="maskot"><span>Maskot</span></a>
+      <a href="#bab-tim" data-bab="tim"><span>Tim</span></a>
+      <a href="#bab-mulai" data-bab="mulai"><span>Mulai</span></a>
+    </nav>
+    <div class="bilah" aria-hidden="true"><span id="bilah"></span></div>
+
+    <!-- ============ 1. PENGENALAN ============ -->
+    <section class="bab buka" id="bab-kenal" data-bab-isi="kenal" aria-labelledby="ttg-title">
+      <svg class="langit" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g class="matahari" data-parallax=".08"><circle cx="1180" cy="120" r="54"/><circle class="bulan-potong" cx="1204" cy="104" r="48"/></g>
+        <g class="bintang"><circle cx="160" cy="70" r="2.4"/><circle cx="420" cy="40" r="1.8"/><circle cx="700" cy="90" r="2.2"/><circle cx="980" cy="50" r="1.6"/><circle cx="1320" cy="230" r="2"/><circle cx="560" cy="170" r="1.5"/><circle cx="260" cy="200" r="1.7"/></g>
+        <g class="awan" data-parallax=".22"><ellipse cx="220" cy="130" rx="96" ry="28"/><ellipse cx="290" cy="112" rx="64" ry="30"/><ellipse cx="860" cy="80" rx="80" ry="22"/><ellipse cx="920" cy="66" rx="54" ry="24"/></g>
+        <path class="bukit bukit--jauh" data-parallax=".12" d="M0 380 C220 300 420 330 640 370 C860 410 1080 300 1440 340 V560 H0Z"/>
+        <g class="pohon" data-parallax=".12"><rect x="1050" y="300" width="10" height="44" rx="4"/><circle cx="1055" cy="290" r="30"/><rect x="190" y="318" width="9" height="40" rx="4"/><circle cx="194" cy="310" r="24"/></g>
+        <path class="bukit bukit--dekat" d="M0 450 C280 400 520 430 760 452 C980 472 1180 420 1440 432 V560 H0Z"/>
+      </svg>
+      <div class="wrap buka__isi">
+        <div class="buka__teks">
+          <h1 class="plank plank--lg" id="ttg-title" data-gerak="papan"><svg aria-hidden="true"><use href="#i-info"/></svg>Tentang RUBAKI</h1>
+          <p class="buka__besar" data-gerak="naik">Halo! Ini <b>Ruang Baca Kita</b>.</p>
+          <p class="buka__lead" data-gerak="naik">Ruang baca online tempat anak dan remaja membaca cerita bergambar, gratis dan aman, langsung dari browser.</p>
+          <ul class="fakta" data-gerak-grup aria-label="RUBAKI singkatnya">
+            <li data-gerak="pop"><svg aria-hidden="true"><use href="#i-book"/></svg>Cerita berlisensi terbuka</li>
+            <li data-gerak="pop"><svg aria-hidden="true"><use href="#i-star"/></svg>Jenjang A sampai C</li>
+            <li data-gerak="pop"><svg aria-hidden="true"><use href="#i-heart"/></svg>Tanpa iklan, tanpa akun</li>
+          </ul>
         </div>
+        <span class="buka__fox" data-maskot data-gerak="lompat"></span>
+      </div>
+      <a class="gulir" href="#siapa" data-gerak="naik"><svg aria-hidden="true"><use href="#i-paw"/></svg>Gulir untuk mengikuti ceritanya</a>
+    </section>
 
-        <div class="about-grid">
-          <section class="card" aria-labelledby="cara-title">
-            <h2 id="cara-title" class="card__title"><svg aria-hidden="true"><use href="#i-book"/></svg>Cara membaca di RUBAKI</h2>
-            <ol class="rules">
-              <li>Buka halaman <a href="koleksi.html">Koleksi</a> dan pilih buku yang menarik.</li>
-              <li>Kalau perlu, saring buku dengan filter kategori atau jenjang A, B1, B2, B3, dan C.</li>
-              <li>Klik bukunya, lalu tekan <strong>Baca Sekarang</strong>. Ceritanya terbuka langsung di browser.</li>
-              <li>Suka ceritanya? Tekan tombol hati supaya buku itu tersimpan di daftar favorit.</li>
-            </ol>
-          </section>
+    <section class="bab siapa wrap" id="siapa" aria-labelledby="siapa-judul">
+      <h2 class="judul-bab" id="siapa-judul" data-gerak="naik">Untuk siapa RUBAKI?</h2>
+      <ul class="siapa__daftar" data-gerak-grup>
+        <li class="siapa__kartu siapa__kartu--a" data-gerak="naik">
+          <svg class="siapa__ilus" viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="40" width="76" height="40" rx="8" class="i-buku"/><path d="M60 40v40" class="i-garis"/><circle cx="40" cy="26" r="13" class="i-kepala"/><circle cx="80" cy="22" r="16" class="i-kepala2"/></svg>
+          <b>Pembaca dini</b><span>Jenjang A. Membaca sambil ditemani orang dewasa.</span>
+        </li>
+        <li class="siapa__kartu siapa__kartu--b" data-gerak="naik">
+          <svg class="siapa__ilus" viewBox="0 0 120 90" aria-hidden="true"><rect x="30" y="34" width="60" height="46" rx="8" class="i-buku"/><path d="M60 34v46" class="i-garis"/><circle cx="60" cy="20" r="14" class="i-kepala"/></svg>
+          <b>Anak dan remaja</b><span>Jenjang B1 sampai C. Memilih dan membaca sendiri.</span>
+        </li>
+        <li class="siapa__kartu siapa__kartu--c" data-gerak="naik">
+          <svg class="siapa__ilus" viewBox="0 0 120 90" aria-hidden="true"><rect x="24" y="22" width="72" height="54" rx="8" class="i-papan"/><path d="M36 38h48M36 50h36M36 62h42" class="i-garis"/></svg>
+          <b>Orang tua dan guru</b><span>Memilih bacaan yang pas lewat Panduan.</span>
+        </li>
+      </ul>
+    </section>
 
-          <section class="card" aria-labelledby="aturan-title">
-            <h2 id="aturan-title" class="card__title"><svg aria-hidden="true"><use href="#i-heart"/></svg>Aturan kecil saat membaca online</h2>
-            <ol class="rules">
+    <!-- ============ 2. CERITA ============ -->
+    <section class="bab cerita" id="bab-cerita" data-bab-isi="cerita" aria-labelledby="cerita-judul">
+      <div class="wrap">
+        <p class="nomor-bab" data-gerak="naik">Bab 1 · Cerita</p>
+        <h2 class="judul-bab" id="cerita-judul" data-gerak="naik">Bagaimana RUBAKI lahir</h2>
+        <div class="jalan" id="jalan">
+          <svg class="jalan__garis" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+            <path class="jalan__jejak" d="M50 0 C50 40 20 50 20 75 C20 110 80 115 80 150 C80 185 20 190 20 225 C20 255 50 265 50 300" pathLength="1"/>
+            <path class="jalan__isi" id="jalanIsi" d="M50 0 C50 40 20 50 20 75 C20 110 80 115 80 150 C80 185 20 190 20 225 C20 255 50 265 50 300" pathLength="1"/>
+          </svg>
+          <ol class="jalan__titik">
+            <li class="titik titik--kiri" data-gerak="kiri">
+              <span class="titik__ikon titik__ikon--a"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+              <div><p class="titik__waktu">Masalahnya</p><h3>Ceritanya ada, tapi tersebar</h3><p>Banyak cerita anak berlisensi terbuka tersimpan di berbagai situs, sebagian berbahasa asing. Orang tua bingung memilih yang pas untuk umur anaknya.</p></div>
+            </li>
+            <li class="titik titik--kanan" data-gerak="kanan">
+              <span class="titik__ikon titik__ikon--b"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
+              <div><p class="titik__waktu">Idenya</p><h3>Satu rak untuk semua</h3><p>Kumpulkan ceritanya di satu tempat, beri jenjang baca, dan cantumkan sumber serta lisensinya.</p></div>
+            </li>
+            <li class="titik titik--kiri" data-gerak="kiri">
+              <span class="titik__ikon titik__ikon--c"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
+              <div><p class="titik__waktu">Jadinya</p><h3>Ruang Baca Kita</h3><p>Ruang baca online yang bisa dibuka siapa saja, gratis, tanpa iklan, dan tanpa membuat akun.</p></div>
+            </li>
+          </ol>
+          <span class="jalan__fox" id="jalanFox" aria-hidden="true"><img src="img/maskot-kecil.png" alt=""></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. IDENTITAS DAN NILAI ============ -->
+    <section class="bab nilai" id="bab-nilai" data-bab-isi="nilai" aria-labelledby="nilai-judul">
+      <div class="wrap nilai__isi">
+        <div class="nilai__kiri">
+          <p class="nomor-bab" data-gerak="naik">Bab 2 · Identitas</p>
+          <h2 class="judul-bab" id="nilai-judul" data-gerak="naik">Hangat seperti desa, ceria seperti rubah</h2>
+          <p class="nilai__lead" data-gerak="naik">Gaya RUBAKI disebut <b>Classic Farm</b>: suasana pedesaan yang hangat, buku, alam, dan warna-warna cerah.</p>
+          <ul class="palet" data-gerak-grup aria-label="Warna RUBAKI">
+            <li data-gerak="pop"><span style="--w:#F28C28"></span>Oranye rubah</li>
+            <li data-gerak="pop"><span style="--w:#B3E0EE"></span>Biru langit</li>
+            <li data-gerak="pop"><span style="--w:#FFF8EE"></span>Krem kertas</li>
+            <li data-gerak="pop"><span style="--w:#94592B"></span>Cokelat kayu</li>
+          </ul>
+          <p class="hint" data-gerak="naik">Judul memakai Fredoka yang bulat, teks memakai Nunito yang mudah dibaca.</p>
+        </div>
+        <div class="rak" data-gerak="naik">
+          <p class="rak__ajak">Ketuk buku di rak untuk membaca nilai RUBAKI</p>
+          <div class="rak__papan" role="tablist" aria-label="Nilai RUBAKI">
+            <button type="button" class="punggung punggung--1" role="tab" aria-selected="true" aria-controls="nilaiIsi" data-nilai="0"><span>Ramah anak</span></button>
+            <button type="button" class="punggung punggung--2" role="tab" aria-selected="false" aria-controls="nilaiIsi" data-nilai="1"><span>Terbuka</span></button>
+            <button type="button" class="punggung punggung--3" role="tab" aria-selected="false" aria-controls="nilaiIsi" data-nilai="2"><span>Aman</span></button>
+            <button type="button" class="punggung punggung--4" role="tab" aria-selected="false" aria-controls="nilaiIsi" data-nilai="3"><span>Sesuai jenjang</span></button>
+          </div>
+          <div class="rak__isi" id="nilaiIsi" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. MASKOT ============ -->
+    <section class="bab maskot" id="bab-maskot" data-bab-isi="maskot" aria-labelledby="maskot-judul">
+      <div class="wrap maskot__isi">
+        <div class="panggung" id="panggung" data-pose="sapa" data-varian="ac">
+          <span class="panggung__lingkar" aria-hidden="true"></span>
+          <span class="panggung__balon" id="balon" aria-hidden="true">Halo!</span>
+          <div class="bingkai">
+            <button type="button" class="panggung__fox" id="foxBtn" aria-label="Ketuk si rubah untuk mendengar sapaannya">
+              <span class="panggung__badan" data-maskot></span>
+              <span class="tunjuk" aria-hidden="true"><span class="tunjuk__titik"></span><span class="tunjuk__balon" id="balonTunjuk"></span></span>
+            </button>
+            <div class="hias" id="hias" role="group" aria-label="Hiasan yang bisa ditangkap"></div>
+            <span class="zoom-label" id="zoomLabel" aria-hidden="true"></span>
+          </div>
+          <span class="panggung__tanda" aria-hidden="true"></span>
+          <div class="suara" id="suara">
+            <button type="button" class="suara-btn" id="suaraBtn" aria-expanded="false" aria-controls="suaraPanel"><svg aria-hidden="true"><use href="#i-sound-off"/></svg><span>Suara</span></button>
+            <div class="suara-panel" id="suaraPanel" role="group" aria-label="Pengaturan suara" hidden>
+              <label class="saklar"><input type="checkbox" id="setEfek"><span class="saklar__rel" aria-hidden="true"></span>Efek suara</label>
+              <label class="saklar"><input type="checkbox" id="setMusik"><span class="saklar__rel" aria-hidden="true"></span>Musik latar</label>
+              <label class="volume">Volume<input type="range" id="setVol" min="0" max="100" value="60" aria-label="Volume suara"></label>
+            </div>
+          </div>
+          <div class="obrolan" id="obrolan">
+            <p class="obrolan__teks" id="obrolanTeks" aria-live="polite">Halo! Aku rubah RUBAKI. Mau kenalan?</p>
+            <div class="obrolan__balas" id="obrolanBalas"></div>
+            <p class="obrolan__skor" id="skor" aria-live="polite"></p>
+          </div>
+          <p class="panggung__ketuk">Ketuk rubahnya, atau tangkap hiasan yang melayang</p>
+        </div>
+        <div class="langkah-daftar">
+          <p class="nomor-bab">Bab 3 · Maskot</p>
+          <h2 class="judul-bab" id="maskot-judul">Kenalan dengan si rubah</h2>
+          <div class="langkah" data-langkah="sapa" data-balon="Halo! Aku rubah RUBAKI."><h3>Rubah kecil yang suka menyapa</h3><p>Namanya mirip RUBAKI, karena RUBAKI memang terdengar seperti <em>rubah</em>. Ia menyapa di Beranda, Event, dan halaman ini.</p></div>
+          <div class="langkah" data-langkah="telinga" data-balon="Ssst, ada cerita baru!"><h3>Telinga yang selalu siap</h3><p>Telinganya berkedut setiap ada cerita baru. Mendengar dongeng sama serunya dengan membaca.</p></div>
+          <div class="langkah" data-langkah="mata" data-balon="Sampai halaman berapa?"><h3>Mata yang penasaran</h3><p>Matanya menyusuri baris demi baris, lalu melirik ke arahmu untuk memastikan kamu ikut membaca.</p></div>
+          <div class="langkah" data-langkah="buku" data-balon="Ini buku favoritku."><h3>Buku biru bergambar hati</h3><p>Bukunya tidak pernah lepas dari tangan. Gambar hatinya tanda membaca dilakukan karena suka, bukan karena disuruh.</p></div>
+          <div class="langkah" data-langkah="ekor" data-balon="Ikuti ekornya, ya!"><h3>Ekor penunjuk jalan</h3><p>Ikuti ekornya, temukan ceritamu! Ekornya berayun mengajak pembaca menjelajah rak demi rak.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. TIM ============ -->
+    <section class="bab tim" id="bab-tim" data-bab-isi="tim" aria-labelledby="tim-judul">
+      <div class="wrap">
+        <h2 class="judul-bab" id="tim-judul" data-gerak="naik">Orang-orang di Balik RUBAKI</h2>
+        <div class="tim__angka" data-gerak="naik">
+          <p><b data-hitung="19">19</b><span>mahasiswa</span></p>
+          <p><b data-hitung="5">5</b><span>divisi</span></p>
+        </div>
+        <div class="pagar" role="group" aria-label="19 anggota tim RUBAKI berjajar di balik pagar kayu. Ketuk avatar untuk melihat nama dan divisinya.">
+          <div class="pagar__kepala" id="pagarKepala" data-gerak-grup></div>
+          <p class="pagar__nama" id="pagarNama" aria-live="polite"></p>
+          <div class="pagar__kayu" aria-hidden="true"><span></span><span></span></div>
+        </div>
+        <ul class="divisi" id="divisi" data-gerak-grup></ul>
+        <div class="tim__aksi" data-gerak="naik">
+          <a class="btn btn--primary" href="kontributor.html">Kenalan dengan semua anggota<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PENUTUP: isi Tentang yang sekarang (PR #25) ============ -->
+    <section class="bab mulai" id="bab-mulai" data-bab-isi="mulai" aria-labelledby="mulai-judul">
+      <div class="wrap">
+        <p class="nomor-bab" data-gerak="naik">Penutup · Mulai membaca</p>
+        <h2 class="judul-bab" id="mulai-judul" data-gerak="naik">Siap membaca?</h2>
+        <ol class="cara" data-gerak-grup aria-label="Cara membaca di RUBAKI">
+          <li data-gerak="naik"><b>1</b><span>Buka <a href="koleksi.html">Koleksi</a> dan pilih buku yang menarik.</span></li>
+          <li data-gerak="naik"><b>2</b><span>Saring dengan kategori atau jenjang A, B1, B2, B3, dan C.</span></li>
+          <li data-gerak="naik"><b>3</b><span>Tekan <strong>Baca Sekarang</strong>. Ceritanya terbuka di browser.</span></li>
+          <li data-gerak="naik"><b>4</b><span>Suka ceritanya? Tekan tombol hati untuk menyimpannya.</span></li>
+        </ol>
+        <div class="mulai__dua">
+          <section class="kartu" aria-labelledby="aturan-title" data-gerak="naik">
+            <h3 id="aturan-title" class="kartu__judul"><svg aria-hidden="true"><use href="#i-heart"/></svg>Aturan kecil saat membaca online</h3>
+            <ol class="aturan">
               <li>Istirahatkan mata sebentar setiap selesai membaca satu buku.</li>
               <li>Anak jenjang A sebaiknya membaca ditemani orang dewasa.</li>
               <li>Baca di tempat yang cukup terang dan jaga jarak mata dari layar.</li>
-              <li>Kalau membagikan cerita ke orang lain, sebut nama penulis dan sumbernya.</li>
+              <li>Kalau membagikan cerita, sebut nama penulis dan sumbernya.</li>
             </ol>
           </section>
-
-          <section class="card card--wide" aria-labelledby="faq-title" id="faq">
-            <h2 id="faq-title" class="card__title"><svg aria-hidden="true"><use href="#i-star"/></svg>Yang sering ditanyakan</h2>
-            <details>
-              <summary>Apakah membaca di RUBAKI gratis?</summary>
-              <p>Gratis. Semua cerita bisa dibaca tanpa biaya, tanpa iklan, dan tanpa perlu membuat akun.</p>
-            </details>
-            <details>
-              <summary>Dari mana cerita-ceritanya?</summary>
-              <p>Cerita di RUBAKI berasal dari sumber cerita anak berlisensi terbuka, misalnya StoryWeaver dan Let's Read. Setiap buku mencantumkan sumber dan lisensinya.</p>
-            </details>
-            <details>
-              <summary>Bisakah bukunya diunduh?</summary>
-              <p>Tidak. Buku dibaca langsung di web. Pada buku yang punya tombol <strong>Baca di Sumber Asli</strong>, tombol itu membuka cerita di situs aslinya.</p>
-            </details>
-            <details>
-              <summary>Apa arti jenjang A sampai C?</summary>
-              <p>Jenjang membantu memilih bacaan sesuai kemampuan membaca anak. A untuk pembaca dini, B1 sampai B3 untuk pembaca awal, dan C untuk pembaca semenjana. Penjelasan lengkapnya ada di <a href="panduan.html">Panduan Orang Tua &amp; Guru</a>.</p>
-            </details>
-            <details>
-              <summary>Apa isi halaman Event?</summary>
-              <p>Halaman Event berisi hari-hari besar nasional yang dirayakan dengan membaca cerita yang temanya cocok. Lihat di halaman <a href="event.html">Event</a>.</p>
-            </details>
-            <details>
-              <summary>Kenapa buku favoritku hilang?</summary>
-              <p>Favorit dan progres membaca disimpan di browser masing-masing, bukan di akun. Jadi datanya bisa hilang kalau data browser dihapus, dan tidak muncul kalau RUBAKI dibuka dari perangkat atau browser lain.</p>
-            </details>
+          <section class="kartu" aria-labelledby="faq-title" id="faq" data-gerak="naik">
+            <h3 id="faq-title" class="kartu__judul"><svg aria-hidden="true"><use href="#i-star"/></svg>Yang sering ditanyakan</h3>
+            <details><summary>Apakah membaca di RUBAKI gratis?</summary><p>Gratis. Semua cerita bisa dibaca tanpa biaya, tanpa iklan, dan tanpa perlu membuat akun.</p></details>
+            <details><summary>Dari mana cerita-ceritanya?</summary><p>Cerita di RUBAKI berasal dari sumber cerita anak berlisensi terbuka, misalnya StoryWeaver dan Let's Read. Setiap buku mencantumkan sumber dan lisensinya.</p></details>
+            <details><summary>Bisakah bukunya diunduh?</summary><p>Tidak. Buku dibaca langsung di web. Pada buku yang punya tombol <strong>Baca di Sumber Asli</strong>, tombol itu membuka cerita di situs aslinya.</p></details>
+            <details><summary>Apa arti jenjang A sampai C?</summary><p>Jenjang membantu memilih bacaan sesuai kemampuan membaca anak. A untuk pembaca dini, B1 sampai B3 untuk pembaca awal, dan C untuk pembaca semenjana. Penjelasan lengkapnya ada di Panduan Orang Tua &amp; Guru.</p></details>
+            <details><summary>Apa isi halaman Event?</summary><p>Halaman Event berisi hari-hari besar nasional yang dirayakan dengan membaca cerita yang temanya cocok. Lihat di halaman Event.</p></details>
+            <details><summary>Kenapa buku favoritku hilang?</summary><p>Favorit dan progres membaca disimpan di browser masing-masing, bukan di akun. Jadi datanya bisa hilang kalau data browser dihapus, dan tidak muncul kalau RUBAKI dibuka dari perangkat atau browser lain.</p></details>
           </section>
+        </div>
+        <div class="pamit" data-gerak="naik">
+          <span class="pamit__fox" data-maskot></span>
+          <div>
+            <p class="pamit__teks">Sampai jumpa di rak buku!</p>
+            <a class="btn btn--primary" href="koleksi.html">Mulai membaca<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
         </div>
       </div>
     </section>
@@ -242,8 +402,7 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=5" defer></script>
   <script src="js/navigasi.js?v=3" defer></script>
-  <script src="js/tentang.js?v=2" defer></script>
   <script src="js/rubah-hidup.js?v=8" defer></script>
-  <script src="js/rubah.js?v=6" defer></script>
+  <script src="js/tentang.js?v=3" defer></script>
 </body>
 </html>
