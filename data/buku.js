@@ -13,6 +13,12 @@ const KATEGORI = {
 const BUKU = [];
 
 /* Sampul buku digambar dengan SVG, jadi tidak perlu file gambar terpisah. */
+/* Judul bisa datang dari spreadsheet, jadi karakter HTML di-escape sebelum masuk ke SVG.
+   (Panggil sampulSVG dan pecahJudul dengan judul asli, jangan yang sudah di-escape.) */
+function escJudul(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function sampulSVG(id, judul) {
   const t = (fill, y = 66) => {
     const garis = fill === "#FFFFFF" ? "#1B2550" : "#FFFFFF";
@@ -96,7 +102,7 @@ function sampulSVG(id, judul) {
   }[id] || `<rect width="300" height="400" fill="#E8D3BC"/>`;
 
   const terang = ["alam", "lampion"].includes(id);
-  return `<svg viewBox="0 0 300 400" role="img" aria-label="Sampul ${judul}" preserveAspectRatio="xMidYMid slice">
+  return `<svg viewBox="0 0 300 400" role="img" aria-label="Sampul ${escJudul(judul)}" preserveAspectRatio="xMidYMid slice">
     ${art}
     <rect x="0" y="0" width="14" height="400" fill="#000" opacity=".12"/>
     ${t(terang ? "#FFFFFF" : "#1F3B66")}
@@ -105,7 +111,7 @@ function sampulSVG(id, judul) {
 
 /* Memecah judul jadi 1 sampai 3 baris supaya muat di sampul. */
 function pecahJudul(judul) {
-  const kata = judul.split(" ");
+  const kata = String(judul || "").split(" ");
   const baris = [];
   let cur = "";
   kata.forEach((k) => {
@@ -113,5 +119,5 @@ function pecahJudul(judul) {
     else cur += " " + k;
   });
   if (cur.trim()) baris.push(cur.trim());
-  return baris.map((b, i) => `<tspan x="150" dy="${i === 0 ? 0 : 34}">${b}</tspan>`).join("");
+  return baris.map((b, i) => `<tspan x="150" dy="${i === 0 ? 0 : 34}">${escJudul(b)}</tspan>`).join("");
 }
