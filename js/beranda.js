@@ -3,6 +3,8 @@
    Isi: buku favorit, lanjut membaca, carousel hero.
    Fungsi umum (kartuBuku, state, dst.) ada di js/main.js.
    ========================================================= */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 
 /* ---------- Koleksi Buku Favorit: buku asli dari spreadsheet tim ----------
    Spreadsheet tidak punya kolom favorit, jadi tiga buku dipilih dengan urutan:
@@ -677,4 +679,4 @@ function renderSorotanFavorit() {
   ke(0);
   jalan();
 }
-
+})();

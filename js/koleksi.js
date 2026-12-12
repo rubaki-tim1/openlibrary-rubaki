@@ -2,6 +2,8 @@
    RUBAKI · js/koleksi.js (halaman Koleksi)
    Bisa dibuka dengan filter langsung, misalnya koleksi.html?kategori=dongeng&usia=B1
    ========================================================= */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 
 const KATEGORI_KOLEKSI = {
   dongeng: { label: "Dongeng", cls: "chip--blue" },
@@ -590,3 +592,4 @@ $("#cari").addEventListener("input", (e) => {
 
 RUBAKI.saatFavoritBerubah = renderKoleksi;
 muatDataBuku();
+})();

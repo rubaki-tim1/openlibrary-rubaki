@@ -1,6 +1,8 @@
 /* RUBAKI · js/event.js
    Menampilkan daftar dari data/event.js. Kalau alamat punya #id (dari kartu di Beranda),
    halaman langsung menggulir ke event itu dan menyorotnya. */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 document.addEventListener("DOMContentLoaded", function () {
   var wadah = document.getElementById("daftarEvent");
   if (!wadah) return;
@@ -103,4 +105,5 @@ document.addEventListener("DOMContentLoaded", function () {
   function aturNavbar() { if (topbar) topbar.classList.toggle("topbar--bening", window.scrollY < 8); }
   window.addEventListener("scroll", aturNavbar, { passive: true });
   aturNavbar();
+})();
 })();
