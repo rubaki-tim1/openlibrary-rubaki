@@ -111,9 +111,6 @@ function kartuBeranda(b) {
       ${progres}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
-        <a class="book__open" href="${esc(t.href)}"${atributLuar(t)} aria-label="Baca ${esc(b.judul)}">
-          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-        </a>
       </div>
     </article>`;
 }
