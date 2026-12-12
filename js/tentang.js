@@ -350,7 +350,7 @@ const ORANG = {
   "15-zunita": ["Zunita", "jaringan"], "16-hilyah": ["Hilyah", "jaringan"], "17-afifah": ["Afifah", "jaringan"], "18-saihan": ["Saihan", "jaringan"], "19-febrian": ["Febrian", "jaringan"]
 };
 const FOTO = Object.keys(ORANG);
-const URUT = [2, 9, 15, 6, 12, 0, 17, 4, 10, 1, 13, 7, 16, 3, 11, 18, 5, 14, 8];   /* selang-seling warna hoodie */
+const URUT = [2, 9, 15, 6, 12, 1, 17, 4, 10, 0, 13, 7, 16, 3, 11, 18, 5, 14, 8];   /* selang-seling warna hoodie, pimpinan (0) tepat di tengah */
 const IKON = {
   pimpinan: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
   riset: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
@@ -366,12 +366,12 @@ const DIVISI = [
   ["Divisi Jaringan", "jaringan", "Mengelola jaringan dan hosting website."]
 ];
 const NAMA_DIVISI = Object.fromEntries(DIVISI.map(([n, k]) => [k, n]));
-/* tiga baris: di laptop tampil sebagai satu deretan, di HP jadi tiga baris bertingkat */
-const BARIS = [URUT.slice(0, 6), URUT.slice(6, 12), URUT.slice(12)];
+/* tiga baris: di laptop tampil sebagai satu deretan, di HP jadi tiga baris bertingkat (6, 7, 6; pimpinan di tengah baris tengah) */
+const BARIS = [URUT.slice(0, 6), URUT.slice(6, 13), URUT.slice(13)];
 let nomor = 0;
 $("#pagarKepala").innerHTML = BARIS.map((b, r) => `<div class="pagar__baris pagar__baris--${r + 1}">` + b.map((i) => {
   const f = FOTO[i], [nama, dv] = ORANG[f], turun = nomor++ % 2 ? " turun" : "";
-  return `<button type="button" class="ava dv-${dv}${turun}" data-foto="${f}" aria-label="${nama}, ${NAMA_DIVISI[dv]}" data-gerak="naik"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
+  return `<button type="button" class="ava dv-${dv}${turun}" data-foto="${f}" aria-label="${nama}, ${NAMA_DIVISI[dv]}" style="--tunda:${Math.abs(nomor - 10) * 45}ms"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
 }).join("") + `</div>`).join("");
 let jedaNama = 0;
 $("#pagarKepala").addEventListener("click", (e) => {
@@ -415,4 +415,8 @@ $("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-ger
 pasangGerak();
 $$("[data-gerak]").forEach((el) => { if (!el.classList.contains("tampil")) pengamatGerak.observe(el); });
 $$("[data-hitung]").forEach((el) => pengamatAngka.observe(el));
+/* avatar tim: naik serempak dari tengah begitu pagar mulai terlihat */
+const pagar = $(".pagar");
+if (bolehGerak()) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { pagar.classList.add("tampil", "naik"); o.disconnect(); setTimeout(() => pagar.classList.remove("naik"), 1600); } }, { threshold: 0.2 }).observe(pagar);
+else pagar.classList.add("tampil");
 }
