@@ -59,7 +59,7 @@ function htmlIsi(item) {
     // Percobaan: banner sambutan baru baru dipasang di buku tertentu dulu
     const pakaiBanner = BUKU_BANNER_SAMBUTAN.includes(b.id);
     const isiSambut = pakaiBanner
-      ? `<div class="flip__gambar flip__sambut flip__sambut--banner"><img src="img/sambutan-baca.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></div>`
+      ? `<div class="flip__gambar flip__sambut flip__sambut--banner"><picture><source media="(max-width: 760px)" srcset="img/sambutan-baca-tegak.jpg"><img src="img/sambutan-baca.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></picture></div>`
       : `<div class="flip__gambar flip__sambut">RUBAKI<br>Ruang Baca Kita</div>`;
     return { teksSaja: false, html: `
       ${isiSambut}

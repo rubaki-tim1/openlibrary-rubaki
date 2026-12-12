@@ -215,9 +215,6 @@ function kartuBuku(b) {
       ${progres}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
-        <button type="button" class="book__open" data-detail="${esc(b.id)}" aria-label="Buka detail ${esc(b.judul)}">
-          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-        </button>
       </div>
     </article>`;
 }
@@ -471,4 +468,13 @@ tombolTema.addEventListener("click", () => {
 /* Ikuti perubahan setelan perangkat selama pengguna belum memilih sendiri */
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
   if (simpan.ambil("tema", null) === null) pasangTema(e.matches ? "gelap" : "terang");
+});
+
+/* Kartu buku: klik di mana saja pada kartu (selain tombol hati) sama dengan klik sampulnya.
+   Sampul tetap jadi tombol/tautan utamanya, jadi pembaca layar dan keyboard tetap bisa memakainya. */
+document.addEventListener("click", (e) => {
+  const kartu = e.target.closest && e.target.closest(".book");
+  if (!kartu || e.target.closest("button, a, input, label, select")) return;
+  const sampul = kartu.querySelector(".book__cover");
+  if (sampul) sampul.click();
 });
