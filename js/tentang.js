@@ -71,7 +71,7 @@ function aturGulir() {
   const maks = document.documentElement.scrollHeight - tinggi;
   $("#bilah").style.setProperty("--p", maks > 0 ? Math.min(1, y / maks).toFixed(4) : 0);
   if (bolehGerak() && y < tinggi * 1.3) $$("[data-parallax]").forEach((l) => { l.style.transform = `translateY(${(y * l.dataset.parallax).toFixed(1)}px)`; });
-  /* jalan setapak tergambar mengikuti gulir; rubah kecil berjalan di ujungnya */
+  /* jalan setapak tergambar mengikuti gulir; rubah kecil berjalan di ujungnya, di jalur tengah antara kartu */
   const r = jalan.getBoundingClientRect();
   const p = bolehGerak() ? Math.max(0, Math.min(1, (tinggi * 0.62 - r.top) / r.height)) : 1;
   jalan.style.setProperty("--p", p.toFixed(4));
@@ -80,9 +80,6 @@ function aturGulir() {
   const fx = (titik.x / 100) * garis.width, fy = (titik.y / 300) * garis.height;
   jalanFox.style.transform = `translate(${fx}px, ${fy}px)`;
   jalanFox.style.opacity = bolehGerak() && p > 0 && p < 1 ? 1 : 0;
-  const cx = garis.left + fx, cy = garis.top + fy;
-  const diKartu = $$(".titik").some((k) => { const b = k.getBoundingClientRect(); return cx > b.left - 10 && cx < b.right + 10 && cy > b.top - 10 && cy < b.bottom + 10; });
-  jalanFox.classList.toggle("ngumpet", diKartu);
 }
 addEventListener("scroll", () => { if (!jadwal) { jadwal = true; requestAnimationFrame(aturGulir); } }, { passive: true });
 addEventListener("resize", aturGulir);
@@ -124,7 +121,7 @@ const kanvas = () => $(".rh-kanvas", badan);
 const MULUT = [[0, "A"], [0.16, "M"], [0.22, "O"], [0.42, "M"], [0.5, "A"], [0.66, null]];
 /* obrol: kalimat pembuka tiap langkah; balas: [tombol, jawaban rubah]; tangkap: ucapan saat semua hiasan tertangkap */
 const TEKS = {
-  sapa:    { obrol: "Halo! Aku rubah RUBAKI. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Rubah!", "Senang kenalan! Gulir terus, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Rubah. Namaku mirip RUBAKI, kan?"]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
+  sapa:    { obrol: "Halo! Aku rubah RUBAKI. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Rubah!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Rubah. Namaku mirip RUBAKI, kan?"]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
   telinga: { obrol: "Telingaku langsung berdiri kalau ada yang mendongeng. Kamu suka dibacakan cerita?", balas: [["Suka!", "Asyik! Ketuk not-not itu, kita main musik sebentar."], ["Lebih suka baca sendiri", "Keren! Pilih buku sesuai jenjangmu, ya."]], tangkap: "Lagunya jadi! Telingaku senang sekali." },
   mata:    { obrol: "Aku suka membaca pelan-pelan, huruf demi huruf. Bantu aku mengeja A, B, C?", balas: [["Ayo!", "Ketuk hurufnya satu per satu, nanti aku ikut membaca."]], tangkap: "A, B, C! Kamu sudah jadi teman membacaku." },
   buku:    { obrol: "Ini buku favoritku! Hatinya tanda aku membaca karena suka.", balas: [["Aku juga punya!", "Simpan buku favoritmu dengan tombol hati di Koleksi."], ["Buku apa itu?", "Rahasia! Tapi ada banyak cerita seru di rak Koleksi."]], tangkap: "Semua hatinya kamu kumpulkan. Terima kasih sudah suka membaca!" },
@@ -220,11 +217,11 @@ let jedaKetik = 0, tokenKetik = 0, terakhirMuncul = 0;
 function lompat() { badan.classList.remove("hop"); void badan.offsetWidth; badan.classList.add("hop"); }
 function angguk() { badan.classList.remove("angguk"); void badan.offsetWidth; badan.classList.add("angguk"); }
 function bicara() { if (window.RubahHidup && bolehGerak()) RubahHidup.bicara(kanvas(), MULUT, null); }
-function obrol(teks, balas) {
+function obrol(teks, balas, selesai) {
   const el = $("#obrolanTeks"), wadah = $("#obrolanBalas"), tok = ++tokenKetik;
   clearTimeout(jedaKetik);
   wadah.innerHTML = "";
-  const tombol = () => { if (tok !== tokenKetik) return; wadah.innerHTML = (balas || []).map(([t], i) => `<button type="button" data-balas="${i}">${esc(t)}</button>`).join(""); };
+  const tombol = () => { if (tok !== tokenKetik) return; wadah.innerHTML = (balas || []).map(([t], i) => `<button type="button" data-balas="${i}">${esc(t)}</button>`).join(""); if (selesai) selesai(); };
   $("#obrolan").classList.remove("ganti"); void $("#obrolan").offsetWidth; $("#obrolan").classList.add("ganti");
   if (performance.now() - terakhirMuncul > 2000) { bunyi("muncul", .6); terakhirMuncul = performance.now(); }
   if (!bolehGerak()) { el.textContent = teks; tombol(); return; }
@@ -286,7 +283,7 @@ $("#hias").addEventListener("click", (e) => {
     selesai.add(k); skor(true);
     setTimeout(() => {
       if (panggung.dataset.pose !== k) return;
-      bunyi("hore"); lompat(); obrol(TEKS[k].tangkap, []);
+      bunyi("hore"); lompat(); obrol(TEKS[k].tangkap, [], () => setelahKlik(k));
       setTimeout(() => { if (panggung.dataset.pose === k) gambarHias(k); }, 4200);
     }, 450);
   } else {
@@ -303,26 +300,38 @@ function pose(k) {
   gambarHias(k);
 }
 $("#obrolanBalas").addEventListener("click", (e) => {
+  const l = e.target.closest("[data-lanjut]");
+  if (l) { bunyi("balas"); const n = berikut(); if (n >= 0) keLangkah(n); return; }
   const b = e.target.closest("[data-balas]"); if (!b) return;
-  const jawab = TEKS[panggung.dataset.pose].balas[+b.dataset.balas][1];
-  bunyi("balas"); obrol(jawab, []); lompat();
+  const k = panggung.dataset.pose, jawab = TEKS[k].balas[+b.dataset.balas][1];
+  bunyi("balas"); obrol(jawab, [], () => setelahKlik(k)); lompat();
 });
-/* jarak gulir tiap langkah mengikuti panjang obrolannya, jadi ada waktu membaca sampai habis.
-   Pose baru berganti setelah langkahnya diam sebentar di tengah, supaya gulir cepat tidak memotong kalimat. */
-const modeHP = () => matchMedia("(max-width: 760px), (max-width: 900px) and (orientation: portrait)").matches;
-$$(".langkah").forEach((l) => {
-  const t = TEKS[l.dataset.langkah]; const n = t.obrol.length + (t.balas[0] ? t.balas[0][0].length : 0);
-  l.style.setProperty("--langkah-tinggi", Math.round(Math.min(110, 46 + n * 0.42)) + "vh");
-});
-let jedaPose = 0;
-const pengamatLangkah = new IntersectionObserver((entri) => entri.forEach((e) => {
-  if (!e.isIntersecting) return;
-  $$(".langkah").forEach((l) => l.classList.toggle("aktif", l === e.target));
-  clearTimeout(jedaPose);
-  jedaPose = setTimeout(() => pose(e.target.dataset.langkah), 260);
-}), { rootMargin: modeHP() ? "-62% 0px -22% 0px" : "-42% 0px -42% 0px" });   /* di HP panggung menempel di atas, teks dibaca di bawahnya */
-$$(".langkah").forEach((l) => pengamatLangkah.observe(l));
-$(".langkah").classList.add("aktif");
+/* bab maskot setinggi satu layar: satu langkah tampil, pindah langkah lewat tombol, bukan lewat gulir */
+const daftarLangkah = () => $$(".langkah");
+const urutanPose = () => daftarLangkah().map((l) => l.dataset.langkah);
+function berikut() { const u = urutanPose(), i = u.indexOf(panggung.dataset.pose); return i >= 0 && i < u.length - 1 ? i + 1 : -1; }
+/* setelah jawaban rubah habis diketik, muncul tombol ke langkah berikutnya di gelembung */
+function setelahKlik(k) {
+  const n = berikut();
+  if (panggung.dataset.pose !== k || n < 0) return;
+  const judul = daftarLangkah()[n].querySelector("h3").textContent;
+  $("#obrolanBalas").insertAdjacentHTML("beforeend", `<button type="button" data-lanjut>Lanjut: ${esc(judul)} →</button>`);
+}
+const nav = document.createElement("div");
+nav.className = "langkah-nav";
+nav.innerHTML = `<button type="button" class="mundur" aria-label="Langkah sebelumnya">←</button><span class="langkah-titik" aria-hidden="true">${daftarLangkah().map(() => "<span></span>").join("")}</span><button type="button" class="maju">Lanjut →</button>`;
+$(".langkah-daftar").appendChild(nav);
+function keLangkah(i) {
+  const l = daftarLangkah();
+  i = Math.max(0, Math.min(l.length - 1, i));
+  l.forEach((x, j) => x.classList.toggle("aktif", j === i));
+  $$(".langkah-titik span", nav).forEach((s, j) => s.classList.toggle("on", j === i));
+  $(".mundur", nav).disabled = i === 0; $(".maju", nav).disabled = i === l.length - 1;
+  pose(l[i].dataset.langkah);
+}
+$(".mundur", nav).addEventListener("click", () => { bunyi("balas"); keLangkah(urutanPose().indexOf(panggung.dataset.pose) - 1); });
+$(".maju", nav).addEventListener("click", () => { bunyi("balas"); keLangkah(urutanPose().indexOf(panggung.dataset.pose) + 1); });
+keLangkah(0);
 badan.classList.add("menyapa");
 $("#obrolanTeks").textContent = TEKS.sapa.obrol;
 $("#obrolanBalas").innerHTML = TEKS.sapa.balas.map(([t], i) => `<button type="button" data-balas="${i}">${esc(t)}</button>`).join("");

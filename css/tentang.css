@@ -113,10 +113,6 @@ body { overflow-x: clip; }
 [data-tema="gelap"] .titik__ikon--c { color: #FFD2A6; }
 .jalan__fox { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); box-shadow: 0 4px 12px rgba(80,50,20,.2); pointer-events: none; transition: opacity .3s; }
 .jalan__fox img { width: 34px; height: 34px; object-fit: contain; transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
-/* bersembunyi: rubah menunduk masuk ke lubang kecil, lalu lubangnya mengecil; keluar lagi dengan memantul */
-.jalan__fox { overflow: hidden; transition: opacity .3s, scale .45s cubic-bezier(.3,1.5,.5,1), background-color .3s, box-shadow .3s; }
-.jalan__fox.ngumpet { scale: .35; background-color: #8A5A2B; box-shadow: none; transition: opacity .3s, scale .4s ease-in .12s, background-color .2s, box-shadow .2s; }
-.jalan__fox.ngumpet img { transform: translateY(120%); transition: transform .25s ease-in; }
 .gerak-mati .jalan__fox, .gerak-mati .jalan__fox img { transition: none; }
 
 /* ---------- 3. identitas dan nilai ---------- */
@@ -446,4 +442,24 @@ body { overflow-x: clip; }
   .jalan__garis { width: 100%; }
   /* tombol suara digeser ke kanan, supaya tidak bertemu tombol musik situs di pojok kiri bawah */
   .suara { left: 64px; }
+}
+
+/* ---------- bab maskot tanpa gulir panjang: satu langkah tampil, pindah lewat tombol ---------- */
+.obrolan__balas button[data-lanjut] { background: var(--orange); color: #3B2A1A; border-color: var(--orange-deep); }
+.langkah-nav { display: none; align-items: center; gap: 10px; margin-top: 18px; }
+.maskot[data-gulir="c"] .langkah-nav { display: flex; }
+.maskot[data-gulir="c"] .langkah:not(.aktif) { display: none; }
+.maskot[data-gulir="c"] .langkah { min-height: 0; padding: 18px 0 0; opacity: 1; }
+.maskot[data-gulir="c"] .langkah-daftar { padding-bottom: 0; align-self: center; }
+.maskot[data-gulir="c"] .panggung { position: relative; top: 0; }
+.langkah-nav button { min-height: 44px; min-width: 44px; border-radius: 999px; border: 2px solid var(--sand-line); background: var(--paper); color: var(--ink); font: 800 .95rem var(--font-body); padding: 6px 16px; }
+.langkah-nav button.maju { background: var(--orange); border-color: var(--orange-deep); color: #3B2A1A; }
+.langkah-nav button:disabled { opacity: .4; }
+.langkah-titik { display: flex; gap: 6px; }
+.langkah-titik span { width: 10px; height: 10px; border-radius: 50%; background: var(--sand-line); transition: background .2s, transform .2s; }
+.langkah-titik span.on { background: var(--orange); transform: scale(1.25); }
+.gerak-mati .langkah-titik span { transition: none; }
+@media (max-width: 760px), (max-width: 900px) and (orientation: portrait) {
+  .langkah-nav { justify-content: center; }
+  .maskot[data-gulir="c"] .langkah-daftar { padding-bottom: 24px; }
 }
