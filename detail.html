@@ -5,22 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Keamanan: daftar sumber yang boleh dimuat halaman ini (Content Security Policy).
        GitHub Pages tidak bisa mengirim header keamanan, jadi aturannya ditaruh lewat tag meta.
-       'unsafe-inline' dan 'unsafe-eval' masih perlu karena tiap halaman punya script inline
-       dan js/navigasi.js menjalankan script halaman tujuan dengan new Function.
+       Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
+       new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://script.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Membaca · RUBAKI</title>
   <meta name="description" content="Baca buku cerita anak di RUBAKI halaman demi halaman.">
   <meta name="color-scheme" content="light dark">
   <!-- Pasang tema sebelum halaman tampil supaya tidak berkedip terang lalu gelap -->
-  <script>
-    (function () {
-      var t = null;
-      try { t = JSON.parse(localStorage.getItem("rubaki-tema")); } catch (e) {}
-      document.documentElement.dataset.tema = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "gelap" : "terang");
-    })();
-  </script>
+  <script src="js/tema.js"></script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="img/favicon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -29,6 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=14">
   <link rel="stylesheet" href="css/detail.css?v=5">
+  <link rel="stylesheet" href="css/selesai.css?v=1">
 </head>
 <body data-halaman="detail">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -144,6 +139,83 @@
           <p class="hint" id="rdSumber"></p>
           <p class="hint">Bisa juga pakai tombol panah kiri dan kanan di keyboard, atau geser halaman di layar sentuh.</p>
         </article>
+
+        <!-- SELESAI BACA: game dan review setelah buku tamat, diatur js/selesai.js -->
+        <section class="selesai" id="selesaiBaca" aria-labelledby="sbJudul" hidden>
+          <div class="selesai__kepala">
+            <div>
+              <p class="selesai__chip">Kamu selesai membaca <b id="sbJudulBuku"></b></p>
+              <h2 class="selesai__judul" id="sbJudul">Selesai baca!</h2>
+              <p class="selesai__sub">Yuk main sebentar soal buku yang barusan kamu baca, lalu kasih review.</p>
+            </div>
+            <img class="selesai__maskot" src="img/maskot-kecil.png" alt="" width="112" height="143">
+          </div>
+          <ol class="sb-jejak" aria-label="Langkah">
+            <li data-l="1"><b>1</b>Urutkan cerita</li>
+            <li data-l="2"><b>2</b>Lengkapi kalimat</li>
+            <li data-l="3"><b>3</b>Review</li>
+          </ol>
+
+          <div class="sb-kartu" data-sb-langkah="0">
+            <h3>Siap main?</h3>
+            <p class="sb-ket">Ada dua permainan singkat dan satu review. Skormu masuk papan skor buku ini, cukup pakai nama.</p>
+            <div class="sb-aksi"><button type="button" class="btn btn--primary" id="sbMulai">Main &amp; review</button></div>
+          </div>
+
+          <div class="sb-kartu" data-sb-langkah="1" hidden>
+            <h3>Urutkan ceritanya</h3>
+            <p class="sb-ket">Ketuk potongan cerita dari yang terjadi paling awal sampai paling akhir. Ketuk lagi untuk membatalkan.</p>
+            <ul class="sb-potongan" id="sbPotong"></ul>
+            <div class="sb-aksi">
+              <button type="button" class="btn btn--primary" id="sbCekUrut" disabled>Cek urutan</button>
+              <p class="sb-umpan" id="sbUmpan1" aria-live="polite"></p>
+            </div>
+            <div class="sb-aksi" id="sbLanjut1" hidden><button type="button" class="btn btn--primary">Lanjut</button></div>
+          </div>
+
+          <div class="sb-kartu" data-sb-langkah="2" hidden>
+            <h3>Lengkapi kalimatnya</h3>
+            <p class="sb-ket">Kalimat ini ada di buku tadi. Pilih kata yang hilang.</p>
+            <div id="sbSoal"></div>
+            <div class="sb-aksi" id="sbLanjut2" hidden><button type="button" class="btn btn--primary">Lanjut</button></div>
+          </div>
+
+          <div class="sb-kartu" data-sb-langkah="3" hidden>
+            <h3>Gimana bukunya?</h3>
+            <p class="sb-ket">Review-mu membantu teman lain memilih buku.</p>
+            <div class="sb-bintang" id="sbBintang" role="radiogroup" aria-label="Bintang untuk buku ini"></div>
+            <p class="sb-label" id="sbRasaLabel">Setelah baca, kamu merasa…</p>
+            <div class="sb-rasa" id="sbRasa" role="group" aria-labelledby="sbRasaLabel"></div>
+            <label class="sb-label" for="sbKalimat">Bagian yang paling kamu suka (boleh dikosongkan)</label>
+            <textarea id="sbKalimat" maxlength="120" rows="3"></textarea>
+            <p class="sb-hitung" id="sbHitung">0/120</p>
+            <label class="sb-label" for="sbNama">Namamu untuk papan skor</label>
+            <input type="text" id="sbNama" maxlength="16" autocomplete="nickname" placeholder="contoh: Dita">
+            <p class="sb-err" id="sbErr" role="alert"></p>
+            <div class="sb-aksi"><button type="button" class="btn btn--primary" id="sbKirim">Kirim skor &amp; review</button></div>
+          </div>
+
+          <div class="sb-kartu" data-sb-langkah="4" hidden>
+            <div class="sb-hasil">
+              <div>
+                <h3>Hebat, <span id="sbNamaHasil"></span>!</h3>
+                <p class="sb-besar"><span id="sbTotal">0</span> poin</p>
+                <p class="sb-ket" id="sbMaks"></p>
+                <ul class="sb-rincian" id="sbRincian"></ul>
+                <div class="sb-aksi">
+                  <button type="button" class="btn btn--primary" id="sbUlang">Main lagi</button>
+                  <button type="button" class="btn btn--ghost" id="sbGantiNama">Main pakai nama lain</button>
+                </div>
+              </div>
+              <div class="sb-papan">
+                <h4>Papan skor buku ini</h4>
+                <ol id="sbPapan"></ol>
+                <p class="sb-rangkum" id="sbRangkum"></p>
+                <p class="sb-catatan" id="sbCatatan"></p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
   </main>
@@ -199,6 +271,7 @@
 
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=4" defer></script>
-  <script src="js/detail.js?v=8" defer></script>
+  <script src="js/selesai.js?v=1" defer></script>
+  <script src="js/detail.js?v=9" defer></script>
 </body>
 </html>

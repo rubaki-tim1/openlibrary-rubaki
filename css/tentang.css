@@ -37,3 +37,7 @@ details p { padding: 0 0 14px; color: var(--ink-soft); }
   .about-hero__fox { width: 140px; height: 140px; }
   .about-grid { grid-template-columns: 1fr; }
 }
+
+/* Tanda +/− FAQ ikut kelas .buka, bukan atribut open (dulu disisipkan js/tentang.js). */
+#faq.dikelola details summary::after { content: '+'; }
+#faq.dikelola details.buka summary::after { content: '\2212'; }

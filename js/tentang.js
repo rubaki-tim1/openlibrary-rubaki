@@ -3,6 +3,8 @@
    Isi: navbar bening saat halaman di posisi paling atas,
    dan FAQ "Yang sering ditanyakan" sebagai akordeon.
    ========================================================= */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 
 /* ---------- Navbar bening saat posisi paling atas (sama seperti Beranda dan Koleksi) ---------- */
 (function () {
@@ -21,15 +23,7 @@
   const tenang = matchMedia("(prefers-reduced-motion: reduce)");
   const DURASI = 260;
 
-  /* tanda +/− ikut kelas .buka, bukan atribut open (yang baru hilang setelah gerak tutup selesai) */
-  if (!document.getElementById("faq-gaya")) {
-    const gaya = document.createElement("style");
-    gaya.id = "faq-gaya";
-    gaya.textContent =
-      "#faq.dikelola details summary::after{content:'+'}" +
-      "#faq.dikelola details.buka summary::after{content:'\\2212'}";
-    document.head.appendChild(gaya);
-  }
+  /* tanda +/− ikut kelas .buka (aturannya di css/tentang.css) */
   faq.classList.add("dikelola");
 
   const lipat = (d, buka) => {
@@ -65,4 +59,5 @@
       lipat(d, true);
     });
   });
+})();
 })();
