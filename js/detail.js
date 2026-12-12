@@ -2,7 +2,8 @@
    RUBAKI · js/detail.js (halaman Membaca)
    Dibuka lewat detail.html?id=<id buku>, misalnya detail.html?id=kancil
    Isi: buku flip (dua halaman di layar lebar, satu halaman di HP),
-   simpan posisi baca, ukuran huruf.
+   simpan posisi baca, ukuran huruf. Setelah tamat muncul bagian
+   "Selesai baca!" (game dan review), diatur js/selesai.js.
 
    Sumber buku
    - Buku bawaan di data/buku.js (halaman berupa teks saja).
@@ -75,8 +76,9 @@ function htmlIsi(item) {
     return { teksSaja: false, html: `
       <div class="flip__gambar flip__tamat"><div>Tamat!<br>Kamu sudah membaca ${esc(b.judul)} sampai habis.
         <div class="bm__actions">
+          <button type="button" class="btn btn--primary" data-selesai>Main &amp; review</button>
           <button type="button" class="btn btn--soft" data-ulang>Baca dari awal</button>
-          <a class="btn btn--primary" href="koleksi.html">Pilih buku lain</a>
+          <a class="btn btn--soft" href="koleksi.html">Pilih buku lain</a>
         </div></div></div>` };
   }
   if (item.jenis === "kosong") return { teksSaja: false, html: "" };
@@ -140,6 +142,8 @@ function gambar(tahan) {
     simpan.taruh("progres", state.progres);
   }
   const tersimpan = state.progres[bukuIni.id];
+  /* sampai di halaman Tamat: tampilkan bagian "Selesai baca!" (js/selesai.js) */
+  if (tamat && window.SelesaiBaca) SelesaiBaca.tampilkan(false);
   $("#rdStatus").textContent = tersimpan === undefined ? ""
     : tersimpan >= total ? "Sudah tamat ✓"
     : `Progres tersimpan: halaman ${tersimpan + 1} dari ${total}`;
@@ -271,6 +275,11 @@ async function mulai() {
     $("#rdSumber").textContent = `Sumber: ${bukuIni.sumber}${bukuIni.lisensi ? ` (${bukuIni.lisensi})` : ""}${bukuIni.penulis ? ` · Penulis: ${bukuIni.penulis}` : ""}`;
   }
 
+  if (window.SelesaiBaca) {
+    SelesaiBaca.siapkan(bukuIni);
+    if (state.progres[bukuIni.id] >= totalHalaman()) SelesaiBaca.tampilkan(false);
+  }
+
   const tersimpan = state.progres[bukuIni.id];
   posisi = tersimpan !== undefined && tersimpan < totalHalaman() ? posisiDariHalaman(tersimpan) : 0;
   aturUkuran(ukuranHuruf);
@@ -282,6 +291,7 @@ $("#rdNext").addEventListener("click", () => geser(1));
 $("#fontDown").addEventListener("click", () => aturUkuran(ukuranHuruf - 0.1));
 $("#fontUp").addEventListener("click", () => aturUkuran(ukuranHuruf + 0.1));
 $("#rdBuku").addEventListener("click", (e) => {
+  if (e.target.closest("[data-selesai]") && window.SelesaiBaca) SelesaiBaca.tampilkan(true);
   if (e.target.closest("[data-ulang]")) {
     delete state.progres[bukuIni.id];
     simpan.taruh("progres", state.progres);
