@@ -4,6 +4,8 @@
    rak nilai, bab maskot (obrolan, hiasan yang bisa ditangkap, efek suara), avatar tim, dan FAQ akordeon.
    Semua dibungkus satu blok, jadi aman dijalankan ulang oleh js/navigasi.js.
    ========================================================= */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 {
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -420,3 +422,4 @@ const pagar = $(".pagar");
 if (bolehGerak()) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { pagar.classList.add("tampil", "naik"); o.disconnect(); setTimeout(() => pagar.classList.remove("naik"), 1600); } }, { threshold: 0.2 }).observe(pagar);
 else pagar.classList.add("tampil");
 }
+})();
