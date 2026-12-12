@@ -348,6 +348,7 @@ function lengkapiModalBuku(id) {
     btnBaca.href = linkBaca(b.id);
     btnBaca.textContent = "Baca Sekarang";
   }
+  aturTombolSumber(b);
 }
 
 /* ---------- Panel Cari & Filter ---------- */

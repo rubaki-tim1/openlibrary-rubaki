@@ -217,6 +217,33 @@ function toggleFavorit(id) {
 const modalBuku = $("#bookModal");
 let bukuDibuka = null;
 
+/* Tombol kedua "Baca di Sumber Asli" di jendela detail buku.
+   Hanya muncul kalau isi buku sudah ada di RUBAKI (sheet Halaman) DAN ada link sumbernya.
+   Buku yang belum diisi halamannya cukup satu tombol: tombol utama sudah mengarah ke sumber asli. */
+function aturTombolSumber(b) {
+  const baca = document.getElementById("bmRead");
+  if (!baca) return;
+  let sumber = document.getElementById("bmSumber");
+  if (!sumber) {
+    sumber = document.createElement("a");
+    sumber.id = "bmSumber";
+    sumber.className = "btn btn--ghost";
+    sumber.target = "_blank";
+    sumber.rel = "noopener noreferrer";
+    sumber.innerHTML = 'Baca di Sumber Asli <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+    baca.after(sumber);
+  }
+  const ada = !!(b && b.halaman && b.halaman.length && b.tautan);
+  sumber.hidden = !ada;
+  sumber.style.display = ada ? "" : "none"; // .btn memakai display:inline-flex, jadi hidden saja tidak cukup
+  if (ada) {
+    sumber.href = b.tautan;
+    sumber.setAttribute("aria-label", `Baca ${b.judul} di situs sumber aslinya (tab baru)`);
+  } else {
+    sumber.removeAttribute("href");
+  }
+}
+
 function bukaDetail(id) {
   const b = cariBuku(id);
   if (!b) return;
@@ -243,6 +270,7 @@ function bukaDetail(id) {
     baca.href = linkBaca(id);
     baca.textContent = hal !== undefined && hal > 0 && hal < jumlahHal ? `Lanjut Halaman ${hal + 1}` : "Baca Sekarang";
   }
+  aturTombolSumber(b);
   sinkronTombolFavModal(id);
   modalBuku.showModal();
 }
