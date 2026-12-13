@@ -47,8 +47,36 @@
   background: #F6EAD8; display: grid; place-items: center; text-align: center;
 }
 .flip__gambar img, .flip__gambar svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* banner sambutan di laptop memenuhi halaman (tanpa ruang kosong); di HP tetap utuh */
-@media (min-width: 761px) { .flip__sambut--banner img { object-fit: cover; object-position: center 40%; } }
+/* laptop/tablet: banner selalu tampil utuh (rubah, ekor, judul, lumbung), di ukuran jendela apa pun.
+   - halaman lebih tegak dari gambar: gambar menempel di bawah, ruang di atas diisi warna langit
+     yang sama dengan tepi atas gambar, jadi sambungannya tidak kelihatan.
+   - halaman lebih lebar dari gambar: gambar di tengah, sisi kiri-kanan diisi warna tepi gambar
+     yang ditarik melebar, supaya nyambung (bukan pita kosong). */
+@media (min-width: 761px) {
+  .flip__gambar.flip__sambut--banner { background: #B1E0F4; container-type: size; }
+  .flip__sambut--banner picture { position: absolute; inset: 0; display: block; overflow: hidden; }
+  /* isian sisi: kolom paling tepi gambar ditarik melebar (kiri dari tepi kiri, kanan dari tepi kanan) */
+  .flip__sambut--banner picture::before,
+  .flip__sambut--banner picture::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 50%; filter: blur(6px);
+    background: url("../img/sambutan-baca-pc.jpg") no-repeat; background-size: 20000% 100%;
+  }
+  .flip__sambut--banner picture::before { left: -10px; background-position: left top; }
+  .flip__sambut--banner picture::after { right: -10px; background-position: right top; }
+  .flip__sambut--banner img { z-index: 1; object-fit: contain; object-position: center; }
+  /* layar tegak (tablet berdiri) memakai banner versi tegak, jadi tidak perlu isian sisi */
+  @media (orientation: portrait) {
+    .flip__sambut--banner picture::before,
+    .flip__sambut--banner picture::after { display: none; }
+    .flip__sambut--banner img { object-position: center bottom; }
+  }
+  @container (max-aspect-ratio: 1100 / 930) {
+    .flip__sambut--banner picture::before,
+    .flip__sambut--banner picture::after { display: none; }
+    .flip__sambut--banner img { object-position: center bottom; }
+  }
+}
+
 /* teks di bawah gambar dibatasi supaya gambar tetap besar; kalau tidak muat, teks bisa digulir */
 .flip__teks { flex: 0 1 auto; max-height: 34%; font-size: calc(var(--reader-size, 1.3rem) * .82); line-height: 1.45; margin: 0; white-space: pre-line; overflow-y: auto; }
 .flip__hal--teks-saja .flip__teks { max-height: none; margin: auto 0; font-size: var(--reader-size, 1.3rem); line-height: 1.6; }
