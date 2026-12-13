@@ -22,6 +22,10 @@
   /* Tempel alamat Web App Apps Script di sini (berakhiran /exec). Kosong = simpan di browser saja. */
   const SKOR_URL = "";
 
+  /* mode lomba Hari Lahir RUBAKI (js/lomba-pemain.js): skor juga dikirim ke layar depan */
+  const lomba = () => !!(window.LombaPemain && window.LombaPemain.aktif);
+  const kabar = (nama, detail) => document.dispatchEvent(new CustomEvent(nama, { detail }));
+
   const RASA = ["Senang", "Seru", "Lucu", "Terharu", "Penasaran", "Biasa saja"];
   const POIN = 10;
 
@@ -169,9 +173,31 @@
     gambarUrut();
     gambarLengkapi();
     gambarReview();
+    kabar("rubaki:kuis", { jumlah: main.urut.length + main.isi.length });
+    if (lomba() && !main.urut.length && !main.isi.length) return selesaiLomba();
     langkah(main.urut.length ? 1 : main.isi.length ? 2 : 3);
   }
   const lanjutDari = (n) => (n === 1 && main.isi.length ? 2 : 3);
+  function lanjut(n) {
+    const ke = lanjutDari(n);
+    if (ke === 3 && lomba()) return selesaiLomba();
+    langkah(ke);
+  }
+
+  /* saat lomba: tanpa review, langsung ke hasil, dan layar depan diberi tahu */
+  function selesaiLomba() {
+    const nama = window.LombaPemain.nama || "Kamu";
+    const skor = main.skorUrut + main.skorIsi;
+    kabar("rubaki:selesai", { skor });
+    gambarHasil({ nama, skor, bintang: 0 }, { skor: [], review: { jumlah: 0 } }, { online: true });
+    $("#sbMaks").textContent = "Kamu sampai di puncak! Lihat layar depan untuk tahu posisimu.";
+    $$("#sbRincian li").forEach((li) => { if (/Review/.test(li.textContent)) li.remove(); });
+    $("#sbUlang").hidden = true;
+    $("#sbGantiNama").hidden = true;
+    const papan = $(".sb-papan", bagian);
+    if (papan) papan.hidden = true;
+    langkah(4);
+  }
 
   function gambarUrut() {
     const ul = $("#sbPotong");
@@ -228,6 +254,7 @@
       p.isi.append(el("small", "", ok ? "Tepat" : "Seharusnya urutan ke-" + (p.posisi + 1)));
     });
     main.skorUrut = benar * POIN;
+    kabar("rubaki:jawab", { n: main.urut.length, poin: main.skorUrut });
     const u = $("#sbUmpan1");
     u.textContent = benar === 4 ? `Urutannya pas semua! +${main.skorUrut}` : `${benar} dari 4 di tempat yang benar. +${main.skorUrut}`;
     u.className = "sb-umpan " + (benar >= 2 ? "is-ok" : "is-no");
@@ -261,6 +288,7 @@
           lubang.classList.add(ok ? "is-ok" : "is-no");
           if (ok) main.skorIsi += POIN;
           main.dijawab++;
+          kabar("rubaki:jawab", { n: 1, poin: ok ? POIN : 0 });
           if (main.dijawab === main.isi.length) $("#sbLanjut2").hidden = false;
         });
         opsi.append(b);
@@ -370,8 +398,8 @@
     bagian.dataset.siap = "1";
     $("#sbMulai").addEventListener("click", mulaiMain);
     $("#sbCekUrut").addEventListener("click", cekUrut);
-    $("#sbLanjut1").addEventListener("click", () => langkah(lanjutDari(1)));
-    $("#sbLanjut2").addEventListener("click", () => langkah(3));
+    $("#sbLanjut1").addEventListener("click", () => lanjut(1));
+    $("#sbLanjut2").addEventListener("click", () => lanjut(2));
     $("#sbKalimat").addEventListener("input", (e) => { $("#sbHitung").textContent = e.target.value.length + "/120"; });
     $("#sbKirim").addEventListener("click", kirim);
     $("#sbUlang").addEventListener("click", mulaiMain);
@@ -383,6 +411,13 @@
     const pertama = bagian.hidden;
     bagian.hidden = false;
     $("#sbJudulBuku").textContent = buku.judul;
+    /* saat lomba kuis langsung dimulai begitu buku tamat */
+    if (lomba() && pertama) {
+      const chip = $('[data-l="3"]', bagian);
+      if (chip) chip.style.display = "none";
+      mulaiMain();
+      gulir = true;
+    }
     if (gulir) bagian.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     return pertama;
   }
