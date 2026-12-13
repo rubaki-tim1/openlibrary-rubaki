@@ -5,7 +5,7 @@
      bulan    1-12, hari 1-31 (diperingati tiap tahun)
      kategori Anak, Remaja, Pendidikan, Perpustakaan, Literasi, atau Internasional
      nama, ringkas (satu kalimat untuk kartu Beranda), isi (paragraf di halaman Event), dasar (dasar penetapan) */
-const EVENT = [
+var EVENT = [
   {
     id: "hari-pendidikan-nasional",
     bulan: 5, hari: 2,

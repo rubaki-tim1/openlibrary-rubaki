@@ -6,6 +6,8 @@
    Dijalankan ulang oleh js/navigasi.js setiap kali halaman ini dibuka, jadi semua
    di dalam fungsi sendiri.
    ========================================================= */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -287,4 +289,5 @@
   function aturNavbar() { if (topbar) topbar.classList.toggle("topbar--bening", window.scrollY < 8); }
   window.addEventListener("scroll", aturNavbar, { passive: true });
   aturNavbar();
+})();
 })();

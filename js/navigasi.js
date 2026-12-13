@@ -5,7 +5,11 @@
    - Klik tautan ke halaman RUBAKI (kecuali halaman baca buku) diambil alih: halaman tujuan
      diambil dengan fetch, lalu hanya <main>, judul tab, CSS halaman, dan script halaman yang ditukar.
      Header, footer, dialog, dan musik tetap di tempatnya.
-   - Script halaman dijalankan di dalam fungsi tersendiri, jadi aman dijalankan lebih dari sekali.
+   - Script halaman dijalankan lagi dengan menyisipkan tag <script src> satu per satu, berurutan.
+     Tidak memakai eval atau new Function, jadi Content-Security-Policy bisa tetap ketat
+     (script-src 'self'). Karena itu setiap file script halaman membungkus isinya dalam
+     (function () { ... })(); supaya aman dijalankan lebih dari sekali, dan halaman tidak
+     boleh punya script inline (kalau ada, halaman dibuka dengan cara biasa).
    - Semua pendengar (listener) dan timer yang dipasang script halaman dicatat, lalu dicabut saat
      pengunjung pindah halaman, supaya tidak ada sisa yang berjalan di latar (misalnya carousel Beranda).
    - Kalau ada yang gagal, halaman dibuka dengan cara biasa (muat ulang).
@@ -13,7 +17,7 @@
 (function () {
   var HALAMAN = ["index.html", "koleksi.html", "event.html", "tentang.html", "panduan.html", "kontributor.html"];
   /* script yang dimuat sekali dan dipakai bersama semua halaman, tidak ikut ditukar */
-  var SCRIPT_BERSAMA = ["js/musik.js", "data/buku.js", "js/main.js", "js/navigasi.js"];
+  var SCRIPT_BERSAMA = ["js/tema.js", "js/musik.js", "data/buku.js", "js/main.js", "js/navigasi.js"];
   var CSS_BERSAMA = ["css/style.css"];
 
   var asli = {
@@ -144,17 +148,19 @@
           .map(function (s) { return s.getAttribute("src"); })
           .filter(function (src) { return SCRIPT_BERSAMA.indexOf(src.split("?")[0]) === -1; });
 
-        var inline = Array.prototype.slice.call(mainBaru.querySelectorAll("script:not([src])"));
-        var kodeInline = inline.map(function (s) { var t = s.textContent; s.remove(); return t; });
+        /* script inline diblokir CSP, jadi halaman seperti itu dibuka dengan cara biasa */
+        if (mainBaru.querySelector('script:not([src]):not([type="application/ld+json"])')) {
+          throw new Error("halaman punya script inline");
+        }
+        var alamatScript = srcBaru.map(function (src) { return new URL(src, url.href).href; });
 
-        var ambilScript = Promise.all(srcBaru.map(function (src) {
-          return fetch(new URL(src, url.href).href).then(function (r) {
-            if (!r.ok) throw new Error("script " + src); return r.text();
-          });
+        /* ambil lebih dulu supaya tersimpan di cache browser dan ketahuan kalau ada yang gagal */
+        var ambilScript = Promise.all(alamatScript.map(function (src) {
+          return fetch(src).then(function (r) { if (!r.ok) throw new Error("script " + src); });
         }));
-        return Promise.all([ambilScript, muatCss(cssBaru)]).then(function (hasil) {
+        return Promise.all([ambilScript, muatCss(cssBaru)]).then(function () {
           if (nomor !== nomorPindah) return;
-          pasang(doc, mainBaru, cssBaru, hasil[0].concat(kodeInline), url, tambahRiwayat);
+          pasang(doc, mainBaru, cssBaru, alamatScript, url, tambahRiwayat, nomor);
         });
       })
       .catch(function (err) {
@@ -181,8 +187,8 @@
   }
 
   /* isi lama memudar singkat ke isi baru kalau browser mendukung View Transitions */
-  function pasang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat) {
-    var jalankan = function () { pasangSekarang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat); };
+  function pasang(doc, mainBaru, cssBaru, alamatScript, url, tambahRiwayat, nomor) {
+    var jalankan = function () { pasangSekarang(doc, mainBaru, cssBaru, alamatScript, url, tambahRiwayat, nomor); };
     if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.startViewTransition(jalankan);
     } else {
@@ -200,7 +206,27 @@
     });
   }
 
-  function pasangSekarang(doc, mainBaru, cssBaru, kode, url, tambahRiwayat) {
+  /* Sisipkan <script src> satu per satu; yang berikutnya baru dipasang setelah yang sebelumnya selesai. */
+  function jalankanBerurutan(daftar, nomor) {
+    return daftar.reduce(function (rantai, src) {
+      return rantai.then(function () {
+        if (nomor !== nomorPindah) return;
+        return new Promise(function (selesai, gagal) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          s.setAttribute("data-script-halaman", "");
+          s.onload = function () { s.remove(); selesai(); };
+          s.onerror = function () { s.remove(); gagal(new Error("script " + src)); };
+          document.body.appendChild(s);
+        });
+      });
+    }, Promise.resolve());
+  }
+
+  function pasangSekarang(doc, mainBaru, cssBaru, alamatScript, url, tambahRiwayat, nomor) {
+    /* kalau script halaman sebelumnya masih dimuat, hentikan pencatatannya dulu */
+    if (catatan) milikHalaman = selesaiCatat();
     bersihkanHalaman();
     salinIkon(doc);
 
@@ -237,14 +263,16 @@
       window.scrollTo(0, 0);
     }
 
-    /* jalankan script halaman tujuan di dalam fungsi sendiri */
+    /* jalankan script halaman tujuan; listener dan timer-nya dicatat supaya bisa dicabut nanti */
     mulaiCatat(true);
-    try {
-      new Function(kode.join(";\n"))();
-    } catch (err) {
-      console.error("Script halaman gagal dijalankan:", err);
-    }
-    asli.setTimeout.call(window, function () { milikHalaman = selesaiCatat(); }, 0);
+    jalankanBerurutan(alamatScript, nomor)
+      .catch(function (err) { console.error("Script halaman gagal dijalankan:", err); })
+      .then(function () {
+        if (nomor !== nomorPindah) return;
+        asli.setTimeout.call(window, function () {
+          if (nomor === nomorPindah && catatan) milikHalaman = selesaiCatat();
+        }, 0);
+      });
 
     tandaiMemuat(false);
     /* pembaca layar: fokus pindah ke isi halaman baru tanpa menggeser layar */

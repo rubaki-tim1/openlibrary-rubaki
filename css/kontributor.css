@@ -1,2 +1,280 @@
 /* Gaya khusus halaman kontributor. Variabel warna dan komponen umum ada di css/style.css */
 
+/* ===== Dipindah dari <style> di kontributor.html (CSP melarang gaya inline) ===== */
+    /* ===== Kartu anggota =====
+       Warna dasar diambil dari DESIGN.md. Mode gelap mengikuti
+       html[data-tema="gelap"] dari css/style.css. */
+    .kontributor {
+      --biru-langit: #B3E0EE;
+      --krem-gelap: #FFEFD2;
+      --badge-hijau: #BDEBCB;
+      --badge-oranye: #FFD2A6;
+      --badge-kuning: #FFE08A;
+      --kuning: #FFB705;
+      --cokelat: #49351F;
+      --putih: #FFFFFF;
+      --radius-kartu: 24px;
+      --radius-tombol: 50px;
+      --jarak-komponen: 20px;
+
+      /* Ukuran avatar dan seberapa jauh ia "nongol" */
+      --ava-lebar: 108px;
+      --ava-tinggi: 130px;
+      --ava-kiri: 14px;        /* jarak avatar dari kiri kartu */
+      --kartu-min: 116px;      /* tinggi kartu normal */
+      --ava-tenggelam: 16px;   /* bagian badan yang disembunyikan di bawah kartu */
+      --ava-nongol: 1.26;      /* skala saat nongol, kepala keluar sekitar 34px */
+      --ruang-teks: 128px;     /* lebar kolom avatar di kiri */
+      --ikon-ukuran: 96px;     /* simbol divisi di pojok kanan atas */
+      --ikon-kanan: -14px;     /* nilai negatif: sedikit keluar dari tepi kartu */
+      --ikon-atas: -20px;
+      --ikon-ruang: 76px;      /* ruang kanan untuk nama, supaya tidak tertimpa simbol */
+    }
+
+    .kontributor .divisi { margin-top: 32px; }
+    .kontributor .divisi h2 { font-size: 28px; margin-bottom: 4px; }
+    .kontributor .divisi-desc {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    /* Grid: 1 kolom di HP, 2 di tablet, 3 di laptop */
+    .kontributor .grid-orang {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 600px) {
+      .kontributor .grid-orang {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--jarak-komponen);
+      }
+    }
+    @media (min-width: 1024px) {
+      .kontributor .grid-orang { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* Kartu tidak lagi overflow: hidden, supaya kepala bisa keluar.
+       Yang memotong badan sekarang .ava-bingkai di bawah. */
+    .kontributor .kartu-orang {
+      position: relative;
+      isolation: isolate;
+      min-width: 0;
+      min-height: var(--kartu-min);
+      padding: 14px var(--ikon-ruang) 14px var(--ruang-teks);
+      border-radius: var(--radius-kartu);
+      background: var(--biru-langit);
+      color: var(--cokelat);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 7px;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s;
+    }
+
+    /* Warna kartu mengikuti hoodie */
+    .kontributor .hd-oranye { background: #FFD9B0; }
+    .kontributor .hd-hijau  { background: #CDEECB; }
+    .kontributor .hd-kuning { background: #FFF0A8; }
+    .kontributor .hd-abu    { background: #E4E4EA; }
+    .kontributor .hd-biru   { background: #C4E6F8; }
+
+    /* Ikon divisi: besar, pudar, di pojok kanan atas. Posisinya sedikit
+       melewati tepi kartu, tapi bagian yang lewat dipotong (clip-path) pas
+       mengikuti tepi dan sudut lengkung kartu. Padding kanan kartu
+       (--ikon-ruang) menjaga nama tetap di luar simbol. */
+    .kontributor .ikon-besar {
+      position: absolute;
+      top: var(--ikon-atas);
+      right: var(--ikon-kanan);
+      width: var(--ikon-ukuran);
+      height: var(--ikon-ukuran);
+      clip-path: inset(calc(var(--ikon-atas) * -1) calc(var(--ikon-kanan) * -1) 0 0
+                       round 0 var(--radius-kartu) 0 0);
+      color: var(--putih);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .kontributor .ikon-besar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Bingkai avatar: rata dengan kiri dan bawah kartu (sudut kiri bawah
+       ikut melengkung), tapi bagian atasnya dibuat lebih tinggi dari kartu.
+       Jadi badan terpotong rapi di pinggir bawah, kepala bebas keluar ke atas. */
+    .kontributor .ava-bingkai {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      top: -64px;
+      width: calc(var(--ruang-teks) + 20px); /* sisa ruang untuk avatar yang membesar */
+      overflow: hidden;
+      border-bottom-left-radius: var(--radius-kartu);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Avatar ditanam 16px di bawah pinggir kartu. Melayang naik paling
+       jauh 4px, jadi badan selalu menyambung ke bawah, tidak ada celah. */
+    .kontributor .avatar-orang {
+      position: absolute;
+      /* Tinggi avatar mengikuti tinggi kartu: di kartu normal --ava-tinggi,
+         di kartu yang lebih tinggi (nama panjang 3-4 baris) ikut bertambah,
+         jadi jarak kepala ke tepi atas kartu selalu sama dan tidak tenggelam.
+         (100% - 64px = tinggi kartu, karena .ava-bingkai mulai 64px di atas kartu.)
+         Lebar kotak dari aspect-ratio, sedikit lebih lebar dari gambar paling
+         lebar, dan titik tengahnya tetap di --ava-kiri + --ava-lebar / 2. */
+      left: calc(var(--ava-kiri) + var(--ava-lebar) / 2 - 100px);
+      right: calc(100% - var(--ava-kiri) - var(--ava-lebar) / 2 - 100px);
+      margin-inline: auto;
+      bottom: calc(var(--ava-tenggelam) * -1);
+      height: calc(100% - 64px - var(--kartu-min) + var(--ava-tinggi));
+      width: auto;
+      aspect-ratio: 122 / 130;
+      object-fit: contain;
+      object-position: center bottom;
+      transform-origin: 50% 100%;
+      transform: perspective(500px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      /* scale memantul lembut, miring 3D lebih halus */
+      transition:
+        transform .25s ease-out,
+        scale .55s cubic-bezier(.34, 1.56, .64, 1),
+        filter .3s;
+      filter: drop-shadow(0 2px 2px rgba(73, 53, 31, 0.12));
+      animation: ava-melayang 3.4s ease-in-out infinite alternate;
+    }
+    .kontributor .kartu-orang:not(.di-layar) .avatar-orang { animation-play-state: paused; }
+    .kontributor .kartu-orang:nth-child(2n) .avatar-orang { animation-delay: -1.2s; }
+    .kontributor .kartu-orang:nth-child(3n) .avatar-orang { animation-delay: -2.1s; }
+    @keyframes ava-melayang {
+      from { translate: 0 0; }
+      to   { translate: 0 -4px; }
+    }
+
+    .kontributor .nama-orang {
+      position: relative;
+      z-index: 3;
+      max-width: 100%;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+    /* Nama yang dipecah manual (data "baris"): tiap baris tidak dibungkus lagi,
+       jadi selalu tepat sesuai pecahan di data. Di layar sempit baris boleh
+       sedikit masuk ke ruang simbol, simbolnya tetap di bawah teks. */
+    .kontributor .nama-orang .nama-baris {
+      display: block;
+      white-space: nowrap;
+    }
+    .kontributor .badge-ketua {
+      position: relative;
+      z-index: 3;
+      background: var(--kuning);
+      color: var(--cokelat);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      padding: 3px 12px;
+      border-radius: var(--radius-tombol);
+    }
+    @media (min-width: 600px) {
+      .kontributor .nama-orang { font-size: 17px; }
+    }
+    @media (min-width: 1024px) {
+      .kontributor .nama-orang { font-size: 18px; }
+    }
+    @media (max-width: 380px) {
+      .kontributor {
+        --ava-lebar: 102px;
+        --ava-tinggi: 124px;
+        --ava-kiri: 13px;
+        --kartu-min: 112px;
+        --ruang-teks: 120px;
+      }
+    }
+
+    /* ===== Avatar nongol =====
+       Laptop: saat kursor di atas kartu. HP: kelas .nongol dipasang
+       lewat ketukan (lihat script di bawah). Skala bertumpu di bawah,
+       jadi kepala naik keluar kartu sementara badan tetap tertanam. */
+    .kontributor .kartu-orang.nongol { z-index: 5; }
+    .kontributor .kartu-orang.nongol .avatar-orang {
+      scale: var(--ava-nongol);
+      filter: drop-shadow(0 8px 6px rgba(73, 53, 31, 0.22));
+    }
+    /* HP dan layar sentuh: kartu naik sama seperti hover di laptop.
+       Kelas .sentuh dipasang saat jari menyentuh kartu dan dilepas sesaat
+       setelah jari diangkat, atau langsung saat layar mulai digeser. */
+    .kontributor .kartu-orang.sentuh {
+      z-index: 5;
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(73, 53, 31, 0.18);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .kontributor .kartu-orang:hover {
+        z-index: 5;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 22px rgba(73, 53, 31, 0.18);
+      }
+      .kontributor .kartu-orang:hover .avatar-orang {
+        scale: var(--ava-nongol);
+        filter: drop-shadow(0 8px 6px rgba(73, 53, 31, 0.22));
+      }
+    }
+
+    /* ===== Efek pop saat kartu diklik/diketuk =====
+       Memakai properti scale (bukan transform), jadi tidak bentrok dengan
+       naiknya kartu saat hover maupun animasi avatar di dalamnya. */
+    .kontributor .kartu-orang { cursor: pointer; }
+    .kontributor .kartu-orang.pop { animation: kartu-pop .4s cubic-bezier(.4, 0, .2, 1); }
+    @keyframes kartu-pop {
+      0%   { scale: 1; }
+      35%  { scale: 1.015; }
+      100% { scale: 1; }
+    }
+
+    /* ===== Mode gelap ===== */
+    [data-tema="gelap"] .kontributor .kartu-orang { color: #F5E8D8; }
+    [data-tema="gelap"] .kontributor .hd-oranye { background: #4A3220; }
+    [data-tema="gelap"] .kontributor .hd-hijau  { background: #263F2A; }
+    [data-tema="gelap"] .kontributor .hd-kuning { background: #463C17; }
+    [data-tema="gelap"] .kontributor .hd-abu    { background: #34333B; }
+    [data-tema="gelap"] .kontributor .hd-biru   { background: #1F3A52; }
+    [data-tema="gelap"] .kontributor .ikon-besar { opacity: 0.16; }
+    [data-tema="gelap"] .kontributor .avatar-orang { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+    [data-tema="gelap"] .kontributor .kartu-orang.nongol .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
+    [data-tema="gelap"] .kontributor .kartu-orang.sentuh { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
+    @media (hover: hover) and (pointer: fine) {
+      [data-tema="gelap"] .kontributor .kartu-orang:hover { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
+      [data-tema="gelap"] .kontributor .kartu-orang:hover .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
+    }
+
+    /* ===== Animasi dimatikan =====
+       Tidak melayang, tidak nongol, tidak miring, kartu tidak naik. */
+    @media (prefers-reduced-motion: reduce) {
+      .kontributor .kartu-orang,
+      .kontributor .kartu-orang.pop,
+      .kontributor .avatar-orang {
+        animation: none;
+        transition: none;
+      }
+      .kontributor .kartu-orang:hover,
+      .kontributor .kartu-orang.sentuh,
+      .kontributor .kartu-orang.nongol { transform: none; }
+      .kontributor .kartu-orang:hover .avatar-orang,
+      .kontributor .kartu-orang.nongol .avatar-orang {
+        scale: none;
+        transform: none;
+      }
+    }

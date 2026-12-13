@@ -12,6 +12,8 @@
 
    Dipakai oleh js/rubah.js (maskot yang menyapa) dan untuk maskot tanpa sapaan:
    <span class="..." data-maskot></span>  (Panduan, Pojok Orang Tua & Guru di Beranda) */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 (function () {
   var D = "img/rubah/";
   /* posisi tiap bagian dalam persen terhadap gambar 482 x 615 (gambar bagian 2x lebih tajam):
@@ -168,4 +170,5 @@
     el.classList.add("rubah-hidup");
     pasang(el.querySelector(".rh-kanvas"));
   });
+})();
 })();

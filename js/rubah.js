@@ -7,6 +7,8 @@
    - Rubah bisa diketuk untuk menyapa lagi.
    - Suara ucapan diambil dari rekaman di data-suara (folder audio/). Browser baru mengizinkan suara setelah pengunjung
      berinteraksi, jadi kalau saat dibuka belum boleh, suara menyusul pada sentuhan atau tombol pertama. */
+/* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
+(function () {
 (function () {
   var daftar = document.querySelectorAll("[data-rubah]");
   if (!daftar.length) return;
@@ -102,4 +104,5 @@
       document.addEventListener("keydown", pertama, true);
     }
   });
+})();
 })();

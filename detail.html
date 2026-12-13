@@ -5,22 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Keamanan: daftar sumber yang boleh dimuat halaman ini (Content Security Policy).
        GitHub Pages tidak bisa mengirim header keamanan, jadi aturannya ditaruh lewat tag meta.
-       'unsafe-inline' dan 'unsafe-eval' masih perlu karena tiap halaman punya script inline
-       dan js/navigasi.js menjalankan script halaman tujuan dengan new Function.
+       Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
+       new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Membaca · RUBAKI</title>
   <meta name="description" content="Baca buku cerita anak di RUBAKI halaman demi halaman.">
   <meta name="color-scheme" content="light dark">
   <!-- Pasang tema sebelum halaman tampil supaya tidak berkedip terang lalu gelap -->
-  <script>
-    (function () {
-      var t = null;
-      try { t = JSON.parse(localStorage.getItem("rubaki-tema")); } catch (e) {}
-      document.documentElement.dataset.tema = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "gelap" : "terang");
-    })();
-  </script>
+  <script src="js/tema.js"></script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="img/favicon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
