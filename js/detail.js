@@ -289,6 +289,10 @@ async function mulai() {
 
   const tersimpan = state.progres[bukuIni.id];
   posisi = tersimpan !== undefined && tersimpan < totalHalaman() ? posisiDariHalaman(tersimpan) : 0;
+  /* A+ A- cuma berguna kalau buku punya teks terpisah. Buku yang tulisannya menyatu
+     dengan gambar (kolom teks kosong di sheet) tidak menampilkan tombolnya. */
+  const adaTeks = bukuIni.halaman.some((h) => String(typeof h === "string" ? h : (h && h.teks) || "").trim() !== "");
+  $(".reader__font").hidden = !adaTeks;
   aturUkuran(ukuranHuruf);
   gambar();
 }
