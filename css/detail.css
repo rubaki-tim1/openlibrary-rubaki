@@ -52,7 +52,7 @@
    - halaman lebih lebar dari gambar: gambar di tengah, sisi kiri-kanan diisi warna tepi gambar
      yang ditarik melebar, supaya nyambung (bukan pita kosong). */
 @media (min-width: 761px) {
-  .flip__sambut--banner { background: #B1E0F4; container-type: size; }
+  .flip__gambar.flip__sambut--banner { background: #B1E0F4; container-type: size; }
   .flip__sambut--banner picture { position: absolute; inset: 0; display: block; overflow: hidden; }
   /* isian sisi: kolom paling tepi gambar ditarik melebar (kiri dari tepi kiri, kanan dari tepi kanan) */
   .flip__sambut--banner picture::before,
