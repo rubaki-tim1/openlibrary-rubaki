@@ -16,7 +16,8 @@
 }
 .event-list > li { margin-bottom: 16px; }
 @media (max-width: 1020px) { .event-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 599px) { .event-list { column-gap: 10px; } .event-list > li { margin-bottom: 10px; } }
+/* di HP kartu event cukup satu kolom, tinggi baris mengikuti isi kartu */
+@media (max-width: 599px) { .event-list { grid-template-columns: 1fr; grid-auto-rows: auto; } .event-list > li { margin-bottom: 10px; } }
 .event-card {
   display: flex; flex-direction: column; gap: 12px;
   padding: 18px; background: var(--paper); min-width: 0;
