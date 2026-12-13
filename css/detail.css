@@ -63,6 +63,12 @@
   .flip__sambut--banner picture::before { left: -10px; background-position: left top; }
   .flip__sambut--banner picture::after { right: -10px; background-position: right top; }
   .flip__sambut--banner img { z-index: 1; object-fit: contain; object-position: center; }
+  /* layar tegak (tablet berdiri) memakai banner versi tegak, jadi tidak perlu isian sisi */
+  @media (orientation: portrait) {
+    .flip__sambut--banner picture::before,
+    .flip__sambut--banner picture::after { display: none; }
+    .flip__sambut--banner img { object-position: center bottom; }
+  }
   @container (max-aspect-ratio: 1100 / 930) {
     .flip__sambut--banner picture::before,
     .flip__sambut--banner picture::after { display: none; }
