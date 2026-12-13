@@ -5,6 +5,7 @@
 .reader { max-width: 1040px; }
 .reader__bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
 .reader__font { display: flex; gap: 8px; }
+.reader__font[hidden] { display: none; }
 .reader__alat { display: flex; align-items: center; gap: 8px; }
 .reader__meta { font-weight: 700; color: var(--orange-deep); margin: 0; }
 .reader__title { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 2px 0 0; }
