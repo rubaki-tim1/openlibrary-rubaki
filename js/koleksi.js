@@ -189,9 +189,6 @@ function kartuKoleksi(b) {
       ${barProgres(b)}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
-        <button type="button" class="book__open" data-detail="${esc(b.id)}" aria-label="Buka detail ${esc(b.judul)}">
-          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-        </button>
       </div>
     </article>`;
 }

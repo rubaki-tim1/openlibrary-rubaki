@@ -190,6 +190,7 @@ main:focus { outline: none; }
   border: 2px solid #F6E3C9;
   transition: transform .18s ease, box-shadow .18s ease;
 }
+.book:has(.book__cover) { cursor: pointer; }
 .book:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(120, 80, 30, .14); }
 .book__cover {
   display: block; padding: 0; border: 0; background: none;
