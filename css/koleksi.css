@@ -228,7 +228,9 @@
 @media (max-width: 760px) {
   .modal--buku { width: calc(100% - 16px); }
   .modal--buku .bm { grid-template-columns: 1fr; gap: 18px; padding: 22px 16px 24px; }
-  .modal--buku .bm__cover { width: 160px; justify-self: center; }
+  /* .bm punya tinggi tetap (bisa digulir), jadi baris sampul bisa menyusut ke 0 dan sampul
+     menimpa sinopsis. min-height menjaga baris sampul tetap setinggi sampulnya. */
+  .modal--buku .bm__cover { width: 160px; min-height: calc(160px * 4 / 3); justify-self: center; }
   .modal--buku .bm__info { padding-right: 0; }
   .bm__list { grid-template-columns: 1fr; }
   .modal--buku .bm__actions .btn { flex: 1 1 100%; }
