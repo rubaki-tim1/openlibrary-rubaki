@@ -228,7 +228,9 @@
 @media (max-width: 760px) {
   .modal--buku { width: calc(100% - 16px); }
   .modal--buku .bm { grid-template-columns: 1fr; gap: 18px; padding: 22px 16px 24px; }
-  .modal--buku .bm__cover { width: 160px; justify-self: center; }
+  /* min-height wajib: .bm digulir dan tingginya dibatasi, jadi tanpa ini baris sampul
+     menyusut dan sampul menutupi judul serta ringkasan di HP */
+  .modal--buku .bm__cover { width: 160px; min-height: calc(160px * 4 / 3); justify-self: center; }
   .modal--buku .bm__info { padding-right: 0; }
   .bm__list { grid-template-columns: 1fr; }
   .modal--buku .bm__actions .btn { flex: 1 1 100%; }
