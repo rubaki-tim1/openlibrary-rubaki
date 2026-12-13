@@ -53,8 +53,8 @@ function gambarSampul(b) {
 function htmlIsi(item) {
   const b = bukuIni;
   if (item.jenis === "sambutan") {
-    // halaman sambutan semua buku memakai banner RUBAKI (img/sambutan-baca.jpg, versi tegak untuk HP)
-    const isiSambut = `<div class="flip__gambar flip__sambut flip__sambut--banner"><picture><source media="(max-width: 760px)" srcset="img/sambutan-baca-tegak.jpg"><img src="img/sambutan-baca.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></picture></div>`;
+    // halaman sambutan semua buku memakai banner RUBAKI (img/sambutan-baca-pc.jpg untuk laptop, versi tegak untuk HP)
+    const isiSambut = `<div class="flip__gambar flip__sambut flip__sambut--banner"><picture><source media="(max-width: 760px)" srcset="img/sambutan-baca-tegak.jpg"><img src="img/sambutan-baca-pc.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></picture></div>`;
     return { teksSaja: false, html: `
       ${isiSambut}
       <p class="flip__teks">Selamat membaca!</p>` };
