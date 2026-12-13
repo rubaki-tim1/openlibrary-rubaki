@@ -100,22 +100,58 @@ const NILAI = [
   ["Aman", "Tanpa iklan, tanpa akun, dan tanpa data pribadi. Favorit dan progres hanya disimpan di browser."],
   ["Sesuai jenjang", "Buku diberi jenjang A, B1, B2, B3, dan C, dari pembaca dini sampai pembaca semenjana."]
 ];
-const punggung = $$(".punggung");
-function pilihNilai(i, fokus) {
+/* warna balon mengikuti warna punggung buku yang dipilih */
+const WARNA_NILAI = ["#F28C28", "#FFB705", "#8CC75A", "#F4A08C"];
+const punggung = $$(".punggung"), balonNilai = $("#nilaiIsi");
+/* ganti teks seperti di Panduan: keluar memudar ke atas, masuk dari bawah, tinggi balon menyesuaikan pelan */
+let antreNilai = 0;
+const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+const duaFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+async function gantiTeks(kotak, isi) {
+  const el = $(".ganti", kotak);
+  if (!bolehGerak()) { isi(); return; }
+  const no = ++antreNilai, hAwal = kotak.offsetHeight;
+  el.classList.add("keluar");
+  await tunggu(150);
+  if (no !== antreNilai) return;
+  isi();
+  el.classList.remove("keluar"); el.classList.add("masuk");
+  kotak.style.height = "auto";
+  const hAkhir = kotak.offsetHeight;
+  kotak.style.height = hAwal + "px";
+  await duaFrame();
+  if (no !== antreNilai) return;
+  kotak.style.height = hAkhir + "px";
+  el.classList.remove("masuk");
+  await tunggu(280);
+  if (no === antreNilai) kotak.style.height = "";
+}
+/* ekor balon menunjuk ke tengah buku yang dipilih */
+function geserEkor() {
+  const b = punggung.find((x) => x.getAttribute("aria-selected") === "true");
+  if (!b || !balonNilai.isConnected) return;
+  const x = b.getBoundingClientRect().left + b.offsetWidth / 2 - balonNilai.getBoundingClientRect().left - 9;
+  balonNilai.style.setProperty("--ekor", Math.max(14, x) + "px");
+}
+const pantauRak = new ResizeObserver(() => { if (!balonNilai.isConnected) { pantauRak.disconnect(); return; } geserEkor(); });
+pantauRak.observe(balonNilai);
+function pilihNilai(i, fokus, awal) {
   punggung.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; });
-  const isi = $("#nilaiIsi");
-  isi.innerHTML = `<b>${esc(NILAI[i][0])}</b><p>${esc(NILAI[i][1])}</p>`;
-  isi.classList.remove("ganti"); void isi.offsetWidth; isi.classList.add("ganti");
+  if (!awal && bolehGerak()) { const b = punggung[i]; b.classList.remove("tarik"); void b.offsetWidth; b.classList.add("tarik"); }
+  balonNilai.style.setProperty("--warna", WARNA_NILAI[i]);
+  geserEkor();
+  const tulis = () => { $(".ganti", balonNilai).innerHTML = `<b>${esc(NILAI[i][0])}</b><p>${esc(NILAI[i][1])}</p>`; };
+  if (awal) tulis(); else gantiTeks(balonNilai, tulis);
   if (fokus) punggung[i].focus();
 }
 punggung.forEach((b, i) => {
-  b.addEventListener("click", () => pilihNilai(i));
+  b.addEventListener("click", () => { if (b.getAttribute("aria-selected") !== "true") pilihNilai(i); });
   b.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); pilihNilai((i + 1) % 4, true); }
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); pilihNilai((i + 3) % 4, true); }
   });
 });
-pilihNilai(0);
+pilihNilai(0, false, true);
 
 /* ---------- maskot: ngobrol + hiasan hidup + suara ---------- */
 const panggung = $("#panggung"), badan = $(".panggung__badan");
@@ -317,22 +353,21 @@ function setelahKlik(k) {
   const n = berikut();
   if (panggung.dataset.pose !== k || n < 0) return;
   const judul = daftarLangkah()[n].querySelector("h3").textContent;
-  $("#obrolanBalas").insertAdjacentHTML("beforeend", `<button type="button" data-lanjut>Lanjut: ${esc(judul)} →</button>`);
+  $("#obrolanBalas").insertAdjacentHTML("beforeend", `<button type="button" data-lanjut aria-label="Lanjut ke ${esc(judul)}">Lanjut →</button>`);
 }
 const nav = document.createElement("div");
 nav.className = "langkah-nav";
-nav.innerHTML = `<button type="button" class="mundur" aria-label="Langkah sebelumnya">←</button><span class="langkah-titik" aria-hidden="true">${daftarLangkah().map(() => "<span></span>").join("")}</span><button type="button" class="maju">Lanjut →</button>`;
+nav.innerHTML = `<button type="button" class="mundur" aria-label="Langkah sebelumnya">←</button><span class="langkah-titik" aria-hidden="true">${daftarLangkah().map(() => "<span></span>").join("")}</span>`;
 $(".langkah-daftar").appendChild(nav);
 function keLangkah(i) {
   const l = daftarLangkah();
   i = Math.max(0, Math.min(l.length - 1, i));
   l.forEach((x, j) => x.classList.toggle("aktif", j === i));
   $$(".langkah-titik span", nav).forEach((s, j) => s.classList.toggle("on", j === i));
-  $(".mundur", nav).disabled = i === 0; $(".maju", nav).disabled = i === l.length - 1;
+  $(".mundur", nav).disabled = i === 0;
   pose(l[i].dataset.langkah);
 }
 $(".mundur", nav).addEventListener("click", () => { bunyi("balas"); keLangkah(urutanPose().indexOf(panggung.dataset.pose) - 1); });
-$(".maju", nav).addEventListener("click", () => { bunyi("balas"); keLangkah(urutanPose().indexOf(panggung.dataset.pose) + 1); });
 keLangkah(0);
 badan.classList.add("menyapa");
 $("#obrolanTeks").textContent = TEKS.sapa.obrol;
@@ -390,8 +425,16 @@ $("#pagarKepala").addEventListener("click", (e) => {
   const [nama, dv] = ORANG[b.dataset.foto], el = $("#pagarNama");
   $$(".ava.pilih").forEach((x) => x.classList.remove("pilih"));
   b.classList.add("pilih");
-  el.className = `pagar__nama on dv-${dv}`;
+  el.className = `pagar__nama dv-${dv}`;
   el.innerHTML = `<b>${esc(nama)}</b><span>${esc(NAMA_DIVISI[dv])}</span>`;
+  /* balon muncul tepat di atas kepala avatar yang diketuk, tetap di dalam lebar pagar */
+  const pagarKotak = $(".pagar").getBoundingClientRect(), r = b.getBoundingClientRect();
+  const tengah = r.left + r.width / 2 - pagarKotak.left, separuh = el.offsetWidth / 2;
+  const x = Math.max(separuh + 4, Math.min(pagarKotak.width - separuh - 4, tengah));
+  el.style.left = x + "px";
+  el.style.top = (r.top - pagarKotak.top - 18) + "px";   /* avatar terangkat 10 px saat dipilih */
+  el.style.setProperty("--ekor", (tengah - x + separuh) + "px");
+  void el.offsetWidth; el.classList.add("on");
   bunyi("balas", .7);
   clearTimeout(jedaNama);
   jedaNama = setTimeout(() => { el.classList.remove("on"); b.classList.remove("pilih"); }, 3500);
@@ -401,23 +444,28 @@ $("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-ger
 /* ---------- FAQ akordeon (pola PR #25): satu terbuka, yang lain menutup halus ---------- */
 (function () {
   const faq = $("#faq");
+  /* kelas "terbuka", bukan "buka": .buka sudah dipakai bab pembuka, jadi FAQ yang terbuka ikut melebar setinggi layar */
   const lipat = (d, buka) => {
     const p = d.querySelector("p");
-    d.classList.toggle("buka", buka);
+    d.classList.toggle("terbuka", buka);
     if (!bolehGerak() || !p.animate) { d.open = buka; return; }
     const dari = d.open ? p.offsetHeight : 0;
+    const pbDari = d.open ? getComputedStyle(p).paddingBottom : "0px";
     if (d._anim) d._anim.cancel();
     d.open = true;
-    const penuh = p.scrollHeight;
+    const penuh = p.scrollHeight, pbPenuh = getComputedStyle(p).paddingBottom;
     p.style.overflow = "hidden";
-    const anim = p.animate([{ height: dari + "px", opacity: dari ? 1 : 0 }, { height: (buka ? penuh : 0) + "px", opacity: buka ? 1 : 0 }], { duration: 260, easing: "cubic-bezier(.2,.7,.3,1)" });
+    const anim = p.animate([
+      { height: dari + "px", paddingBottom: pbDari, opacity: dari ? 1 : 0 },
+      { height: (buka ? penuh : 0) + "px", paddingBottom: buka ? pbPenuh : "0px", opacity: buka ? 1 : 0 }
+    ], { duration: 260, easing: "cubic-bezier(.2,.7,.3,1)" });
     d._anim = anim;
     anim.onfinish = () => { d._anim = null; p.style.overflow = ""; if (!buka) d.open = false; };
   };
   $$("details", faq).forEach((d) => d.querySelector("summary").addEventListener("click", (e) => {
     e.preventDefault();
-    const buka = !d.classList.contains("buka");
-    if (buka) $$("details.buka", faq).forEach((x) => { if (x !== d) lipat(x, false); });
+    const buka = !d.classList.contains("terbuka");
+    if (buka) $$("details.terbuka", faq).forEach((x) => { if (x !== d) lipat(x, false); });
     lipat(d, buka);
   }));
 })();
