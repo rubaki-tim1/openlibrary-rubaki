@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=15">
-  <link rel="stylesheet" href="css/tentang.css?v=9">
+  <link rel="stylesheet" href="css/tentang.css?v=10">
 </head>
 <body data-halaman="tentang">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -247,20 +247,11 @@
             <span class="zoom-label" id="zoomLabel" aria-hidden="true"></span>
           </div>
           <span class="panggung__tanda" aria-hidden="true"></span>
-          <div class="suara" id="suara">
-            <button type="button" class="suara-btn" id="suaraBtn" aria-expanded="false" aria-controls="suaraPanel"><svg aria-hidden="true"><use href="#i-sound-off"/></svg><span>Suara</span></button>
-            <div class="suara-panel" id="suaraPanel" role="group" aria-label="Pengaturan suara" hidden>
-              <label class="saklar"><input type="checkbox" id="setEfek"><span class="saklar__rel" aria-hidden="true"></span>Efek suara</label>
-              <label class="saklar"><input type="checkbox" id="setMusik"><span class="saklar__rel" aria-hidden="true"></span>Musik latar</label>
-              <label class="volume">Volume<input type="range" id="setVol" min="0" max="100" value="60" aria-label="Volume suara"></label>
-            </div>
-          </div>
           <div class="obrolan" id="obrolan">
             <p class="obrolan__teks" id="obrolanTeks" aria-live="polite">Halo! Aku rubah RUBAKI. Mau kenalan?</p>
             <div class="obrolan__balas" id="obrolanBalas"></div>
-            <p class="obrolan__skor" id="skor" aria-live="polite"></p>
           </div>
-          <p class="panggung__ketuk">Ketuk rubahnya, atau tangkap hiasan yang melayang</p>
+          <p class="panggung__ketuk" id="ketukHias">Ketuk rubahnya, atau tangkap <span class="ketuk__ikon" id="ketukIkon"></span> yang melayang</p>
         </div>
         <div class="langkah-daftar">
           <p class="nomor-bab">Maskot</p>
@@ -287,7 +278,7 @@
           <p class="pagar__nama" id="pagarNama" aria-live="polite"></p>
           <div class="pagar__kayu" aria-hidden="true"><span></span><span></span></div>
         </div>
-        <ul class="divisi" id="divisi" data-gerak-grup></ul>
+        <div class="divisi-wadah"><ul class="divisi" id="divisi" data-gerak-grup></ul><div class="divisi-pop" id="divisiPop" role="dialog" aria-modal="false" aria-labelledby="divisiPopJudul" hidden></div></div>
         <div class="tim__aksi" data-gerak="naik">
           <a class="btn btn--primary" href="kontributor.html">Kenalan dengan semua anggota<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
@@ -389,7 +380,7 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=5" defer></script>
   <script src="js/navigasi.js?v=4" defer></script>
-  <script src="js/rubah-hidup.js?v=9" defer></script>
-  <script src="js/tentang.js?v=8" defer></script>
+  <script src="js/rubah-hidup.js?v=10" defer></script>
+  <script src="js/tentang.js?v=9" defer></script>
 </body>
 </html>

@@ -155,7 +155,7 @@
       var t = audio && !audio.paused && audio.currentTime > 0 ? audio.currentTime : (performance.now() - awal) / 1000;
       var v = "M";
       for (var i = 0; i < garis.length; i++) { if (t >= garis[i][0]) v = garis[i][1]; }
-      if (v === null || t > 4) { kanvas.classList.remove("rh-bicara"); svg.removeAttribute("data-v"); return; }
+      if (v === null || t > (audio && audio.duration ? audio.duration + 0.3 : 4)) { kanvas.classList.remove("rh-bicara"); svg.removeAttribute("data-v"); return; }
       if (svg.getAttribute("data-v") !== v) svg.setAttribute("data-v", v);
       requestAnimationFrame(langkah);
     })();

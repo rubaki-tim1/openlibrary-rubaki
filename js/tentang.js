@@ -11,8 +11,6 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const akar = document.documentElement;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const ambil = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
-const taruh = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 /* ---------- navbar bening saat posisi paling atas (sama seperti Beranda dan Koleksi) ---------- */
 const topbar = $(".topbar");
@@ -183,10 +181,11 @@ const HIAS = {
 };
 
 /* --- suara: efek lembut (kotak musik, kalimba, marimba kayu, desir daun) di audio/sfx/, dibuat untuk RUBAKI.
-   Efek mulai MATI dan baru menyala kalau pengunjung menyalakannya atau mengetuk rubah. Volume bisa digeser. --- */
+   Suara selalu menyala tanpa panel pengaturan; browser baru mengizinkan bunyi setelah pengunjung mengetuk sesuatu. --- */
 const suaraKenalan = new Audio("audio/rubah-kenalan.mp3");
 suaraKenalan.preload = "none";
-let efekNyala = false, vol = ambil("rubaki-efek-volume", 60) / 100, ctx = null;
+const efekNyala = true, vol = 0.6;
+let ctx = null;
 const buffer = {}, terakhir = {};
 function audio() {
   if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
@@ -212,63 +211,56 @@ function bunyi(nama, kuat = 1) {
     s.connect(g).connect(a.destination); s.start();
   }).catch(() => {});
 }
+
 const SEMUA_EFEK = ["bintang-1", "bintang-2", "bintang-3", "not-1", "not-2", "not-3", "huruf-1", "huruf-2", "huruf-3", "hati-1", "hati-2", "hati-3", "daun-1", "daun-2", "daun-3", "hore", "balas", "muncul"];
-/* musik latar = musik latar situs dari js/musik.js; saklar di panel ini menekan tombol musik yang sama */
-const tombolMusik = () => document.querySelector(".musik-btn");
-const musikMenyala = () => { const b = tombolMusik(); return !!b && b.getAttribute("aria-pressed") === "true"; };
-function pasangSuara() {
-  const ada = efekNyala || musikMenyala(), b = $("#suaraBtn");
-  if (!b) return;
-  $("use", b).setAttribute("href", ada ? "#i-sound" : "#i-sound-off");
-  $("span", b).textContent = ada ? "Suara nyala" : "Suara";
-  b.classList.toggle("nyala", ada);
-  $("#setEfek").checked = efekNyala; $("#setMusik").checked = musikMenyala();
-  $("#setMusik").closest("label").hidden = !tombolMusik() || tombolMusik().disabled;
+/* garis waktu mulut tiap rekaman, diisi dari naik-turun suaranya: kunci = nama file di audio/rubah/ */
+const SUARA = {};
+
+/* --- suara rubah untuk setiap kalimat (ElevenLabs, suara Azka) di audio/rubah/. Satu suara diputar pada satu waktu. --- */
+let suaraKini = null;
+function diam() { if (suaraKini) { suaraKini.pause(); suaraKini = null; } suaraKenalan.pause(); }
+function ucap(kunci) {
+  diam();
+  if (!kunci || !SUARA[kunci]) return null;
+  const a = new Audio(`audio/rubah/${kunci}.mp3`);
+  a.volume = 0.9; suaraKini = a;
+  const p = a.play(); if (p && p.catch) p.catch(() => {});
+  return a;
 }
-function aturEfek(v) {
-  efekNyala = v;
-  if (v) SEMUA_EFEK.forEach((n) => muat(n).catch(() => {}));
-  else suaraKenalan.pause();
-  pasangSuara();
-}
-if (tombolMusik()) {
-  const pengamatMusik = new MutationObserver(() => { if (!$("#suaraBtn")) { pengamatMusik.disconnect(); return; } pasangSuara(); });
-  pengamatMusik.observe(tombolMusik(), { attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
-}
-const panel = $("#suaraPanel");
-function bukaPanel(v) { panel.hidden = !v; $("#suaraBtn").setAttribute("aria-expanded", String(v)); }
-$("#suaraBtn").addEventListener("click", () => bukaPanel(panel.hidden));
-document.addEventListener("click", (e) => { if (!panel.hidden && !e.target.closest("#suara")) bukaPanel(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { bukaPanel(false); $("#suaraBtn").focus(); } });
-$("#setEfek").addEventListener("change", (e) => { aturEfek(e.target.checked); bunyi("balas"); });
-$("#setMusik").addEventListener("change", () => { const b = tombolMusik(); if (b) b.click(); });
-$("#setVol").value = Math.round(vol * 100);
-$("#setVol").addEventListener("input", (e) => {
-  vol = e.target.value / 100; taruh("rubaki-efek-volume", Math.round(vol * 100));
-  suaraKenalan.volume = vol;
-});
-$("#setVol").addEventListener("change", () => bunyi("not-2"));   /* contoh bunyi setelah volume dilepas */
-pasangSuara();
 
 /* --- obrolan: teks muncul huruf demi huruf dengan tempo baca yang tenang; mulut ikut bergerak --- */
 let jedaKetik = 0, tokenKetik = 0, terakhirMuncul = 0;
 function lompat() { badan.classList.remove("hop"); void badan.offsetWidth; badan.classList.add("hop"); }
+/* telinga dan ekor diam; baru bergerak sebentar saat rubah diketuk atau diajak bicara */
+let jedaGoyang = 0;
+function goyang() {
+  if (!bolehGerak()) return;
+  badan.classList.remove("goyang"); void badan.offsetWidth; badan.classList.add("goyang");
+  clearTimeout(jedaGoyang); jedaGoyang = setTimeout(() => badan.classList.remove("goyang"), 1800);
+}
+/* keterangan di bawah rubah memakai gambar hiasan yang sedang melayang, bukan kata "hiasan" */
+function pasangKetuk(k) {
+  const [b] = HIAS[k][0], huruf = b.startsWith("huruf:");
+  $("#ketukIkon").innerHTML = (huruf ? BENTUK.huruf("A") : BENTUK[b]) + `<span class="sr">${huruf ? "huruf" : NAMA_HIAS[b]}</span>`;
+  $("#ketukIkon").dataset.bentuk = huruf ? "huruf" : b;
+}
 function angguk() { badan.classList.remove("angguk"); void badan.offsetWidth; badan.classList.add("angguk"); }
-function bicara() { if (window.RubahHidup && bolehGerak()) RubahHidup.bicara(kanvas(), MULUT, null); }
-function obrol(teks, balas, selesai) {
+function bicara(a, kunci) { if (window.RubahHidup && bolehGerak()) RubahHidup.bicara(kanvas(), a && SUARA[kunci] ? SUARA[kunci] : MULUT, a); }
+function obrol(teks, balas, selesai, kunci) {
   const el = $("#obrolanTeks"), wadah = $("#obrolanBalas"), tok = ++tokenKetik;
   clearTimeout(jedaKetik);
   wadah.innerHTML = "";
   const tombol = () => { if (tok !== tokenKetik) return; wadah.innerHTML = (balas || []).map(([t], i) => `<button type="button" data-balas="${i}">${esc(t)}</button>`).join(""); if (selesai) selesai(); };
   $("#obrolan").classList.remove("ganti"); void $("#obrolan").offsetWidth; $("#obrolan").classList.add("ganti");
-  if (performance.now() - terakhirMuncul > 2000) { bunyi("muncul", .6); terakhirMuncul = performance.now(); }
+  const a = ucap(kunci);
+  if (!a && performance.now() - terakhirMuncul > 2000) { bunyi("muncul", .6); terakhirMuncul = performance.now(); }
   if (!bolehGerak()) { el.textContent = teks; tombol(); return; }
-  let i = 0; el.textContent = ""; bicara();
+  let i = 0; el.textContent = ""; bicara(a, kunci);
   const langkah = () => {
     if (tok !== tokenKetik) return;
     i++; el.textContent = teks.slice(0, i);
     const c = teks[i - 1];
-    if (i % 24 === 0) bicara();
+    if (!a && i % 24 === 0) bicara();
     if (i < teks.length) jedaKetik = setTimeout(langkah, /[.!?]/.test(c) ? 320 : c === "," ? 180 : 34);
     else tombol();
   };
@@ -286,12 +278,7 @@ function gambarHias(k) {
     const label = huruf ? `Ketuk huruf ${huruf}` : `Tangkap ${NAMA_HIAS[b]}`;
     return `<button type="button" class="hias__benda" data-i="${i}" aria-label="${label}" style="left:${x}%;top:${y}%;--d:${-d}s;--r:${r || 0}deg">${svg}</button>`;
   }).join("");
-  skor();
-}
-function skor(naik) {
-  const k = panggung.dataset.pose, n = tertangkap[k] ? tertangkap[k].size : 0, el = $("#skor");
-  el.textContent = selesai.size === 5 ? "Semua hiasan di 5 langkah sudah kamu tangkap!" : `Tertangkap ${n}/3 · Selesai ${selesai.size}/5 langkah`;
-  if (naik) { el.classList.remove("naik"); void el.offsetWidth; el.classList.add("naik"); }
+  pasangKetuk(k);
 }
 function percik(el, warna, teks) {
   if (!bolehGerak()) return;
@@ -316,12 +303,11 @@ $("#hias").addEventListener("click", (e) => {
   bunyi(`${jenis}-${Math.min(3, urutan)}`);
   angguk();
   tertangkap[k].add(i);
-  skor(true);
   if (tertangkap[k].size === HIAS[k].length) {
-    selesai.add(k); skor(true);
+    selesai.add(k);
     setTimeout(() => {
       if (panggung.dataset.pose !== k) return;
-      bunyi("hore"); lompat(); obrol(TEKS[k].tangkap, [], () => setelahKlik(k));
+      bunyi("hore"); lompat(); goyang(); obrol(TEKS[k].tangkap, [], () => setelahKlik(k), `${k}-tangkap`);
       setTimeout(() => { if (panggung.dataset.pose === k) gambarHias(k); }, 4200);
     }, 450);
   } else {
@@ -334,7 +320,8 @@ function pose(k) {
   panggung.dataset.pose = k;
   badan.classList.toggle("menyapa", k === "mata" || k === "sapa");
   if (k === "sapa") lompat();
-  obrol(TEKS[k].obrol, TEKS[k].balas);
+  goyang();
+  obrol(TEKS[k].obrol, TEKS[k].balas, null, `${k}-obrol`);
   gambarHias(k);
 }
 $("#obrolanBalas").addEventListener("click", (e) => {
@@ -342,7 +329,7 @@ $("#obrolanBalas").addEventListener("click", (e) => {
   if (l) { bunyi("balas"); const n = berikut(); if (n >= 0) keLangkah(n); return; }
   const b = e.target.closest("[data-balas]"); if (!b) return;
   const k = panggung.dataset.pose, jawab = TEKS[k].balas[+b.dataset.balas][1];
-  bunyi("balas"); obrol(jawab, [], () => setelahKlik(k)); lompat();
+  bunyi("balas"); obrol(jawab, [], () => setelahKlik(k), `${k}-balas-${+b.dataset.balas + 1}`); lompat(); goyang();
 });
 /* bab maskot setinggi satu layar: satu langkah tampil, pindah langkah lewat tombol, bukan lewat gulir */
 const daftarLangkah = () => $$(".langkah");
@@ -374,16 +361,15 @@ $("#obrolanTeks").textContent = TEKS.sapa.obrol;
 $("#obrolanBalas").innerHTML = TEKS.sapa.balas.map(([t], i) => `<button type="button" data-balas="${i}">${esc(t)}</button>`).join("");
 gambarHias("sapa");
 /* mulai mengetik saat bab maskot pertama kali terlihat */
-new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); const k = panggung.dataset.pose; obrol(TEKS[k].obrol, TEKS[k].balas); } }, { threshold: .4 }).observe(panggung);
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); const k = panggung.dataset.pose; obrol(TEKS[k].obrol, TEKS[k].balas, null, `${k}-obrol`); SEMUA_EFEK.forEach((n) => muat(n).catch(() => {})); } }, { threshold: .4 }).observe(panggung);
 
 /* ketuk rubah: sapaan rekaman dari website. Mengetuk = izin bersuara, jadi efek ikut dinyalakan */
 $("#foxBtn").addEventListener("click", () => {
-  if (!efekNyala) aturEfek(true);
   obrol("Kenalan yuk! Aku Rubah, teman membacamu.", []);
   clearTimeout(jedaKetik);
   $("#obrolanTeks").textContent = "Kenalan yuk! Aku Rubah, teman membacamu.";
-  lompat();
-  try { suaraKenalan.volume = vol; suaraKenalan.currentTime = 0; const p = suaraKenalan.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  lompat(); goyang();
+  try { suaraKenalan.volume = 0.9; suaraKenalan.currentTime = 0; const p = suaraKenalan.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   if (window.RubahHidup) RubahHidup.bicara(kanvas(), RubahHidup.garisWaktu("audio/rubah-kenalan.mp3"), suaraKenalan);
 });
 
@@ -439,7 +425,42 @@ $("#pagarKepala").addEventListener("click", (e) => {
   clearTimeout(jedaNama);
   jedaNama = setTimeout(() => { el.classList.remove("on"); b.classList.remove("pilih"); }, 3500);
 });
-$("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join("");
+$("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><button type="button" class="divisi__kartu" data-dv="${i}" aria-expanded="false" aria-controls="divisiPop"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span><em class="divisi__lihat">Lihat anggota</em></button></li>`).join("");
+
+/* ketuk kartu divisi: balon berisi anggota divisi itu muncul di bawah kartu, ekornya menunjuk ke kartu */
+const pop = $("#divisiPop");
+let dvBuka = null;
+function tutupDivisi() {
+  if (!dvBuka) return;
+  $(`.divisi__kartu[data-dv="${dvBuka}"]`).setAttribute("aria-expanded", "false");
+  dvBuka = null; pop.classList.remove("on");
+  setTimeout(() => { if (!dvBuka) pop.hidden = true; }, 220);
+}
+function bukaDivisi(kartu) {
+  const dv = kartu.dataset.dv;
+  if (dvBuka === dv) { tutupDivisi(); return; }
+  if (dvBuka) $(`.divisi__kartu[data-dv="${dvBuka}"]`).setAttribute("aria-expanded", "false");
+  dvBuka = dv; kartu.setAttribute("aria-expanded", "true");
+  const anggota = FOTO.filter((f) => ORANG[f][1] === dv);
+  pop.className = `divisi-pop dv-${dv}`;
+  pop.innerHTML = `<p class="divisi-pop__judul" id="divisiPopJudul">${esc(NAMA_DIVISI[dv])} <span>· ${anggota.length} orang</span></p><ul>` +
+    anggota.map((f, i) => `<li style="--tunda:${i * 50}ms"><img src="img/${f}.png" alt="" loading="lazy"><b>${esc(ORANG[f][0])}</b></li>`).join("") +
+    `</ul><button type="button" class="divisi-pop__tutup" aria-label="Tutup daftar anggota">×</button>`;
+  pop.hidden = false;
+  const wadah = $(".divisi-wadah").getBoundingClientRect(), r = kartu.getBoundingClientRect();
+  pop.style.top = (r.bottom - wadah.top + 14) + "px";
+  const lebar = pop.offsetWidth, tengah = r.left + r.width / 2 - wadah.left;
+  const x = Math.max(0, Math.min(wadah.width - lebar, tengah - lebar / 2));
+  pop.style.left = x + "px";
+  pop.style.setProperty("--ekor", (tengah - x) + "px");
+  pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
+  bunyi("balas", .7);
+}
+$("#divisi").addEventListener("click", (e) => { const k = e.target.closest(".divisi__kartu"); if (k) bukaDivisi(k); });
+pop.addEventListener("click", (e) => { if (e.target.closest(".divisi-pop__tutup")) { const dv = dvBuka; tutupDivisi(); if (dv) $(`.divisi__kartu[data-dv="${dv}"]`).focus(); } });
+document.addEventListener("click", (e) => { if (dvBuka && !e.target.closest(".divisi__kartu, #divisiPop")) tutupDivisi(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dvBuka) { const dv = dvBuka; tutupDivisi(); $(`.divisi__kartu[data-dv="${dv}"]`).focus(); } });
+addEventListener("resize", tutupDivisi);
 
 /* ---------- FAQ akordeon (pola PR #25): satu terbuka, yang lain menutup halus ---------- */
 (function () {
