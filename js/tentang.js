@@ -425,42 +425,30 @@ $("#pagarKepala").addEventListener("click", (e) => {
   clearTimeout(jedaNama);
   jedaNama = setTimeout(() => { el.classList.remove("on"); b.classList.remove("pilih"); }, 3500);
 });
-$("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><button type="button" class="divisi__kartu" data-dv="${i}" aria-expanded="false" aria-controls="divisiPop"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span><em class="divisi__lihat">Lihat anggota</em></button></li>`).join("");
+$("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><button type="button" class="divisi__kartu" data-dv="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span><em class="divisi__lihat">Siapa saja?</em></button></li>`).join("");
 
-/* ketuk kartu divisi: balon berisi anggota divisi itu muncul di bawah kartu, ekornya menunjuk ke kartu */
-const pop = $("#divisiPop");
+/* ketuk kartu divisi: anggota divisi itu berdiri dari balik pagar ("ini aku!"), yang lain meredup.
+   Avatarnya tetap bisa diketuk untuk melihat nama. Ketuk kartu yang sama lagi untuk duduk kembali. */
+const pagarEl = $(".pagar");
 let dvBuka = null;
-function tutupDivisi() {
-  if (!dvBuka) return;
-  $(`.divisi__kartu[data-dv="${dvBuka}"]`).setAttribute("aria-expanded", "false");
-  dvBuka = null; pop.classList.remove("on");
-  setTimeout(() => { if (!dvBuka) pop.hidden = true; }, 220);
+function sorotDivisi(dv) {
+  dvBuka = dvBuka === dv ? null : dv;
+  $$(".divisi__kartu").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.dv === dvBuka)));
+  pagarEl.classList.toggle("sorot", !!dvBuka);
+  let urut = 0;
+  $$(".ava").forEach((a) => {
+    const ikut = !!dvBuka && ORANG[a.dataset.foto][1] === dvBuka;
+    a.classList.remove("berdiri");
+    if (ikut) { a.style.setProperty("--tunda-berdiri", (urut++ * 90) + "ms"); void a.offsetWidth; a.classList.add("berdiri"); }
+  });
+  $("#divisiInfo").textContent = dvBuka ? `${NAMA_DIVISI[dvBuka]}: ${FOTO.filter((f) => ORANG[f][1] === dvBuka).map((f) => ORANG[f][0]).join(", ")}` : "";
+  if (dvBuka) {
+    bunyi("balas", .7);
+    const r = pagarEl.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight) pagarEl.scrollIntoView({ behavior: bolehGerak() ? "smooth" : "auto", block: "center" });
+  }
 }
-function bukaDivisi(kartu) {
-  const dv = kartu.dataset.dv;
-  if (dvBuka === dv) { tutupDivisi(); return; }
-  if (dvBuka) $(`.divisi__kartu[data-dv="${dvBuka}"]`).setAttribute("aria-expanded", "false");
-  dvBuka = dv; kartu.setAttribute("aria-expanded", "true");
-  const anggota = FOTO.filter((f) => ORANG[f][1] === dv);
-  pop.className = `divisi-pop dv-${dv}`;
-  pop.innerHTML = `<p class="divisi-pop__judul" id="divisiPopJudul">${esc(NAMA_DIVISI[dv])} <span>· ${anggota.length} orang</span></p><ul>` +
-    anggota.map((f, i) => `<li style="--tunda:${i * 50}ms"><img src="img/${f}.png" alt="" loading="lazy"><b>${esc(ORANG[f][0])}</b></li>`).join("") +
-    `</ul><button type="button" class="divisi-pop__tutup" aria-label="Tutup daftar anggota">×</button>`;
-  pop.hidden = false;
-  const wadah = $(".divisi-wadah").getBoundingClientRect(), r = kartu.getBoundingClientRect();
-  pop.style.top = (r.bottom - wadah.top + 14) + "px";
-  const lebar = pop.offsetWidth, tengah = r.left + r.width / 2 - wadah.left;
-  const x = Math.max(0, Math.min(wadah.width - lebar, tengah - lebar / 2));
-  pop.style.left = x + "px";
-  pop.style.setProperty("--ekor", (tengah - x) + "px");
-  pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
-  bunyi("balas", .7);
-}
-$("#divisi").addEventListener("click", (e) => { const k = e.target.closest(".divisi__kartu"); if (k) bukaDivisi(k); });
-pop.addEventListener("click", (e) => { if (e.target.closest(".divisi-pop__tutup")) { const dv = dvBuka; tutupDivisi(); if (dv) $(`.divisi__kartu[data-dv="${dv}"]`).focus(); } });
-document.addEventListener("click", (e) => { if (dvBuka && !e.target.closest(".divisi__kartu, #divisiPop")) tutupDivisi(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dvBuka) { const dv = dvBuka; tutupDivisi(); $(`.divisi__kartu[data-dv="${dv}"]`).focus(); } });
-addEventListener("resize", tutupDivisi);
+$("#divisi").addEventListener("click", (e) => { const k = e.target.closest(".divisi__kartu"); if (k) sorotDivisi(k.dataset.dv); });
 
 /* ---------- FAQ akordeon (pola PR #25): satu terbuka, yang lain menutup halus ---------- */
 (function () {
