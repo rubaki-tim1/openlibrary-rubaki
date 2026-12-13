@@ -412,12 +412,12 @@ const DIVISI = [
   ["Divisi Jaringan", "jaringan", "Mengelola jaringan dan hosting website."]
 ];
 const NAMA_DIVISI = Object.fromEntries(DIVISI.map(([n, k]) => [k, n]));
-/* tiga baris: di laptop tampil sebagai satu deretan, di HP jadi tiga baris bertingkat (6, 7, 6; pimpinan di tengah baris tengah) */
-const BARIS = [URUT.slice(0, 6), URUT.slice(6, 13), URUT.slice(13)];
-let nomor = 0;
+/* di laptop semua tampil satu deretan menurut URUT (CSS order), di HP jadi tiga baris bertingkat 5, 6, 8
+   seperti trapesium: pimpinan di tengah baris paling belakang */
+const BARIS = [URUT.slice(7, 12), [...URUT.slice(4, 7), ...URUT.slice(12, 15)], [...URUT.slice(0, 4), ...URUT.slice(15)]];
 $("#pagarKepala").innerHTML = BARIS.map((b, r) => `<div class="pagar__baris pagar__baris--${r + 1}">` + b.map((i) => {
-  const f = FOTO[i], [nama, dv] = ORANG[f], turun = nomor++ % 2 ? " turun" : "";
-  return `<button type="button" class="ava dv-${dv}${turun}" data-foto="${f}" aria-label="${nama}, ${NAMA_DIVISI[dv]}" style="--tunda:${Math.abs(nomor - 10) * 45}ms"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
+  const f = FOTO[i], [nama, dv] = ORANG[f], k = URUT.indexOf(i), turun = k % 2 ? " turun" : "";
+  return `<button type="button" class="ava dv-${dv}${turun}" data-foto="${f}" aria-label="${nama}, ${NAMA_DIVISI[dv]}" style="order:${k};--tunda:${Math.abs(k - 9) * 45}ms"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
 }).join("") + `</div>`).join("");
 let jedaNama = 0;
 $("#pagarKepala").addEventListener("click", (e) => {
@@ -427,12 +427,12 @@ $("#pagarKepala").addEventListener("click", (e) => {
   b.classList.add("pilih");
   el.className = `pagar__nama dv-${dv}`;
   el.innerHTML = `<b>${esc(nama)}</b><span>${esc(NAMA_DIVISI[dv])}</span>`;
-  /* balon muncul tepat di atas kepala avatar yang diketuk, tetap di dalam lebar pagar */
+  /* balon muncul di pagar, di bawah badan avatar yang diketuk, tetap di dalam lebar pagar */
   const pagarKotak = $(".pagar").getBoundingClientRect(), r = b.getBoundingClientRect();
   const tengah = r.left + r.width / 2 - pagarKotak.left, separuh = el.offsetWidth / 2;
   const x = Math.max(separuh + 4, Math.min(pagarKotak.width - separuh - 4, tengah));
   el.style.left = x + "px";
-  el.style.top = (r.top - pagarKotak.top - 18) + "px";   /* avatar terangkat 10 px saat dipilih */
+  el.style.top = ($(".pagar__kayu").getBoundingClientRect().top - pagarKotak.top + 14) + "px";
   el.style.setProperty("--ekor", (tengah - x + separuh) + "px");
   void el.offsetWidth; el.classList.add("on");
   bunyi("balas", .7);
