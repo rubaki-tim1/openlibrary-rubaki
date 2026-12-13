@@ -61,7 +61,7 @@ body.lomba:has(.ld:not([hidden])) { background: #74B552; display: grid; place-it
 .ld__info p { margin: 0; }
 .ld__waktu { font-size: clamp(18px, 4vmin, 52px); }
 
-.ld__lobi { position: absolute; top: 20%; left: 3%; width: 22%; background: var(--paper); border-radius: 2vmin; padding: 1.6vmin;
+.ld__lobi { position: absolute; top: 15%; right: 3%; width: 22%; background: var(--paper); border-radius: 2vmin; padding: 1.6vmin;
   box-shadow: 0 .6vmin 0 #E5C9A2; text-align: center; }
 .ld__qr svg { width: 100%; height: auto; display: block; }
 .ld__alamat { margin: .8vmin 0 0; font: 700 clamp(9px, 1.4vmin, 18px)/1.3 var(--font-head); color: #24456F; word-break: break-all; }
@@ -70,7 +70,7 @@ body.lomba:has(.ld:not([hidden])) { background: #74B552; display: grid; place-it
 .ld__aksi { margin-top: 1vmin; }
 .ld__aksi .btn, .ld__papan .btn { width: 100%; justify-content: center; font-size: clamp(12px, 1.8vmin, 22px); pointer-events: auto; }
 
-.ld__papan { position: absolute; top: 20%; left: 2%; width: 22%; background: rgba(255,253,249,.95); border-radius: 2vmin; padding: 1.4vmin;
+.ld__papan { position: absolute; top: 15%; right: 2%; width: 22%; background: rgba(255,253,249,.95); border-radius: 2vmin; padding: 1.4vmin;
   box-shadow: 0 .6vmin 0 #E5C9A2; }
 .ld__papan h2 { margin: 0 0 .8vmin; font: 700 clamp(13px, 2.4vmin, 30px) var(--font-head); }
 .ld__papan ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .7vmin; counter-reset: urut; }

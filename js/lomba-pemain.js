@@ -26,7 +26,7 @@
     const n = langkah();
     strip.innerHTML = "";
     const b = document.createElement("b");
-    b.textContent = "Lomba Hari Lahir RUBAKI";
+    b.textContent = "Lomba Peluncuran RUBAKI";
     const t = document.createElement("span");
     t.textContent = st.selesai ? `Sampai di puncak! ${st.skor} poin` : `Batu ${Math.round((n / st.total) * 11)} dari 11 · ${st.skor} poin`;
     const bar = document.createElement("i");

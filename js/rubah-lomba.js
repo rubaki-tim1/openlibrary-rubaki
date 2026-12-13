@@ -1,121 +1,120 @@
 /* RUBAKI · js/rubah-lomba.js
-   Rubah berdiri untuk lomba naik bukit, digambar mengikuti maskot resmi (img/maskot.png):
-   telinga tinggi bertepi krem, pipi berjumbai, topeng muka krem yang bertemu di hidung,
-   mata cokelat besar berkilau, mulut terbuka dengan lidah merah muda.
-   Warna bulu dan aksesori bisa diganti, jadi tiap pemain punya rubah sendiri tanpa gambar tambahan.
-   Aksesori dibagi dua lapis: "badan" digambar sebelum kepala, "kepala" sesudahnya. */
+   Rubah pemain di lomba. Ini RUBA yang asli: gambar resmi img/maskot.png dipakai apa adanya,
+   bentuk dan warna bulunya tidak diubah. Yang bisa dipilih pemain:
+   - warna sampul buku yang dibawa RUBA (sampul biru di gambar asli diwarnai ulang)
+   - aksesori kepala: topi, headphone, kacamata, bandana (mahkota khusus juara 1)
+   Hasilnya digabung di kanvas jadi satu gambar PNG, lalu disimpan supaya ratusan rubah tetap ringan.
+
+   Pakai: RubahLomba.gambar({ buku: "hijau", aksesori: ["topi"] }).then((src) => img.src = src) */
 (function () {
-  const WARNA = {
-    oranye: { bulu: "#EF8B3A", gelap: "#D46E22", krem: "#FBEFD8" },
-    merah:  { bulu: "#D9572B", gelap: "#B23F18", krem: "#FCEBDD" },
-    cokelat:{ bulu: "#A8693A", gelap: "#865027", krem: "#F6E6D2" },
-    salju:  { bulu: "#DCE3EA", gelap: "#B7C2CC", krem: "#FFFFFF" },
-    emas:   { bulu: "#E9B33A", gelap: "#C98F1C", krem: "#FFF4D6" },
-    abu:    { bulu: "#8E8A94", gelap: "#6F6B75", krem: "#EEE9F0" }
+  /* koordinat di bawah mengikuti gambar asli 482 x 615 */
+  const W = 482, H = 615, TEPI = 34;
+  const BUKU = {
+    biru:   "#9AC3DD",
+    oranye: "#F6B26B",
+    hijau:  "#8FCB8B",
+    pink:   "#F2A7BF",
+    ungu:   "#B9A3E3",
+    kuning: "#F5D36B"
   };
-  /* warna aksen yang lebih gelap untuk bagian bayangan (celana, pet topi) */
-  const gelap = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.78).toString(16).padStart(2, "0")).join("");
-  const AKSEN = ["#2F63A8", "#3E9B5B", "#C8436A", "#7A4DB8", "#E0A21B", "#1F8A8A"];
+  const WARNA_AKS = { topi: "#2F63A8", headphone: "#C8436A", kacamata: "#3A2418", bandana: "#3E9B5B" };
 
-  const EKOR = `
-    <path d="M118 216 C178 220 198 170 182 126 C176 112 160 110 156 122 C172 152 158 188 116 198 Z" fill="var(--bulu)"/>
-    <path d="M182 126 C176 112 160 110 156 122 C158 128 160 134 161 140 L168 136 L170 146 L178 142 C184 138 184 132 182 126 Z" fill="var(--krem)"/>`;
+  const gelap = (hex, f = 0.78) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
 
-  const KAKI = `
-    <path d="M78 206 L78 236 Q78 242 86 242 L94 242 Q98 242 98 236 L98 206 Z" fill="var(--bulu)"/>
-    <path d="M102 206 L102 236 Q102 242 106 242 L114 242 Q122 242 122 236 L122 206 Z" fill="var(--bulu)"/>
-    <ellipse cx="87" cy="243" rx="14" ry="7" fill="var(--krem)"/>
-    <ellipse cx="113" cy="243" rx="14" ry="7" fill="var(--krem)"/>
-    <path d="M82 241 V246 M92 241 V246 M108 241 V246 M118 241 V246" stroke="var(--bulu-gelap)" stroke-width="1.6" stroke-linecap="round"/>`;
-
-  const BADAN = `
-    <path d="M70 156 Q60 220 100 222 Q140 220 130 156 Q100 146 70 156 Z" fill="var(--bulu)"/>
-    <path d="M86 164 Q80 212 100 214 Q120 212 114 164 Q100 158 86 164 Z" fill="var(--krem)"/>`;
-
-  const TANGAN = `
-    <path d="M74 164 Q56 180 58 200 Q68 208 76 198 Q76 184 86 172 Z" fill="var(--bulu)"/>
-    <path d="M126 164 Q144 180 142 200 Q132 208 124 198 Q124 184 114 172 Z" fill="var(--bulu)"/>
-    <ellipse cx="66" cy="201" rx="9" ry="7.5" fill="var(--krem)"/>
-    <ellipse cx="134" cy="201" rx="9" ry="7.5" fill="var(--krem)"/>
-    <path d="M62 200 V205 M70 200 V205 M130 200 V205 M138 200 V205" stroke="var(--bulu-gelap)" stroke-width="1.4" stroke-linecap="round"/>`;
-
-  /* kepala: sama bentuknya dengan maskot di Beranda */
-  const KEPALA = `
-    <path d="M48 94 C38 62 34 34 46 12 C62 20 82 40 96 64 Z" fill="var(--bulu)"/>
-    <path d="M56 82 C50 60 48 40 53 26 C64 34 76 48 86 64 Z" fill="var(--krem)"/>
-    <path d="M152 94 C162 62 166 34 154 12 C138 20 118 40 104 64 Z" fill="var(--bulu)"/>
-    <path d="M144 82 C150 60 152 40 147 26 C136 34 124 48 114 64 Z" fill="var(--krem)"/>
-    <path d="M100 50 C136 50 160 66 168 94 L184 100 L171 108 L183 120 L165 124 C157 150 131 168 100 168 C69 168 43 150 35 124 L17 120 L29 108 L16 100 L32 94 C40 66 64 50 100 50 Z" fill="var(--bulu)"/>
-    <path d="M84 56 L90 40 L97 52 L104 38 L109 52 L116 44 L116 58 Z" fill="var(--bulu)"/>
-    <path d="M100 124 C94 104 84 92 68 92 C50 92 40 106 38 122 L48 127 L41 134 C52 156 76 166 100 166 C124 166 148 156 159 134 L152 127 L162 122 C160 106 150 92 132 92 C116 92 106 104 100 124 Z" fill="var(--krem)"/>
-    <path d="M60 97 Q69 90 79 95" fill="none" stroke="var(--garis)" stroke-width="3.6" stroke-linecap="round"/>
-    <path d="M121 95 Q131 90 140 97" fill="none" stroke="var(--garis)" stroke-width="3.6" stroke-linecap="round"/>
-    <ellipse cx="70" cy="117" rx="10.5" ry="12.5" fill="var(--garis)"/>
-    <ellipse cx="130" cy="117" rx="10.5" ry="12.5" fill="var(--garis)"/>
-    <circle cx="74" cy="111.5" r="3.8" fill="#fff"/>
-    <circle cx="134" cy="111.5" r="3.8" fill="#fff"/>
-    <path d="M89 130 Q100 123 111 130 Q109 140 100 141 Q91 140 89 130 Z" fill="var(--garis)"/>
-    <path d="M100 141 V145" stroke="var(--garis)" stroke-width="2.4"/>
-    <path d="M84 145 Q100 150 116 145 Q114 163 100 164 Q86 163 84 145 Z" fill="var(--garis)"/>
-    <path d="M90 156 Q100 150 110 156 Q106 164 100 164 Q94 164 90 156 Z" fill="#EE7C6E"/>`;
-
-  const BADAN_LENGKAP = (w) => EKOR + KAKI + BADAN + TANGAN;
-
-  /* lapis "badan" digambar setelah tubuh tapi sebelum kepala, lapis "kepala" paling atas */
+  /* kepala RUBA agak miring (mata kanan lebih tinggi), aksesori ikut dimiringkan */
+  const MIRING = "rotate(-4 272 230)";
   const AKSESORI = {
-    polos: { lapis: "badan", g: () => "" },
-    baju: { lapis: "badan", g: (a) => `
-      <path d="M72 158 Q66 190 70 206 L130 206 Q134 190 128 158 Q100 148 72 158 Z" fill="${a}"/>
-      <path d="M74 162 Q58 172 56 184 L70 190 Q74 180 82 172 Z M126 162 Q142 172 144 184 L130 190 Q126 180 118 172 Z" fill="${a}"/>
-      <path d="M88 158 Q100 170 112 158" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M94 184 l6 -6 l6 6 l-6 6 Z" fill="rgba(255,255,255,.7)"/>` },
-    celana: { lapis: "badan", g: (a) => `
-      <path d="M70 198 Q70 210 74 220 L98 222 L100 214 L102 222 L126 220 Q130 210 130 198 Z" fill="${gelap(a)}"/>
-      <path d="M76 222 L76 228 L98 228 L98 222 Z M102 222 L102 228 L124 228 L124 222 Z" fill="${gelap(a)}"/>
-      <path d="M100 204 V214" stroke="rgba(0,0,0,.25)" stroke-width="2"/>` },
-    sepatu: { lapis: "badan", g: (a) => `
-      <path d="M72 238 Q72 232 80 232 L96 232 Q100 232 100 238 L100 246 Q100 250 94 250 L74 250 Q70 250 72 244 Z" fill="${a}"/>
-      <path d="M100 238 Q100 232 104 232 L120 232 Q128 232 128 238 L128 244 Q130 250 126 250 L106 250 Q100 250 100 246 Z" fill="${a}"/>
-      <path d="M72 246 H100 M100 246 H128" stroke="#fff" stroke-width="3"/>
-      <path d="M82 236 L90 236 M110 236 L118 236" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` },
-    syal: { lapis: "badan", g: (a) => `
-      <path d="M66 154 Q100 174 134 154 L136 168 Q100 188 64 168 Z" fill="${a}"/>
-      <path d="M116 166 L126 200 L112 202 L106 170 Z" fill="${a}"/>
-      <path d="M114 192 L127 194 M115 198 L126 200" stroke="#fff" stroke-width="2" opacity=".6"/>` },
-    topi: { lapis: "kepala", g: (a) => `
-      <path d="M58 76 C58 44 80 30 100 30 C120 30 142 44 142 76 Q100 66 58 76 Z" fill="${a}"/>
-      <path d="M100 30 V70" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
-      <circle cx="100" cy="31" r="4" fill="${gelap(a)}"/>
-      <path d="M56 76 Q100 64 144 76 Q150 88 132 90 Q100 82 68 90 Q50 88 56 76 Z" fill="${gelap(a)}"/>
-      <path d="M86 50 a14 10 0 0 1 28 0" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>` },
-    headphone: { lapis: "kepala", g: (a) => `
-      <path d="M30 108 C30 52 62 34 100 34 C138 34 170 52 170 108" fill="none" stroke="#3B3F4A" stroke-width="7" stroke-linecap="round"/>
-      <rect x="18" y="96" width="22" height="34" rx="10" fill="${a}"/>
-      <rect x="160" y="96" width="22" height="34" rx="10" fill="${a}"/>
-      <rect x="24" y="102" width="10" height="22" rx="5" fill="rgba(255,255,255,.35)"/>
-      <rect x="166" y="102" width="10" height="22" rx="5" fill="rgba(255,255,255,.35)"/>` },
-    kacamata: { lapis: "kepala", g: (a) => `
-      <circle cx="70" cy="117" r="16" fill="rgba(255,255,255,.18)" stroke="${a}" stroke-width="4"/>
-      <circle cx="130" cy="117" r="16" fill="rgba(255,255,255,.18)" stroke="${a}" stroke-width="4"/>
-      <path d="M86 114 Q100 106 114 114" fill="none" stroke="${a}" stroke-width="4"/>` },
-    bandana: { lapis: "kepala", g: (a) => `
-      <path d="M38 84 Q100 50 162 84 L158 96 Q100 68 42 96 Z" fill="${a}"/>
-      <circle cx="70" cy="80" r="2.5" fill="#fff"/><circle cx="100" cy="70" r="2.5" fill="#fff"/><circle cx="130" cy="80" r="2.5" fill="#fff"/>
-      <path d="M160 88 L178 78 L176 100 Z" fill="${a}"/>` },
-    mahkota: { lapis: "kepala", g: () => `
-      <path d="M70 58 L76 26 L90 46 L100 18 L110 46 L124 26 L130 58 Z" fill="#F7C531" stroke="#C98F1C" stroke-width="2"/>
-      <circle cx="100" cy="42" r="4" fill="#C8436A"/>` }
+    topi: (w) => `<g transform="${MIRING}">
+      <path d="M150 196 C146 118 200 72 272 72 C344 72 398 118 394 186 Q272 160 150 196 Z" fill="${w}"/>
+      <path d="M272 74 V170" stroke="${gelap(w, 0.7)}" stroke-width="4"/>
+      <circle cx="272" cy="76" r="9" fill="${gelap(w, 0.7)}"/>
+      <path d="M200 128 a72 46 0 0 1 144 0" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>
+      <path d="M138 196 Q272 158 406 186 Q426 214 378 216 Q272 194 168 222 Q118 222 138 196 Z" fill="${gelap(w)}"/></g>`,
+    headphone: (w) => `<g transform="${MIRING}">
+      <path d="M76 262 C70 118 160 56 272 56 C384 56 474 112 468 250" fill="none" stroke="#3B3F4A" stroke-width="16" stroke-linecap="round"/>
+      <rect x="52" y="214" width="50" height="86" rx="24" fill="${w}"/>
+      <rect x="444" y="200" width="50" height="86" rx="24" fill="${w}"/>
+      <rect x="64" y="230" width="18" height="54" rx="9" fill="#fff" opacity=".35"/>
+      <rect x="456" y="216" width="18" height="54" rx="9" fill="#fff" opacity=".35"/></g>`,
+    kacamata: (w) => `<g transform="${MIRING}">
+      <circle cx="200" cy="264" r="42" fill="#fff" fill-opacity=".16" stroke="${w}" stroke-width="9"/>
+      <circle cx="340" cy="264" r="42" fill="#fff" fill-opacity=".16" stroke="${w}" stroke-width="9"/>
+      <path d="M242 258 Q270 240 298 258" fill="none" stroke="${w}" stroke-width="9"/>
+      <path d="M158 256 L118 244 M382 256 L424 242" stroke="${w}" stroke-width="8" stroke-linecap="round"/></g>`,
+    bandana: (w) => `<g transform="${MIRING}">
+      <path d="M104 214 Q272 108 440 192 L436 224 Q272 144 110 234 Z" fill="${w}"/>
+      <circle cx="180" cy="184" r="6" fill="#fff"/><circle cx="272" cy="156" r="6" fill="#fff"/><circle cx="364" cy="178" r="6" fill="#fff"/>
+      <path d="M432 202 L480 174 L476 234 Z M434 212 L470 250 L436 234 Z" fill="${gelap(w, 0.85)}"/></g>`,
+    mahkota: () => `<g transform="${MIRING}">
+      <path d="M196 132 L208 64 L240 108 L272 46 L304 108 L336 64 L348 132 Z" fill="#F7C531" stroke="#C98F1C" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="272" cy="104" r="10" fill="#C8436A"/><circle cx="214" cy="118" r="6" fill="#3E9B5B"/><circle cx="330" cy="118" r="6" fill="#2F63A8"/></g>`
   };
 
-  function svg(opsi = {}) {
-    const w = WARNA[opsi.warna] || WARNA.oranye;
-    const a = opsi.aksen || AKSEN[0];
-    const pilih = (opsi.aksesori || []).filter((k) => AKSESORI[k]);
-    const lapis = (nama) => pilih.filter((k) => AKSESORI[k].lapis === nama).map((k) => AKSESORI[k].g(a)).join("");
-    const gaya = `--bulu:${w.bulu};--bulu-gelap:${w.gelap};--krem:${w.krem};--garis:#3A2418`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" class="rubah-lomba" style="${gaya}" aria-hidden="true">`
-      + BADAN_LENGKAP(w) + lapis("badan") + KEPALA + lapis("kepala") + `</svg>`;
+  let dasarJanji = null;
+  function muatDasar() {
+    if (dasarJanji) return dasarJanji;
+    dasarJanji = new Promise((ok, gagal) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = gagal;
+      i.src = "img/maskot.png";
+    });
+    return dasarJanji;
   }
 
-  window.RubahLomba = { svg, WARNA, AKSEN, AKSESORI: Object.keys(AKSESORI) };
+  /* sampul biru: piksel yang birunya jelas lebih kuat dari merahnya. Terangnya dipertahankan, jadi punggung buku tetap lebih gelap */
+  function warnaiBuku(ctx, target) {
+    if (target === BUKU.biru) return;
+    const d = ctx.getImageData(TEPI, TEPI, W, H);
+    const p = d.data;
+    const t = [1, 3, 5].map((i) => parseInt(target.slice(i, i + 2), 16));
+    const dasarL = 154 * 0.3 + 195 * 0.59 + 221 * 0.11;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i], g = p[i + 1], b = p[i + 2];
+      if (p[i + 3] < 8 || b < r + 35 || b < g) continue;
+      const f = (r * 0.3 + g * 0.59 + b * 0.11) / dasarL;
+      p[i] = Math.min(255, t[0] * f);
+      p[i + 1] = Math.min(255, t[1] * f);
+      p[i + 2] = Math.min(255, t[2] * f);
+    }
+    ctx.putImageData(d, TEPI, TEPI);
+  }
+
+  const muatSvg = (svg) => new Promise((ok, gagal) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = gagal;
+    i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+
+  const cache = new Map();
+  function gambar(opsi = {}) {
+    const buku = BUKU[opsi.buku] ? opsi.buku : "biru";
+    const aks = (opsi.aksesori || []).filter((a) => AKSESORI[a]);
+    const kunci = buku + "|" + aks.join("+");
+    if (cache.has(kunci)) return cache.get(kunci);
+    const janji = (async () => {
+      const dasar = await muatDasar();
+      const c = document.createElement("canvas");
+      c.width = W + TEPI * 2;
+      c.height = H + TEPI;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(dasar, TEPI, TEPI, W, H);
+      warnaiBuku(ctx, BUKU[buku]);
+      if (aks.length) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W + TEPI * 2}" height="${H + TEPI}" viewBox="${-TEPI} ${-TEPI} ${W + TEPI * 2} ${H + TEPI}">`
+          + aks.map((a) => AKSESORI[a](WARNA_AKS[a] || "#2F63A8")).join("") + `</svg>`;
+        ctx.drawImage(await muatSvg(svg), 0, 0);
+      }
+      return c.toDataURL("image/png");
+    })();
+    cache.set(kunci, janji);
+    return janji;
+  }
+
+  window.RubahLomba = {
+    gambar,
+    BUKU,
+    AKSESORI: Object.keys(AKSESORI).filter((a) => a !== "mahkota")
+  };
 })();

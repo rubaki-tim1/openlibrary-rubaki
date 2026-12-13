@@ -59,7 +59,7 @@ function htmlIsi(item) {
     const isiSambut = `<div class="flip__gambar flip__sambut flip__sambut--banner"><picture><source media="(max-width: 760px), (orientation: portrait)" srcset="img/sambutan-baca-tegak.jpg"><img src="img/sambutan-baca-pc.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></picture></div>`;
     return { teksSaja: false, html: `
       ${isiSambut}
-      <p class="flip__teks">Selamat membaca! Nikmati ceritanya, ya.<span class="flip__kecil">Setelah tamat, Rubi punya kuis kecil tentang cerita ini.</span></p>` };
+      <p class="flip__teks">Selamat membaca! Nikmati ceritanya, ya.<span class="flip__kecil">Setelah tamat, RUBA punya kuis kecil tentang cerita ini.</span></p>` };
   }
   if (item.jenis === "sampul") {
     const ket = [b.penulis, b.sumber].filter(Boolean).join(" · ");

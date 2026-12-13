@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex">
-  <title>Lomba Hari Lahir RUBAKI</title>
+  <title>Lomba Peluncuran RUBAKI</title>
   <meta name="color-scheme" content="light">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,14 +23,14 @@
   <main class="lp" id="layarDaftar" hidden>
     <a class="lp__merek" href="index.html"><img src="img/maskot-kecil.png" width="44" height="44" alt=""><span><b class="o">RUBA</b><b class="b">KI</b></span></a>
     <div class="lp__kartu">
-      <p class="lp__chip">Lomba Hari Lahir RUBAKI</p>
-      <h1 class="lp__judul">Siapkan rubahmu!</h1>
+      <p class="lp__chip">Lomba Peluncuran RUBAKI</p>
+      <h1 class="lp__judul">Siapkan RUBA-mu!</h1>
       <div class="lp__pratinjau" id="pratinjau" aria-hidden="true"></div>
       <label class="lp__label" for="namaPemain">Namamu</label>
       <input class="lp__input" type="text" id="namaPemain" maxlength="16" autocomplete="nickname" placeholder="contoh: Dita">
-      <p class="lp__label" id="labelWarna">Warna bulu</p>
+      <p class="lp__label" id="labelWarna">Warna buku</p>
       <div class="lp__pilih" id="pilihWarna" role="radiogroup" aria-labelledby="labelWarna"></div>
-      <p class="lp__label" id="labelAks">Aksesori (pilih sampai 4)</p>
+      <p class="lp__label" id="labelAks">Aksesori (pilih sampai 2)</p>
       <div class="lp__pilih" id="pilihAks" role="group" aria-labelledby="labelAks"></div>
       <p class="lp__err" id="errDaftar" role="alert"></p>
       <button type="button" class="btn btn--primary lp__tombol" id="tombolGabung">Gabung lomba</button>
@@ -43,7 +43,7 @@
     <div class="lp__kartu lp__kartu--tengah">
       <div class="lp__rubah-tunggu" id="rubahTunggu" aria-hidden="true"></div>
       <h1 class="lp__judul" id="judulTunggu">Kamu sudah masuk!</h1>
-      <p class="lp__teks" id="teksTunggu">Lihat layar depan. Lomba mulai begitu Rubi memberi aba-aba.</p>
+      <p class="lp__teks" id="teksTunggu">Lihat layar depan. Lomba mulai begitu kakak panitia memberi aba-aba.</p>
       <p class="lp__teks lp__teks--kecil">Tips: baca ceritanya baik-baik, karena setelah tamat ada kuis kecil.</p>
     </div>
   </main>
@@ -66,7 +66,7 @@
     <header class="ld__atas">
       <div class="ld__judul">
         <p class="ld__chip">Puncak Petualangan</p>
-        <h1>Lomba Hari Lahir RUBAKI</h1>
+        <h1>Lomba Peluncuran RUBAKI</h1>
         <p class="ld__buku" id="judulBuku"></p>
       </div>
       <div class="ld__info">
@@ -92,7 +92,7 @@
     </aside>
 
     <section class="ld__podium" id="panelPodium" hidden>
-      <h2>Juara Lomba Hari Lahir RUBAKI</h2>
+      <h2>Juara Lomba Peluncuran RUBAKI</h2>
       <ol class="ld__tiga" id="podium"></ol>
       <ol class="ld__lanjut" id="peringkatLain"></ol>
     </section>
@@ -101,7 +101,7 @@
       <div class="lp__kartu">
         <h1 class="lp__judul">Buka lomba baru</h1>
         <label class="lp__label" for="isianKode">Kode lomba</label>
-        <input class="lp__input" id="isianKode" maxlength="12" value="LAHIR26">
+        <input class="lp__input" id="isianKode" maxlength="12" value="RUBAKI26">
         <label class="lp__label" for="isianBuku">ID buku dari spreadsheet</label>
         <input class="lp__input" id="isianBuku" value="aku-sayang-ibu">
         <label class="lp__label" for="isianJudul">Judul buku (untuk layar)</label>
