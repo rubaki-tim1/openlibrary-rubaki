@@ -295,7 +295,30 @@ async function mulai() {
   $(".reader__font").hidden = !adaTeks;
   aturUkuran(ukuranHuruf);
   gambar();
+  $("#modeBaca").hidden = !(window.Paralaks && Paralaks.boleh(bukuIni));
 }
+
+/* ---------- Mode Parallax (js/paralaks.js) ----------
+   Dibuka di halaman yang sedang dibaca. Waktu kembali ke mode biasa,
+   buku flip pindah ke halaman terakhir yang dilihat di mode Parallax. */
+function aturTombolMode(paralaks) {
+  $("#modeBiasa").setAttribute("aria-pressed", String(!paralaks));
+  $("#modeParalaks").setAttribute("aria-pressed", String(paralaks));
+}
+$("#modeParalaks").addEventListener("click", () => {
+  if (!bukuIni || !window.Paralaks) return;
+  const hal = halamanSekarang();
+  aturTombolMode(true);
+  Paralaks.buka(bukuIni, hal >= totalHalaman() ? 0 : hal, (halBaru, tamat) => {
+    aturTombolMode(false);
+    state.progres[bukuIni.id] = halBaru;
+    simpan.taruh("progres", state.progres);
+    posisi = tamat ? posisiTerakhir() : posisiDariHalaman(halBaru);
+    gambar();
+    $("#modeParalaks").focus({ preventScroll: true });
+  });
+});
+$("#modeBiasa").addEventListener("click", () => { if (window.Paralaks) Paralaks.tutup(false); });
 
 $("#rdPrev").addEventListener("click", () => geser(-1));
 $("#rdNext").addEventListener("click", () => geser(1));

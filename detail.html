@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/style.css?v=15">
   <link rel="stylesheet" href="css/detail.css?v=9">
   <link rel="stylesheet" href="css/selesai.css?v=1">
+  <link rel="stylesheet" href="css/paralaks.css?v=1">
 </head>
 <body data-halaman="detail">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -114,6 +115,11 @@
         <div class="reader__bar">
           <a class="btn btn--ghost" href="koleksi.html"><svg aria-hidden="true"><use href="#i-back"/></svg>Koleksi</a>
           <div class="reader__alat">
+            <!-- Mode baca: Biasa (buku flip) atau Parallax (js/paralaks.js). Muncul kalau lisensi buku membolehkan. -->
+            <div class="reader__mode" id="modeBaca" role="group" aria-label="Mode baca" hidden>
+              <button type="button" id="modeBiasa" aria-pressed="true">Biasa</button>
+              <button type="button" id="modeParalaks" aria-pressed="false">Parallax</button>
+            </div>
             <button type="button" class="icon-btn" id="suaraBtn" aria-pressed="true" aria-label="Matikan suara kertas" title="Matikan suara kertas"></button>
             <div class="reader__font" role="group" aria-label="Ukuran tulisan">
               <button type="button" class="icon-btn" id="fontDown" aria-label="Perkecil tulisan">A−</button>
@@ -275,6 +281,7 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=5" defer></script>
   <script src="js/selesai.js?v=1" defer></script>
-  <script src="js/detail.js?v=13" defer></script>
+  <script src="js/paralaks.js?v=1" defer></script>
+  <script src="js/detail.js?v=14" defer></script>
 </body>
 </html>
