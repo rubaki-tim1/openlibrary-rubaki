@@ -164,6 +164,13 @@ html.plx-buka { overflow: hidden; }
 .plx-layar .auto.muat .utama{object-fit:contain;filter:drop-shadow(0 16px 36px rgba(0,0,0,.5))}
 .plx-layar .auto .depan{--k:.2;scale:1}
 .plx-layar .auto.aktif .utama{animation:px-dekat 16s ease-out both}
+/* Halaman berlapis: latar tanpa tokoh di tengah, tokoh hasil potongan di depan. */
+.plx-layar .auto.berlapis.tutup .depan{scale:1.1;--k:-.02}
+.plx-layar .auto.berlapis.muat .depan{scale:1;--k:.16}
+.plx-layar .auto.berlapis.lapis-besar.tutup .depan{--k:-.18}
+.plx-layar .auto.berlapis.lapis-besar.muat .depan{--k:.02}
+.plx-layar .auto.berlapis .tokoh{filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.plx-layar .auto.berlapis.muat .tokoh{filter:drop-shadow(0 16px 30px rgba(0,0,0,.45))}
 @keyframes px-dekat{from{transform:scale(1)}to{transform:scale(1.05)}}
 .plx-layar .kabut{position:absolute;pointer-events:none}
 .plx-layar .kabut.atas{left:0;right:0;top:0;height:55%;background:linear-gradient(rgba(20,13,6,.55),rgba(20,13,6,0))}
@@ -214,3 +221,11 @@ html.plx-buka { overflow: hidden; }
 .plx-layar .auto .depan{--k:.1}
 }
 
+@media (orientation:portrait){
+.plx-layar .auto.berlapis.tutup .depan{scale:1.02}
+.plx-layar .auto.berlapis.tutup .depan,.plx-layar .auto.berlapis.muat .depan{--k:.12}
+.plx-layar .auto.berlapis.lapis-besar.tutup .depan,.plx-layar .auto.berlapis.lapis-besar.muat .depan{--k:.03}
+}
+@media (prefers-reduced-motion:reduce){
+.plx-layar .auto.berlapis.tutup .depan{--k:-.1}.plx-layar .auto.berlapis.muat .depan{--k:-.03}
+}

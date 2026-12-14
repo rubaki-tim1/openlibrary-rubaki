@@ -25,6 +25,13 @@
 
   var layar, buku, judulEl, hitung, tombolAsli, mundur, maju, memuat;
   var bukuIni = null, saatTutup = null, giliran = 0;
+  // Halaman yang tokohnya sudah dipisah dari latar (berkas di paralaks/lapis/).
+  var INDEKS_LAPIS = null, lapisIni = {};
+  function muatIndeksLapis() {
+    if (!INDEKS_LAPIS) INDEKS_LAPIS = fetch('paralaks/lapis/indeks.json')
+      .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return INDEKS_LAPIS;
+  }
   var hals = [], plx = [], sekarang = 0, px = 0, py = 0, tx = 0, ty = 0, pengamat = null, berjalan = false, terbuka = false;
   var tegak = window.matchMedia('(orientation: portrait)');
   var tenang = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -159,10 +166,18 @@
     var bel = el('div', 'lap belakang');
     var kabur = el('img', 'isi kabur'); kabur.src = src; kabur.alt = ''; kabur.draggable = false;
     bel.appendChild(kabur);
+    var lp = lapisIni[n], dasar = 'paralaks/lapis/' + (bukuIni && bukuIni.id) + '/' + n;
     var ten = el('div', 'lap tengah');
-    var utama = el('img', 'isi utama'); utama.src = src; utama.alt = 'Ilustrasi halaman ' + n; utama.draggable = false;
+    var utama = el('img', 'isi utama'); utama.src = lp != null ? dasar + '-latar.webp' : src; utama.alt = 'Ilustrasi halaman ' + n; utama.draggable = false;
     ten.appendChild(utama);
     var dep = el('div', 'lap depan');
+    if (lp != null) {
+      // Tokoh dipisah dari latar, jadi bergerak sendiri di lapis depan.
+      s.classList.add('berlapis');
+      if (lp) s.classList.add('lapis-besar');
+      var tk = el('img', 'isi utama tokoh'); tk.src = dasar + '-tokoh.webp'; tk.alt = ''; tk.draggable = false;
+      dep.appendChild(tk);
+    }
     panggung.appendChild(bel); panggung.appendChild(ten); panggung.appendChild(dep);
     bingkai.appendChild(panggung);
     s.appendChild(bingkai);
@@ -237,6 +252,8 @@
       h._b = h.querySelector('.bingkai') || h;
       h._t = h.querySelector('.teks');
       h._auto = h.classList.contains('auto') || h.classList.contains('polos');
+      h._lapis = h.classList.contains('berlapis');
+      h._fase = Math.random() * 6.28;
     });
     plx.forEach(function (h) {
       h._p = h.querySelector('.panggung');
@@ -374,6 +391,10 @@
       if (tg) bx = jepit(bx, -r.kanan, r.kiri); else by = jepit(by, -r.bawah, r.atas);
       miring(h._l.belakang, bx, by);
       if (h._auto) miring(h._l.tengah, (tx * 0.35 + ayun * 0.2) * Rx, (ty * 0.25 + ayun2 * 0.15) * Ry);
+      if (h._lapis) {
+        var hb = Math.sin(t / 1900 + h._fase) * gerak;
+        miring(h._l.depan, (tx * 1.3 + ayun * 0.7) * Rx, (ty * 0.9 + ayun2 * 0.5 + hb * 0.45) * Ry);
+      }
       else miring(h._l.tengah, ayun * 0.05 * Rx, 0);
       if (!h._auto) miring(h._l.depan, (tx * 1.2 + ayun * 0.5) * Rx, (ty * 0.8 + ayun2 * 0.4) * Ry);
     });
@@ -501,10 +522,12 @@
     if (BUATAN_TANGAN[b.id]) muatSuara();
     Promise.all([
       muatBuatanTangan(b),
-      Promise.all(b.halaman.map(function (h) { return ukurGambar(gambarHal(h)); }))
+      Promise.all(b.halaman.map(function (h) { return ukurGambar(gambarHal(h)); })),
+      muatIndeksLapis()
     ]).then(function (hasil) {
       if (no !== giliran || !terbuka) return;
       memuat.hidden = true;
+      lapisIni = (hasil[2] && hasil[2][b.id]) || {};
       bangun(b, hasil[0], hasil[1]);
       pasang(b, halamanAwal);
     });
