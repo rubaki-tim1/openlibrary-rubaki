@@ -240,3 +240,6 @@
 .misi__angka { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
 .misi__angka .btn { min-width: 64px; min-height: 56px; justify-content: center; font-size: 1.3rem; }
 @media (prefers-reduced-motion: reduce) { .rapikan__buku--rak, .misi__orang { animation: none; } .tangkap__ruba { transition: none; } }
+
+.game__suara { min-height: 40px; padding: 0 14px; font-size: .9rem; margin-left: auto; }
+.game__suara[aria-pressed="false"] { opacity: .7; }

@@ -214,6 +214,7 @@
       }
       const kirim = async (jawab) => {
         if (statusKini !== "soal") return;
+        if (window.RubaMain && RubaMain.sfx) RubaMain.sfx.klik();
         [...wadah.querySelectorAll("button")].forEach((b) => { b.disabled = true; });
         const lama = (Date.now() - mulaiLihat) / 1000, batas = waktuSoal(soal);
         const nilai = hitung(soal, jawab, lama, batas);

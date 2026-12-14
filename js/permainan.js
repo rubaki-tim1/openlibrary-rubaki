@@ -26,7 +26,40 @@
   const K = { papan: null, ucap: null, ruba: null, bintang: null, tertanam: false, selesai: null, target: 45 };
   let papan = null;
   const jejak = { mulai: 0, salah: 0 };
-  const keliru = () => { jejak.salah++; };
+  /* ---------- Efek suara permainan ----------
+     klik  : bunyi "tik" pendek tiap tombol di papan diketuk (dibuat Web Audio, tanpa file)
+     benar : salah satu audio/sfx/bintang-1..3.mp3
+     salah : dua nada turun yang lembut (Web Audio)
+     selesai: audio/sfx/hore.mp3
+     Bisa dimatikan dengan tombol Suara di halaman permainan, tersimpan di localStorage "rubaki:sfx". */
+  const sfx = (() => {
+    let ctx = null;
+    const nyala = () => { try { return localStorage.getItem("rubaki:sfx") !== "mati"; } catch { return true; } };
+    const ac = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx; };
+    const nada = (frek, mulai, lama, jenis, kuat) => {
+      const c = ac(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + mulai;
+      o.type = jenis || "triangle"; o.frequency.setValueAtTime(frek, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kuat || 0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + lama + 0.02);
+    };
+    const cache = {};
+    const file = (src, vol) => { try { const a = (cache[src] = cache[src] || new Audio(src)).cloneNode(); a.volume = vol || 0.6; a.play().catch(() => {}); } catch { /* tanpa suara */ } };
+    return {
+      nyala,
+      atur(v) { try { localStorage.setItem("rubaki:sfx", v ? "nyala" : "mati"); } catch { /* kosong */ } },
+      klik() { if (nyala()) nada(880, 0, 0.06, "triangle", 0.12); },
+      benar() { if (nyala()) file(`audio/sfx/bintang-${1 + Math.floor(Math.random() * 3)}.mp3`, 0.55); },
+      salah() { if (nyala()) { nada(330, 0, 0.14, "sine", 0.2); nada(220, 0.12, 0.2, "sine", 0.2); } },
+      selesai() { if (nyala()) file("audio/sfx/hore.mp3", 0.7); }
+    };
+  })();
+  /* tik setiap tombol di papan permainan ditekan (semua permainan, juga di HP saat Main Bareng) */
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest && e.target.closest("button");
+    if (t && !t.disabled && K.papan && K.papan.contains(t)) sfx.klik();
+  }, true);
+  const keliru = () => { jejak.salah++; sfx.salah(); };
   const R = window.RubahLomba;
   const tunda = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const gerakPelan = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,6 +68,7 @@
   const ruba = {
     ucap(teks, rasa) {
       if (K.ucap) K.ucap.textContent = teks;
+      if (rasa === "senang" && !ruba.diam) sfx.benar();
       const img = K.ruba;
       if (!img) return;
       img.classList.remove("senang", "sedih"); void img.offsetWidth;
@@ -57,7 +91,8 @@
   }
   function selesai(judul, teks, skor, data) {
     const hasil = { judul, teks, skor: skor == null ? hitungSkor() : skor, detik: Math.round((Date.now() - jejak.mulai) / 1000), salah: jejak.salah, data: data || "" };
-    ruba.ucap(judul, "senang");
+    ruba.diam = true; ruba.ucap(judul, "senang"); ruba.diam = false;
+    sfx.selesai();
     if (K.selesai) K.selesai(hasil);
   }
   const goyang = (n) => { n.classList.remove("goyang"); void n.offsetWidth; n.classList.add("goyang"); };
@@ -753,7 +788,7 @@
     g.jalan();
     return true;
   }
-  window.RubaMain = { GAME, jalankan, bacaDandan };
+  window.RubaMain = { GAME, jalankan, bacaDandan, sfx };
 
   /* =================== halaman permainan.html =================== */
   if (document.body.dataset.halaman !== "permainan") return;
@@ -770,6 +805,12 @@
     $("#mainLagi").focus();
     if (!g.tanpaPapan && window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), id, hasil.skor);
   };
+  const tSuara = $("#gameSuara");
+  if (tSuara) {
+    const segarSuara = () => { const on = sfx.nyala(); tSuara.setAttribute("aria-pressed", String(on)); tSuara.textContent = on ? "🔊 Suara" : "🔇 Senyap"; };
+    tSuara.addEventListener("click", () => { sfx.atur(!sfx.nyala()); segarSuara(); if (sfx.nyala()) sfx.klik(); });
+    segarSuara();
+  }
   const opsi = { ucap: $("#gameUcap"), ruba: $("#gameRuba"), bintang: $("#gameBintang"), selesai: tampilSelesai };
   const mulai = () => { $("#gameSelesai").hidden = true; $("#mainLagi").textContent = "Main lagi"; jalankan(id, $("#gamePapan"), opsi); };
   $("#mainLagi").addEventListener("click", mulai);
