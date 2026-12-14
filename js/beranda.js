@@ -421,7 +421,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (data.length === 0 && daftarEvent.length === 0) {
     var kosong = el("div", "empty pengumuman-kosong");
         var pilihan = [
-      { judul: "Belum ada kabar baru nih!", teks: "Rubah lagi sibuk nyari kabar seru buat kalian. Nanti kalau ada pengumuman, langsung muncul di sini." },
+      { judul: "Belum ada kabar baru nih!", teks: "Ruba lagi sibuk nyari kabar seru buat kalian. Nanti kalau ada pengumuman, langsung muncul di sini." },
       { judul: "Pengumumannya lagi main petak umpet.", teks: "Sebentar lagi muncul, tunggu ya!" }
     ];
     var dipilih = pilihan[Math.floor(Math.random() * pilihan.length)];
@@ -496,7 +496,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (d < hariIni) d.setFullYear(d.getFullYear() + 1);
     return d;
   }
-  var urut = daftarEvent.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b); });
+  var urut = daftarEvent.filter(function (ev) { return !ev.tahun || new Date(ev.tahun, ev.bulan - 1, ev.hari) >= hariIni; }).sort(function (a, b) { return berikutnya(a) - berikutnya(b); });
 
   var daftar = el("ol", "event-mini-list");
   daftar.setAttribute("aria-label", "Event literasi terdekat");

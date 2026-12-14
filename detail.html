@@ -8,7 +8,7 @@
        Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
        new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://script.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://script.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Membaca · RUBAKI</title>
   <meta name="description" content="Baca buku cerita anak di RUBAKI halaman demi halaman.">
@@ -21,8 +21,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=19">
   <link rel="stylesheet" href="css/detail.css?v=9">
+  <link rel="stylesheet" href="css/lomba-pemain.css?v=3">
   <link rel="stylesheet" href="css/selesai.css?v=1">
   <link rel="stylesheet" href="css/paralaks.css?v=1">
 </head>
@@ -96,6 +97,7 @@
       <a class="nav__link" href="index.html" data-route="beranda"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Beranda</span></a>
       <a class="nav__link" href="koleksi.html" data-route="koleksi" aria-current="page"><svg aria-hidden="true"><use href="#i-book"/></svg><span>Koleksi</span></a>
       <a class="nav__link" href="event.html" data-route="event"><svg aria-hidden="true"><use href="#i-cal"/></svg><span>Event</span></a>
+      <a class="nav__link" href="arena.html" data-route="arena"><svg aria-hidden="true"><use href="#i-star"/></svg><span>Arena</span></a>
       <a class="nav__link" href="tentang.html" data-route="tentang"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Tentang</span></a>
     </nav>
 
@@ -239,8 +241,8 @@
       </div>
       <p class="footer__line">Tempat membaca, belajar, dan berimajinasi bersama.</p>
       <nav class="footer__links" aria-label="Tautan lain">
-        <a href="panduan.html">Panduan Orang Tua &amp; Guru</a>
-        <a href="kontributor.html">Kontributor</a>
+        <a href="pembuka.html">Kenalan dengan RUBAKI</a>
+        <a href="arena.html">Arena Ruba</a>
       </nav>
     </div>
     <p class="footer__copy wrap">© 2026 RUBAKI · Ruang Baca Kita</p>
@@ -280,6 +282,9 @@
 
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=5" defer></script>
+  <script src="js/firebase-config.js?v=1" defer></script>
+  <script src="js/lomba-server.js?v=1" defer></script>
+  <script src="js/lomba-pemain.js?v=3" defer></script>
   <script src="js/selesai.js?v=1" defer></script>
   <script src="js/paralaks.js?v=1" defer></script>
   <script src="js/detail.js?v=14" defer></script>

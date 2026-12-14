@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keamanan (CSP). Selain situs ini, halaman lomba boleh menghubungi Firebase (login tamu dan Firestore). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <title>Lomba Kuis Ruba · RUBAKI</title>
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/lomba.css?v=1">
+  <link rel="stylesheet" href="css/permainan.css?v=3">
+  <link rel="stylesheet" href="css/kuis.css?v=4">
+</head>
+<body class="lomba kuis">
+
+  <!-- ===== PEMAIN (HP) ===== -->
+  <main class="lp" id="pDaftar" hidden>
+    <a class="lp__merek" href="arena.html"><img src="img/maskot-kecil.png" width="44" height="44" alt=""><span><b class="o">RUBA</b><b class="b">KI</b></span></a>
+    <div class="lp__kartu">
+      <p class="lp__chip" id="pChip">Lomba Ruba</p>
+      <h1 class="lp__judul" id="pJudul">Ayo ikut!</h1>
+      <div class="lp__pratinjau" aria-hidden="true"><img class="lp__rubah" id="pPratinjau" src="img/ruba/badan/polos-depan.png" alt=""></div>
+      <label class="lp__label" for="pNama">Namamu</label>
+      <input class="lp__input" type="text" id="pNama" maxlength="16" autocomplete="nickname" placeholder="contoh: Dita">
+      <p class="lp__label" id="pLabelWarna">Warna bulu Ruba-mu</p>
+      <div class="lp__pilih" id="pWarna" role="radiogroup" aria-labelledby="pLabelWarna"></div>
+      <p class="lp__err" id="pErr" role="alert"></p>
+      <button type="button" class="btn btn--primary lp__tombol" id="pGabung">Gabung lomba</button>
+      <p class="lp__kecil">Tanpa akun. Namamu cuma tampil di layar lomba.</p>
+    </div>
+  </main>
+
+  <main class="lp" id="pMain" hidden>
+    <div class="kp__atas"><span id="pNamaku"></span><b id="pSkor">0 poin</b></div>
+    <section class="lp__kartu lp__kartu--tengah" id="pTunggu" hidden>
+      <img class="lp__rubah lp__rubah--lompat" id="pRubahku" src="img/ruba/badan/polos-depan.png" alt="">
+      <h2 class="lp__judul" id="pTungguJudul">Kamu sudah masuk!</h2>
+      <p class="lp__teks" id="pTungguTeks">Lihat layar depan. Soal muncul begitu kakak panitia memulai.</p>
+    </section>
+    <section class="kp__soal" id="pSoal" hidden>
+      <p class="kp__nomor" id="pNomor"></p>
+      <h2 class="kp__tanya" id="pTanya"></h2>
+      <div class="kp__pilihan" id="pPilihan"></div>
+      <button type="button" class="btn btn--primary lp__tombol" id="pKirimUrut" hidden>Kirim urutan</button>
+    </section>
+  </main>
+
+  <!-- ===== LAYAR DEPAN (proyektor) ===== -->
+  <main class="kd" id="dLayar" hidden>
+    <header class="kd__kepala">
+      <div><p class="kd__chip" id="dChip">Arena Ruba</p><h1 class="kd__judul" id="dJudul"></h1></div>
+      <div class="kd__info"><span id="dJumlah">0 pemain</span><span id="dKode"></span></div>
+    </header>
+
+    <section class="kd__lobi" id="dLobi">
+      <div class="kd__gabung">
+        <p class="kd__ajak">Buka web <b>RUBAKI</b> di HP, masuk <b>Event</b> atau <b>Arena</b>, lalu ketuk lomba ini. Bisa juga pindai kode ini:</p>
+        <div class="kd__qr" id="dQr"></div>
+        <p class="kd__alamat" id="dAlamat"></p>
+      </div>
+      <div class="kd__ruang">
+        <h2 class="kd__sub">Sudah masuk</h2>
+        <ul class="kd__nama" id="dNama"></ul>
+        <button type="button" class="btn btn--primary kd__tombol" id="dMulai" disabled>Mulai lomba</button>
+      </div>
+    </section>
+
+    <section class="kd__soal" id="dSoal" hidden>
+      <div class="kd__bar"><span id="dNomor"></span><span id="dBuku"></span><span class="kd__waktu" id="dWaktu"></span></div>
+      <h2 class="kd__tanya" id="dTanya"></h2>
+      <div class="kd__tengah">
+        <figure class="kd__gambar" id="dGambarWadah" hidden><img id="dGambar" alt=""></figure>
+        <div class="kd__pilihan" id="dPilihan"></div>
+      </div>
+      <div class="kd__bawah"><span id="dSudah"></span><button type="button" class="btn btn--primary kd__tombol" id="dLanjut" hidden>Soal berikutnya</button></div>
+    </section>
+
+    <section class="kd__juara" id="dJuara" hidden>
+      <h2 class="kd__judul">Juara <span id="dJuaraJudul"></span></h2>
+      <p class="kd__hadiah">Papan hadiah event ini</p>
+      <div class="kd__podium" id="dPodium"></div>
+      <ol class="kd__peringkat" id="dPeringkat"></ol>
+    </section>
+    <p class="kd__pesan" id="dPesan" role="status"></p>
+  </main>
+
+  <main class="lp" id="pesan" hidden>
+    <div class="lp__kartu lp__kartu--tengah"><h1 class="lp__judul" id="pesanJudul">Lomba belum dibuka</h1><p class="lp__teks" id="pesanTeks"></p>
+      <a class="btn btn--primary lp__tombol" href="arena.html">Ke Arena Ruba</a></div>
+  </main>
+
+  <script src="js/firebase-config.js?v=1"></script>
+  <script src="js/kuis-server.js?v=4"></script>
+  <script src="js/rubah-lomba.js?v=1"></script>
+  <script src="data/lomba-kuis.js?v=1"></script>
+  <script src="js/permainan.js?v=2"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/kuis.js?v=4"></script>
+</body>
+</html>

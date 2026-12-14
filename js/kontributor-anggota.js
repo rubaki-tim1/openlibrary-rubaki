@@ -1,5 +1,5 @@
 /* RUBAKI · js/kontributor-anggota.js
-   Data dan kartu anggota tim di halaman Kontributor. Dulu skrip inline di kontributor.html;
+   Data dan kartu anggota tim di bagian Kontributor halaman Tentang. Dulu skrip inline di kontributor.html;
    dipindah ke file supaya Content-Security-Policy bisa melarang semua skrip inline. */
 (function () {
      var DIVISI = [
@@ -33,116 +33,135 @@ var WARNA_HOODIE = {
       peran: "Ketua",
       jabatan: "Pimpinan", // tulisan di badge, menggantikan "Ketua"
       divisi: "Pimpinan Project",
-      foto: "01-zahra.png"
+      foto: "01-zahra.png",
+      tugas: "Memimpin project, rapat dengan dosen, dan menilai para ketua."
     },
     {
       nama: "Rahmi Nur'arifah",
       peran: "Ketua",
       divisi: "Divisi Riset",
-      foto: "05-rahmi.png"
+      foto: "05-rahmi.png",
+      tugas: "Memimpin riset web perpustakaan nasional dan internasional."
     },
     {
       nama: "Neshadzira Assyifa Yudha",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "02-neshadzira.png"
+      foto: "02-neshadzira.png",
+      tugas: "Meriset web perpustakaan lain sebagai rujukan RUBAKI."
     },
     {
       nama: "Hasna Syakiran Jamaludin",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "04-hasna.png"
+      foto: "04-hasna.png",
+      tugas: "Ikut menyeleksi cerita anak dari sumber terbuka."
     },
     {
       nama: "Shahia Athifa Zarra",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "03-shahia.png"
+      foto: "03-shahia.png",
+      tugas: "Membantu memasukkan koleksi hasil riset ke data RUBAKI."
     },
     {
       nama: "Fadzhyra Naurha Ramadhani Saputra",
       baris: ["Fadzhyra Naurha", "Ramadhani Saputra"], // tampil 2 baris di kartu
       peran: "Ketua",
       divisi: "Divisi Konten",
-      foto: "07-fadzhyra.png"
+      foto: "07-fadzhyra.png",
+      tugas: "Mengoordinasi divisi, membuat logo, teks, dan animasi pembuka."
     },
     {
       nama: "Widya Pitaloka",
       peran: "Anggota",
       divisi: "Divisi Konten",
-      foto: "06-widya.png"
+      foto: "06-widya.png",
+      tugas: "Mengumpulkan koleksi beserta metadata dan mengedit dokumentasi."
     },
     {
       nama: "Aqila Naufal Rafif",
       peran: "Anggota",
       divisi: "Divisi Konten",
-      foto: "08-aqila.png"
+      foto: "08-aqila.png",
+      tugas: "Membuat palet warna, ikon, avatar tim, dan poster demonstrasi."
     },
     {
       nama: "Muhammad Mughny Assyidiqi",
       peran: "Ketua",
       divisi: "Divisi HTML & CSS",
-      foto: "12-mughny.png"
+      foto: "12-mughny.png",
+      tugas: "Mengarahkan pembagian halaman, merevisi, dan menggabungkan hasil."
     },
     {
       nama: "Muhamad Fauzan Habibie",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "13-fauzan.png"
+      foto: "13-fauzan.png",
+      tugas: "Membangun Beranda dan mengubah isi koleksi jadi buku yang bisa dibalik."
     },
     {
       nama: "Hanifa Tazkiyah",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "09-hanifa-t.png"
+      foto: "09-hanifa-t.png",
+      tugas: "Menyusun aturan tampilan, CSS global, dan data buku."
     },
     {
       nama: "Nur Fadillah Azzakiyah",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "10-nurfa.png"
+      foto: "10-nurfa.png",
+      tugas: "Menyusun Panduan Orang Tua dan Guru serta bagian Kontributor."
     },
     {
       nama: "Tazqia Dewi Stepani",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "11-tazqia.png"
+      foto: "11-tazqia.png",
+      tugas: "Membangun halaman Detail Koleksi berisi info lengkap tiap buku."
     },
     {
       nama: "Abdan Syakura Zidan",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "14-abdan-syakura-zidan.png"
+      foto: "14-abdan-syakura-zidan.png",
+      tugas: "Membangun halaman Koleksi dengan pencarian dan filter jenjang."
     },
     {
       nama: "Zunita Rafa Ayu Cintya",
       peran: "Ketua",
       divisi: "Divisi Jaringan",
-      foto: "15-zunita.png"
+      foto: "15-zunita.png",
+      tugas: "Memimpin hosting dan mengisi halaman buku satu per satu di Sheet."
     },
     {
       nama: "Muhamad Febrian Azhar",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "19-febrian.png"
+      foto: "19-febrian.png",
+      tugas: "Membantu menayangkan web RUBAKI lewat hosting divisi."
     },
     {
       nama: "Nur Afifah Ainul Mardhiyah",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "17-afifah.png"
+      foto: "17-afifah.png",
+      tugas: "Ikut menjaga jaringan dan hosting supaya RUBAKI bisa dibuka."
     },
     {
       nama: "Hilyah Ajrillah",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "16-hilyah.png"
+      foto: "16-hilyah.png",
+      tugas: "Mendukung kerja Divisi Jaringan dalam menayangkan web."
     },
     {
       nama: "Saihan Nawawi Alghifari",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "18-saihan.png"
+      foto: "18-saihan.png",
+      tugas: "Ikut mengecek web RUBAKI setelah tayang di internet."
     }
   ];
 
@@ -153,8 +172,10 @@ var WARNA_HOODIE = {
 
     var jenisSentuh = "mouse";
     function tutupSemua() {
-      root.querySelectorAll(".kartu-orang.nongol").forEach(function (k) {
-        k.classList.remove("nongol");
+      root.querySelectorAll(".kartu-orang.nongol, .kartu-orang.laci-buka").forEach(function (k) {
+        k.classList.remove("nongol", "laci-buka");
+        k.setAttribute("aria-expanded", "false");
+        k.style.marginBottom = "";
       });
     }
     // Ketuk di luar kartu juga mengembalikan avatar
@@ -236,6 +257,20 @@ var WARNA_HOODIE = {
           b.textContent = a.jabatan || "Ketua";
           li.appendChild(b);
         }
+        // Laci keterangan: tersembunyi di bawah kartu, keluar saat kartu diklik atau diketuk.
+        // Posisinya absolut, jadi kartu lain tidak bergeser.
+        if (a.tugas) {
+          var t = document.createElement("p");
+          t.className = "laci-orang";
+          t.id = "laci-" + a.foto.replace(/\W+/g, "-");
+          t.textContent = a.tugas;
+          li.appendChild(t);
+          li.tabIndex = 0;
+          li.setAttribute("role", "button");
+          li.setAttribute("aria-expanded", "false");
+          li.setAttribute("aria-controls", t.id);
+          li.setAttribute("aria-label", a.nama + ", lihat apa yang dikerjakan");
+        }
         // Efek 3D: avatar miring mengikuti kursor (mouse saja,
         // supaya tidak mengganggu geser layar di HP)
         li.addEventListener("pointermove", function (e) {
@@ -251,37 +286,23 @@ var WARNA_HOODIE = {
           img.style.setProperty("--rx", "0deg");
         });
 
-        // Klik atau ketuk: kartu "pop" membesar tipis lalu kembali
-        li.addEventListener("animationend", function (e) {
-          if (e.animationName === "kartu-pop") li.classList.remove("pop");
-        });
-        // Sentuh di HP: kartu naik seperti hover di laptop, lalu turun lagi
-        var waktuTurun;
-        function turunkan(jeda) {
-          clearTimeout(waktuTurun);
-          waktuTurun = setTimeout(function () { li.classList.remove("sentuh"); }, jeda);
-        }
-        li.addEventListener("pointerdown", function (e) {
-          if (e.pointerType === "mouse") return;
-          clearTimeout(waktuTurun);
-          li.classList.add("sentuh");
-        });
-        li.addEventListener("pointerup", function (e) {
-          if (e.pointerType !== "mouse") turunkan(300);
-        });
-        // Layar digeser (scroll): langsung turun, tidak menyangkut
-        li.addEventListener("pointercancel", function () { turunkan(0); });
-
-        // Ketuk di HP: avatar nongol, ketuk lagi untuk kembali
         li.addEventListener("pointerdown", function (e) { jenisSentuh = e.pointerType; });
-        li.addEventListener("click", function () {
-          li.classList.remove("pop");
-          void li.offsetWidth; // mulai ulang animasi kalau diklik berturut-turut
-          li.classList.add("pop");
-          if (jenisSentuh === "mouse") return; // di laptop cukup hover
-          var buka = !li.classList.contains("nongol");
+        // Klik atau ketuk: laci keterangan keluar, klik lagi untuk menutup.
+        // Di layar sentuh avatar ikut nongol, karena tidak ada hover.
+        function bukaTutup() {
+          var buka = !li.classList.contains("laci-buka");
           tutupSemua();
-          if (buka) li.classList.add("nongol");
+          if (!buka) return;
+          li.classList.add("laci-buka");
+          li.setAttribute("aria-expanded", "true");
+          // HP (satu kolom): beri ruang setinggi laci supaya kartu di bawahnya ikut turun
+          if (matchMedia("(max-width: 599px)").matches) li.style.marginBottom = (t.offsetHeight + 6) + "px";
+          if (jenisSentuh !== "mouse") li.classList.add("nongol");
+        }
+        li.addEventListener("click", bukaTutup);
+        li.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jenisSentuh = "mouse"; bukaTutup(); }
+          if (e.key === "Escape") tutupSemua();
         });
 
         ul.appendChild(li);

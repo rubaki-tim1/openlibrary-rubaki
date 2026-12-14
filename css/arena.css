@@ -1,0 +1,109 @@
+/* Gaya halaman Arena Ruba (arena.html). Variabel warna dan komponen umum ada di css/style.css */
+.arena-hero {
+  display: grid; grid-template-columns: 170px 1fr; gap: 24px; align-items: center;
+  background: var(--sand); border-radius: var(--r-lg); padding: 24px 28px;
+}
+.arena-hero__fox { width: 170px; height: 170px; }
+.arena-hero__teks > p { margin: 14px 0 0; font-size: 1.1rem; max-width: 60ch; }
+
+.arena-kode { margin-top: 18px; max-width: 440px; }
+.arena-kode label { display: block; font: 600 1.05rem var(--font-head); margin-bottom: 8px; }
+.arena-kode__baris { display: flex; gap: 10px; }
+.arena-kode input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px;
+  border: 2px solid var(--sand-line); background: var(--paper); color: var(--ink);
+  font: 700 1.2rem var(--font-head); letter-spacing: .08em; text-transform: uppercase;
+}
+.arena-kode input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.arena-kode__err { margin: 6px 0 0; min-height: 1.2em; color: #A3261B; font-weight: 700; }
+
+.arena-blok { margin-top: 40px; }
+.arena-blok:last-child { margin-bottom: 64px; }
+.arena-blok__judul { font: 700 1.6rem var(--font-head); }
+.arena-blok__sub { margin: 6px 0 0; color: var(--ink-soft); max-width: 70ch; }
+
+.arena-buka { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.arena-buka__item {
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+  background: var(--paper); border: 2px solid var(--orange); border-radius: var(--r-md);
+}
+.arena-buka__item > div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.arena-buka__item b { font: 600 1.1rem var(--font-head); }
+.arena-buka__item span { color: var(--ink-soft); font-size: .95rem; }
+.arena-buka__titik { flex: none !important; width: 12px; height: 12px; border-radius: 50%; background: #3BA55C; }
+@media (prefers-reduced-motion: no-preference) { .arena-buka__titik { animation: arena-denyut 1.6s ease-in-out infinite; } }
+@keyframes arena-denyut { 50% { box-shadow: 0 0 0 6px rgba(59, 165, 92, .25); } }
+
+.arena-kartu {
+  list-style: none; margin: 16px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
+}
+.arena-k {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-lg);
+}
+.arena-k__gambar { display: grid; place-items: center; height: 150px; background: linear-gradient(#CFEAFB, #E9F6E0); }
+.arena-k__gambar img { max-height: 130px; max-width: 80%; object-fit: contain; }
+.arena-kartu--main .arena-k__gambar { background: linear-gradient(#FFE6CC, #FFF4E6); }
+.arena-k__badan { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
+.arena-k__chip { align-self: flex-start; background: var(--sky); color: var(--blue-deep); }
+.arena-k__judul { font: 600 1.2rem/1.2 var(--font-head); }
+.arena-k__isi { margin: 0; color: var(--ink-soft); flex: 1; }
+.arena-k__kaki { margin-top: 8px; }
+.arena-k__tombol { width: 100%; justify-content: center; }
+
+@media (max-width: 599px) {
+  .arena-hero { grid-template-columns: 1fr; text-align: center; padding: 20px; }
+  .arena-hero__fox { margin: 0 auto; width: 130px; height: 130px; }
+  .arena-kode { margin-inline: auto; text-align: left; }
+  .arena-kartu { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .arena-k__gambar { height: 110px; }
+  .arena-k__gambar img { max-height: 96px; }
+  .arena-k__isi { font-size: .92rem; }
+  .arena-k__badan { padding: 10px 12px 12px; }
+  .arena-k__chip { display: none; }
+}
+
+/* ---------- dua cara bermain ---------- */
+.arena-tab { display: inline-flex; margin-top: 32px; padding: 6px; gap: 6px; background: var(--sand); border-radius: 999px; }
+.arena-tab button {
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+  color: var(--ink); font: 600 1.1rem var(--font-head);
+}
+.arena-tab button[aria-selected="true"] { background: var(--orange-deep); color: #fff; box-shadow: 0 3px 0 #7A3606; }
+.arena-tab button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.arena-panel { margin-top: 18px; }
+.arena-panel > .arena-blok:first-child { margin-top: 0; }
+.arena-panel:last-child { margin-bottom: 64px; }
+.arena-k__terbaik { margin: 0; font: 700 .95rem var(--font-head); color: var(--orange-deep); }
+.arena-k__kaki { display: flex; flex-direction: column; gap: 6px; }
+.arena-k__tombol--kecil { min-height: 40px; font-size: .95rem; }
+
+.arena-host { background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-lg); padding: 20px 22px; }
+.arena-pilih { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.arena-pilih label {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer;
+  border: 2px solid var(--sand-line); border-radius: var(--r-md); background: var(--sand);
+}
+.arena-pilih input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.arena-pilih label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.arena-pilih img { width: 46px; height: 46px; object-fit: contain; flex: none; }
+.arena-pilih__teks { display: flex; flex-direction: column; min-width: 0; }
+.arena-pilih__teks b { font: 600 1.02rem/1.2 var(--font-head); }
+.arena-pilih__teks small { color: var(--ink-soft); }
+.arena-pilih__no {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px dashed var(--sand-line); font: 700 1rem var(--font-head); color: #fff;
+}
+.arena-pilih__item.dipilih label { border-color: var(--orange-deep); background: var(--orange-soft); }
+.arena-pilih__item.dipilih .arena-pilih__no { border: 0; background: var(--orange-deep); }
+.arena-host__kaki { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.arena-host__urut { margin: 0; flex: 1; min-width: 200px; font-weight: 600; }
+.arena-host--puncak { margin-bottom: 0; }
+.arena-host--puncak .btn { margin-top: 12px; }
+@media (max-width: 599px) {
+  .arena-tab { display: flex; width: 100%; }
+  .arena-tab button { flex: 1; padding: 0 8px; font-size: 1rem; }
+  .arena-pilih { grid-template-columns: 1fr; }
+  .arena-host { padding: 16px; }
+}

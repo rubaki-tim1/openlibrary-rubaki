@@ -58,12 +58,24 @@ const pengamatAngka = new IntersectionObserver((entri) => entri.forEach((e) => {
 
 /* ---------- gulir: parallax pembuka, bilah baca, jalan cerita ---------- */
 const jalan = $("#jalan"), jalanIsi = $("#jalanIsi"), jalanFox = $("#jalanFox");
-const pengukur = document.createElementNS("http://www.w3.org/2000/svg", "path");
-pengukur.setAttribute("d", jalanIsi.getAttribute("d"));
-const svgUkur = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-svgUkur.setAttribute("width", "0"); svgUkur.setAttribute("height", "0"); svgUkur.style.position = "absolute";
-svgUkur.appendChild(pengukur); jalan.appendChild(svgUkur);
-const panjangJalan = pengukur.getTotalLength();
+/* Jalan cerita digambar ulang dalam ukuran piksel layar setiap ukurannya berubah (viewBox = ukuran kotak),
+   jadi panjang garis oranye dan posisi rubah dihitung dari jalur yang sama persis. Dulu SVG ditarik
+   tidak proporsional dan garisnya memakai non-scaling-stroke, sehingga rubah dan ujung garis tidak pas. */
+const svgJalan = $(".jalan__garis"), jalanJejak = $(".jalan__jejak");
+const dAsli = jalanIsi.getAttribute("d");
+svgJalan.removeAttribute("preserveAspectRatio");
+[jalanIsi, jalanJejak].forEach((el) => el.removeAttribute("pathLength"));
+let ukuranJalan = "", panjangJalan = 0;
+function ukurJalan(w, h) {
+  if (ukuranJalan === w + "x" + h || !w || !h) return;
+  ukuranJalan = w + "x" + h;
+  let i = 0;
+  const d = dAsli.replace(/-?\d+(\.\d+)?/g, (n) => (i++ % 2 === 0 ? (n / 100) * w : (n / 300) * h).toFixed(1));
+  svgJalan.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  jalanIsi.setAttribute("d", d); jalanJejak.setAttribute("d", d);
+  panjangJalan = jalanIsi.getTotalLength();
+  jalanIsi.style.strokeDasharray = `${panjangJalan} ${panjangJalan}`;
+}
 let jadwal = false;
 function aturGulir() {
   jadwal = false;
@@ -74,11 +86,11 @@ function aturGulir() {
   /* jalan setapak tergambar mengikuti gulir; rubah kecil berjalan di ujungnya, di jalur tengah antara kartu */
   const r = jalan.getBoundingClientRect();
   const p = bolehGerak() ? Math.max(0, Math.min(1, (tinggi * 0.62 - r.top) / r.height)) : 1;
-  jalan.style.setProperty("--p", p.toFixed(4));
-  const garis = $(".jalan__garis").getBoundingClientRect();
-  const titik = pengukur.getPointAtLength(panjangJalan * p);
-  const fx = (titik.x / 100) * garis.width, fy = (titik.y / 300) * garis.height;
-  jalanFox.style.transform = `translate(${fx}px, ${fy}px)`;
+  const garis = svgJalan.getBoundingClientRect();
+  ukurJalan(Math.round(garis.width), Math.round(garis.height));
+  jalanIsi.style.strokeDashoffset = (panjangJalan * (1 - p)).toFixed(1);
+  const titik = jalanIsi.getPointAtLength(panjangJalan * p);
+  jalanFox.style.transform = `translate(${titik.x}px, ${titik.y}px)`;
   jalanFox.style.opacity = bolehGerak() && p > 0 && p < 1 ? 1 : 0;
 }
 addEventListener("scroll", () => { if (!jadwal) { jadwal = true; requestAnimationFrame(aturGulir); } }, { passive: true });
@@ -157,9 +169,9 @@ const kanvas = () => $(".rh-kanvas", badan);
 const MULUT = [[0, "A"], [0.16, "M"], [0.22, "O"], [0.42, "M"], [0.5, "A"], [0.66, null]];
 /* obrol: kalimat pembuka tiap langkah; balas: [tombol, jawaban rubah]; tangkap: ucapan saat semua hiasan tertangkap */
 const TEKS = {
-  sapa:    { obrol: "Halo! Aku rubah RUBAKI. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Rubah!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Rubah. Namaku mirip RUBAKI, kan?"]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
+  sapa:    { obrol: "Halo! Aku Ruba. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Ruba!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Ruba. Namaku diambil dari RUBAKI, lho."]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
   telinga: { obrol: "Telingaku langsung berdiri kalau ada yang mendongeng. Kamu suka dibacakan cerita?", balas: [["Suka!", "Asyik! Ketuk not-not itu, kita main musik sebentar."], ["Lebih suka baca sendiri", "Keren! Pilih buku sesuai jenjangmu, ya."]], tangkap: "Lagunya jadi! Telingaku senang sekali." },
-  mata:    { obrol: "Aku suka membaca pelan-pelan, huruf demi huruf. Bantu aku mengeja A, B, C?", balas: [["Ayo!", "Ketuk hurufnya satu per satu, nanti aku ikut membaca."]], tangkap: "A, B, C! Kamu sudah jadi teman membacaku." },
+  mata:    { obrol: "Aku suka membaca pelan-pelan, huruf demi huruf. Bantu aku mengeja A, B, C?", balas: [["Ayo!", "Ketuk hurufnya satu per satu, nanti aku ikut membaca."]], tangkap: "A, B, C! Kamu sudah jadi teman membacaku.", salah: "Eits, bukan yang itu! Urutannya A dulu, lalu B, lalu C. Ayo ulang dari A, ya!" },
   buku:    { obrol: "Ini buku favoritku! Hatinya tanda aku membaca karena suka.", balas: [["Aku juga punya!", "Simpan buku favoritmu dengan tombol hati di Koleksi."], ["Buku apa itu?", "Rahasia! Tapi ada banyak cerita seru di rak Koleksi."]], tangkap: "Semua hatinya kamu kumpulkan. Terima kasih sudah suka membaca!" },
   ekor:    { obrol: "Ikuti ekorku! Daun-daun ini jatuh dari pohon dekat rak buku.", balas: [["Ayo cari buku!", "Yuk! Rak bukunya ada di Koleksi."]], tangkap: "Daunnya terkumpul semua. Petualangan siap dimulai!" }
 };
@@ -182,7 +194,7 @@ const HIAS = {
 
 /* --- suara: efek lembut (kotak musik, kalimba, marimba kayu, desir daun) di audio/sfx/, dibuat untuk RUBAKI.
    Suara selalu menyala tanpa panel pengaturan; browser baru mengizinkan bunyi setelah pengunjung mengetuk sesuatu. --- */
-const suaraKenalan = new Audio("audio/rubah-kenalan.mp3");
+const suaraKenalan = new Audio("audio/rubah-kenalan.mp3?v=2");
 suaraKenalan.preload = "none";
 const efekNyala = true, vol = 0.6;
 let ctx = null;
@@ -214,7 +226,7 @@ function bunyi(nama, kuat = 1) {
 
 const SEMUA_EFEK = ["bintang-1", "bintang-2", "bintang-3", "not-1", "not-2", "not-3", "huruf-1", "huruf-2", "huruf-3", "hati-1", "hati-2", "hati-3", "daun-1", "daun-2", "daun-3", "hore", "balas", "muncul"];
 /* garis waktu mulut tiap rekaman, diisi dari naik-turun suaranya: kunci = nama file di audio/rubah/ */
-const SUARA = {"sapa-obrol":[[0.0,"M"],[0.06,"A"],[0.18,"E"],[0.24,"A"],[0.42,"E"],[0.48,"O"],[0.54,"M"],[0.9,"E"],[0.96,"M"],[1.08,"O"],[1.2,"A"],[1.26,"O"],[1.32,"A"],[1.38,"E"],[1.44,"O"],[1.62,"A"],[1.68,"E"],[1.74,"M"],[1.86,"E"],[2.04,"M"],[2.52,"E"],[2.58,"O"],[2.7,"E"],[2.76,"M"],[2.82,"E"],[2.88,"M"],[3.0,"A"],[3.06,"M"],[3.12,"O"],[3.18,"E"],[3.24,"O"],[3.36,"E"],[3.42,"O"],[3.54,"M"],[3.72,"O"],[3.78,"M"],[3.84,"E"],[3.9,"M"],[4.36,null]],"sapa-balas-1":[[0.0,"M"],[0.12,"O"],[0.18,"E"],[0.3,"O"],[0.36,"E"],[0.42,"M"],[0.48,"E"],[0.9,"O"],[0.96,"M"],[1.44,"E"],[1.5,"O"],[1.56,"A"],[1.62,"E"],[1.68,"O"],[1.74,"A"],[1.8,"E"],[1.86,"O"],[1.92,"A"],[1.98,"O"],[2.04,"E"],[2.28,"O"],[2.34,"M"],[2.82,"O"],[2.88,"M"],[3.0,"O"],[3.24,"M"],[3.3,"E"],[3.42,"O"],[3.54,"M"],[3.6,"O"],[3.72,"E"],[3.78,"O"],[4.08,"E"],[4.14,"O"],[4.2,"E"],[4.26,"M"],[4.44,"A"],[4.56,"O"],[4.62,"M"],[4.72,null]],"sapa-balas-2":[[0.0,"A"],[0.12,"O"],[0.18,"A"],[0.3,"M"],[0.36,"A"],[0.48,"E"],[0.54,"A"],[0.72,"O"],[0.78,"M"],[0.84,"A"],[1.02,"O"],[1.2,"E"],[1.32,"M"],[1.74,"O"],[1.8,"E"],[1.86,"O"],[2.04,"M"],[2.1,"A"],[2.16,"O"],[2.22,"E"],[2.28,"A"],[2.4,"M"],[2.46,"O"],[2.52,"A"],[2.58,"O"],[2.64,"A"],[2.7,"E"],[2.76,"M"],[2.88,"A"],[2.94,"M"],[3.06,"E"],[3.18,"O"],[3.24,"M"],[3.33,null]],"sapa-tangkap":[[0.0,"M"],[0.06,"O"],[0.12,"E"],[0.18,"A"],[0.3,"E"],[0.54,"M"],[0.6,"E"],[0.66,"M"],[0.72,"E"],[0.78,"A"],[0.9,"O"],[0.96,"A"],[1.02,"O"],[1.14,"A"],[1.2,"O"],[1.26,"M"],[1.32,"O"],[1.38,"M"],[1.44,"A"],[1.5,"O"],[1.56,"M"],[1.68,"A"],[1.74,"E"],[1.86,"O"],[1.92,"M"],[2.04,"A"],[2.16,"O"],[2.22,"M"],[2.7,"O"],[2.88,"M"],[2.94,"O"],[3.06,"A"],[3.12,"M"],[3.3,"E"],[3.48,"O"],[3.66,"A"],[3.72,"O"],[3.78,"M"],[3.91,null]],"telinga-obrol":[[0.0,"E"],[0.06,"A"],[0.18,"O"],[0.24,"E"],[0.36,"O"],[0.42,"M"],[0.48,"A"],[0.66,"E"],[0.78,"O"],[0.9,"A"],[0.96,"E"],[1.02,"O"],[1.14,"E"],[1.32,"A"],[1.44,"M"],[1.5,"E"],[1.56,"O"],[1.62,"E"],[1.8,"O"],[1.86,"E"],[1.98,"O"],[2.4,"E"],[2.52,"M"],[3.06,"O"],[3.24,"E"],[3.36,"A"],[3.42,"M"],[3.54,"E"],[3.6,"O"],[3.84,"M"],[3.9,"E"],[4.02,"O"],[4.08,"E"],[4.14,"O"],[4.26,"E"],[4.32,"M"],[4.38,"O"],[4.44,"E"],[4.56,"M"],[4.68,null]],"telinga-balas-1":[[0.0,"E"],[0.06,"A"],[0.12,"E"],[0.3,"M"],[0.36,"E"],[0.42,"A"],[0.6,"E"],[0.66,"M"],[1.08,"O"],[1.14,"M"],[1.2,"A"],[1.26,"O"],[1.38,"A"],[1.44,"M"],[1.5,"O"],[1.56,"A"],[1.62,"M"],[1.68,"E"],[1.74,"O"],[1.8,"M"],[1.86,"A"],[1.98,"O"],[2.04,"M"],[2.28,"E"],[2.34,"O"],[2.4,"A"],[2.52,"O"],[2.58,"E"],[2.7,"O"],[2.82,"E"],[2.94,"A"],[3.0,"M"],[3.06,"E"],[3.12,"O"],[3.3,"M"],[3.36,"E"],[3.48,"M"],[3.67,null]],"telinga-balas-2":[[0.0,"M"],[0.06,"E"],[0.12,"O"],[0.3,"A"],[0.6,"E"],[0.66,"O"],[0.78,"M"],[1.08,"O"],[1.14,"A"],[1.38,"O"],[1.44,"A"],[1.5,"M"],[1.56,"O"],[1.62,"A"],[1.68,"E"],[1.86,"A"],[1.98,"E"],[2.16,"O"],[2.22,"A"],[2.34,"O"],[2.58,"A"],[2.64,"E"],[2.76,"O"],[2.94,null]],"telinga-tangkap":[[0.0,"O"],[0.3,"M"],[0.36,"E"],[0.48,"M"],[0.54,"E"],[0.6,"A"],[0.72,"O"],[0.78,"M"],[0.84,"A"],[0.96,"O"],[1.02,"M"],[1.44,"O"],[1.5,"E"],[1.56,"O"],[1.62,"E"],[1.74,"M"],[1.86,"O"],[1.92,"M"],[2.28,"E"],[2.34,"M"],[2.58,"O"],[2.64,"E"],[2.76,"M"],[3.03,null]],"mata-obrol":[[0.0,"E"],[0.12,"M"],[0.18,"A"],[0.24,"E"],[0.42,"A"],[0.48,"M"],[0.66,"A"],[0.84,"O"],[0.96,"A"],[1.02,"E"],[1.14,"O"],[1.2,"M"],[1.26,"O"],[1.32,"E"],[1.38,"O"],[1.5,"M"],[1.56,"O"],[1.74,"E"],[1.86,"O"],[1.98,"M"],[2.34,"O"],[2.4,"A"],[2.46,"O"],[2.52,"A"],[2.64,"E"],[2.7,"M"],[2.76,"O"],[2.82,"A"],[2.88,"O"],[3.0,"E"],[3.06,"O"],[3.3,"M"],[3.9,"O"],[3.96,"A"],[4.02,"O"],[4.08,"E"],[4.14,"A"],[4.26,"O"],[4.32,"M"],[4.38,"A"],[4.44,"O"],[4.62,"A"],[4.74,"O"],[4.8,"A"],[4.98,"E"],[5.1,"M"],[5.28,"E"],[5.58,"O"],[5.7,"A"],[5.76,"E"],[5.94,"M"],[6.06,"E"],[6.12,"A"],[6.18,"E"],[6.24,"M"],[6.3,null]],"mata-balas-1":[[0.0,"E"],[0.06,"O"],[0.12,"E"],[0.18,"A"],[0.24,"M"],[0.3,"A"],[0.48,"E"],[0.54,"M"],[0.6,"E"],[0.84,"O"],[0.9,"E"],[0.96,"O"],[1.14,"M"],[1.2,"O"],[1.32,"M"],[1.44,"O"],[1.5,"M"],[1.92,"E"],[1.98,"O"],[2.04,"M"],[2.16,"O"],[2.22,"E"],[2.46,"O"],[2.52,"M"],[2.58,"A"],[2.64,"E"],[2.7,"M"],[2.76,"E"],[2.82,"M"],[2.88,"O"],[3.06,"E"],[3.12,"O"],[3.18,"M"],[3.24,"E"],[3.42,"M"],[3.51,null]],"mata-tangkap":[[0.0,"A"],[0.24,"O"],[0.36,"M"],[0.66,"O"],[0.72,"A"],[0.84,"E"],[0.9,"O"],[0.96,"E"],[1.02,"M"],[1.26,"A"],[1.44,"E"],[1.5,"M"],[2.04,"E"],[2.1,"O"],[2.16,"E"],[2.4,"A"],[2.52,"O"],[2.58,"M"],[2.64,"A"],[2.76,"E"],[2.82,"A"],[2.94,"M"],[3.0,"O"],[3.12,"E"],[3.18,"O"],[3.42,"A"],[3.48,"M"],[3.54,"O"],[3.6,"E"],[3.66,"M"],[3.84,"O"],[3.96,"M"],[4.12,null]],"buku-obrol":[[0.0,"E"],[0.06,"A"],[0.12,"O"],[0.18,"A"],[0.24,"O"],[0.3,"A"],[0.36,"O"],[0.48,"E"],[0.54,"O"],[0.6,"A"],[0.66,"E"],[0.72,"A"],[0.96,"M"],[1.14,"A"],[1.32,"O"],[1.38,"M"],[1.8,"E"],[1.86,"M"],[1.92,"E"],[2.04,"O"],[2.16,"E"],[2.22,"A"],[2.28,"M"],[2.34,"O"],[2.4,"E"],[2.46,"O"],[2.58,"E"],[2.7,"M"],[2.82,"O"],[3.12,"E"],[3.18,"M"],[3.3,"E"],[3.42,"M"],[3.54,"E"],[3.6,"O"],[3.78,"E"],[3.9,"O"],[3.96,"M"],[4.02,"E"],[4.08,"A"],[4.14,"E"],[4.2,"M"],[4.32,null]],"buku-balas-1":[[0.0,"M"],[0.06,"E"],[0.18,"O"],[0.24,"M"],[0.3,"A"],[0.36,"O"],[0.54,"M"],[0.6,"A"],[0.66,"M"],[0.72,"O"],[0.84,"M"],[0.9,"E"],[0.96,"O"],[1.02,"E"],[1.08,"M"],[1.2,"O"],[1.32,"A"],[1.38,"O"],[1.56,"E"],[1.62,"O"],[1.68,"M"],[1.74,"E"],[1.8,"O"],[1.92,"A"],[2.04,"E"],[2.22,"M"],[2.34,"E"],[2.46,"O"],[2.52,"M"],[2.64,"E"],[2.82,"M"],[3.0,"E"],[3.18,"M"],[3.26,null]],"buku-balas-2":[[0.0,"O"],[0.06,"A"],[0.12,"E"],[0.48,"A"],[0.78,"E"],[0.9,"M"],[1.38,"O"],[1.5,"M"],[1.62,"O"],[1.68,"A"],[1.8,"E"],[1.86,"A"],[2.04,"O"],[2.1,"M"],[2.22,"A"],[2.4,"E"],[2.46,"O"],[2.52,"A"],[2.58,"M"],[2.7,"A"],[2.88,"M"],[2.94,"A"],[3.0,"E"],[3.06,"M"],[3.12,"A"],[3.18,"O"],[3.24,"A"],[3.48,"O"],[3.54,"E"],[3.6,"M"],[3.66,"O"],[3.78,"E"],[3.84,"M"],[4.02,"E"],[4.14,"M"],[4.29,null]],"buku-tangkap":[[0.0,"M"],[0.12,"O"],[0.24,"A"],[0.48,"O"],[0.54,"M"],[0.6,"E"],[0.66,"O"],[0.78,"A"],[0.84,"E"],[0.9,"O"],[1.08,"M"],[1.14,"O"],[1.26,"M"],[1.32,"O"],[1.38,"A"],[1.5,"M"],[1.62,"A"],[1.74,"O"],[1.86,"M"],[2.22,"O"],[2.28,"A"],[2.34,"O"],[2.4,"E"],[2.46,"M"],[2.52,"E"],[2.76,"A"],[2.82,"E"],[3.0,"A"],[3.12,"E"],[3.24,"A"],[3.3,"O"],[3.36,"A"],[3.42,"O"],[3.48,"A"],[3.6,"O"],[3.66,"M"],[3.72,"O"],[3.78,"A"],[3.84,"E"],[3.9,"O"],[3.96,"M"],[4.07,null]],"ekor-obrol":[[0.0,"E"],[0.3,"A"],[0.42,"E"],[0.54,"A"],[0.66,"M"],[0.78,"A"],[0.9,"O"],[0.96,"M"],[1.32,"O"],[1.38,"A"],[1.5,"O"],[1.62,"A"],[1.74,"O"],[1.8,"M"],[1.86,"E"],[1.92,"O"],[2.16,"E"],[2.28,"M"],[2.34,"E"],[2.46,"O"],[2.52,"M"],[2.58,"E"],[2.64,"O"],[2.76,"A"],[2.82,"E"],[2.88,"O"],[3.0,"M"],[3.06,"O"],[3.18,"M"],[3.24,"E"],[3.36,"O"],[3.48,"M"],[3.54,"E"],[3.6,"M"],[3.66,"O"],[3.72,"E"],[3.78,"M"],[3.9,"A"],[3.96,"O"],[4.02,"M"],[4.14,"O"],[4.32,"M"],[4.39,null]],"ekor-balas-1":[[0.0,"E"],[0.06,"A"],[0.18,"M"],[0.6,"A"],[0.66,"E"],[0.72,"M"],[0.78,"O"],[0.9,"M"],[0.96,"O"],[1.14,"E"],[1.44,"O"],[1.62,"M"],[1.68,"O"],[1.74,"A"],[1.86,"O"],[1.92,"M"],[2.04,"E"],[2.16,"O"],[2.22,"M"],[2.34,null]],"ekor-tangkap":[[0.0,"M"],[0.06,"O"],[0.12,"A"],[0.24,"O"],[0.36,"E"],[0.42,"M"],[0.48,"A"],[0.54,"O"],[0.6,"M"],[0.66,"O"],[0.72,"M"],[0.78,"O"],[0.84,"A"],[0.9,"E"],[1.02,"O"],[1.32,"A"],[1.38,"E"],[1.5,"M"],[1.8,"O"],[1.86,"M"],[1.92,"E"],[1.98,"O"],[2.04,"E"],[2.22,"M"],[2.34,"E"],[2.46,"M"],[2.7,"E"],[2.82,"A"],[2.88,"M"],[3.0,"E"],[3.06,"O"],[3.18,"E"],[3.36,"M"],[3.7,null]]};
+const SUARA = {"mata-salah":[[0.0,"M"],[0.12,"O"],[0.24,"A"],[0.48,"M"],[0.72,"O"],[0.84,"M"],[0.9,"A"],[0.96,"O"],[1.14,"M"],[1.2,"O"],[1.38,"M"],[1.5,"O"],[1.56,"A"],[1.86,"O"],[1.98,"M"],[2.4,"A"],[2.58,"M"],[2.64,"O"],[2.94,"M"],[3.0,"A"],[3.06,"O"],[3.36,"M"],[3.42,"O"],[3.6,"A"],[3.72,"O"],[3.78,"M"],[3.9,"O"],[4.2,"M"],[4.32,"O"],[4.62,"M"],[4.86,"O"],[5.04,"A"],[5.1,"M"],[5.22,"O"],[5.34,"M"],[5.88,"A"],[6.12,"M"],[6.3,"O"],[6.36,"A"],[6.42,"O"],[6.54,"A"],[6.66,"O"],[6.72,"M"],[6.78,"O"],[6.84,"A"],[7.02,"O"],[7.08,"A"],[7.14,"O"],[7.2,"M"],[7.56,null]],"sapa-obrol":[[0.0,"M"],[0.06,"E"],[0.12,"A"],[0.42,"O"],[0.48,"M"],[0.78,"O"],[0.9,"M"],[0.96,"A"],[1.2,"O"],[1.26,"A"],[1.32,"O"],[1.38,"M"],[1.98,"A"],[2.22,"M"],[2.28,"A"],[2.34,"O"],[2.4,"M"],[2.46,"A"],[2.52,"M"],[2.58,"O"],[2.64,"A"],[2.7,"O"],[3.12,"M"],[3.24,"O"],[3.3,"M"],[3.36,"O"],[3.48,"M"],[3.66,"O"],[3.72,"M"],[3.95,null]],"sapa-balas-1":[[0.0,"M"],[0.12,"O"],[0.18,"E"],[0.3,"O"],[0.36,"E"],[0.42,"M"],[0.48,"E"],[0.9,"O"],[0.96,"M"],[1.44,"E"],[1.5,"O"],[1.56,"A"],[1.62,"E"],[1.68,"O"],[1.74,"A"],[1.8,"E"],[1.86,"O"],[1.92,"A"],[1.98,"O"],[2.04,"E"],[2.28,"O"],[2.34,"M"],[2.82,"O"],[2.88,"M"],[3.0,"O"],[3.24,"M"],[3.3,"E"],[3.42,"O"],[3.54,"M"],[3.6,"O"],[3.72,"E"],[3.78,"O"],[4.08,"E"],[4.14,"O"],[4.2,"E"],[4.26,"M"],[4.44,"A"],[4.56,"O"],[4.62,"M"],[4.72,null]],"sapa-balas-2":[[0.0,"O"],[0.06,"A"],[0.12,"O"],[0.18,"A"],[0.36,"M"],[0.42,"A"],[0.54,"O"],[0.6,"A"],[0.72,"O"],[0.78,"M"],[0.84,"O"],[0.9,"A"],[1.08,"O"],[1.2,"A"],[1.26,"O"],[1.38,"M"],[1.86,"O"],[1.92,"A"],[1.98,"O"],[2.22,"M"],[2.28,"O"],[2.34,"A"],[2.4,"O"],[2.46,"A"],[2.64,"O"],[2.7,"A"],[2.82,"O"],[2.88,"A"],[3.24,"O"],[3.3,"A"],[3.36,"O"],[3.42,"M"],[3.54,"E"],[3.6,"A"],[3.9,"O"],[3.96,"M"],[4.1,null]],"sapa-tangkap":[[0.0,"M"],[0.06,"O"],[0.12,"E"],[0.18,"A"],[0.3,"E"],[0.54,"M"],[0.6,"E"],[0.66,"M"],[0.72,"E"],[0.78,"A"],[0.9,"O"],[0.96,"A"],[1.02,"O"],[1.14,"A"],[1.2,"O"],[1.26,"M"],[1.32,"O"],[1.38,"M"],[1.44,"A"],[1.5,"O"],[1.56,"M"],[1.68,"A"],[1.74,"E"],[1.86,"O"],[1.92,"M"],[2.04,"A"],[2.16,"O"],[2.22,"M"],[2.7,"O"],[2.88,"M"],[2.94,"O"],[3.06,"A"],[3.12,"M"],[3.3,"E"],[3.48,"O"],[3.66,"A"],[3.72,"O"],[3.78,"M"],[3.91,null]],"telinga-obrol":[[0.0,"M"],[0.06,"A"],[0.18,"O"],[0.24,"A"],[0.36,"O"],[0.42,"M"],[0.48,"A"],[0.66,"O"],[0.72,"E"],[0.78,"O"],[0.9,"A"],[1.02,"O"],[1.38,"A"],[1.56,"O"],[1.62,"M"],[1.68,"O"],[2.04,"A"],[2.1,"O"],[2.34,"A"],[2.46,"O"],[2.76,"M"],[3.36,"O"],[3.48,"A"],[3.54,"O"],[3.6,"E"],[3.66,"A"],[3.72,"O"],[3.78,"M"],[3.84,"O"],[3.9,"A"],[3.96,"O"],[4.14,"A"],[4.2,"O"],[4.62,"E"],[4.68,"O"],[4.74,"M"],[4.86,"O"],[4.98,"E"],[5.04,"M"],[5.21,null]],"telinga-balas-1":[[0.0,"E"],[0.06,"A"],[0.12,"E"],[0.3,"M"],[0.36,"E"],[0.42,"A"],[0.6,"E"],[0.66,"M"],[1.08,"O"],[1.14,"M"],[1.2,"A"],[1.26,"O"],[1.38,"A"],[1.44,"M"],[1.5,"O"],[1.56,"A"],[1.62,"M"],[1.68,"E"],[1.74,"O"],[1.8,"M"],[1.86,"A"],[1.98,"O"],[2.04,"M"],[2.28,"E"],[2.34,"O"],[2.4,"A"],[2.52,"O"],[2.58,"E"],[2.7,"O"],[2.82,"E"],[2.94,"A"],[3.0,"M"],[3.06,"E"],[3.12,"O"],[3.3,"M"],[3.36,"E"],[3.48,"M"],[3.67,null]],"telinga-balas-2":[[0.0,"M"],[0.06,"E"],[0.12,"O"],[0.3,"A"],[0.6,"E"],[0.66,"O"],[0.78,"M"],[1.08,"O"],[1.14,"A"],[1.38,"O"],[1.44,"A"],[1.5,"M"],[1.56,"O"],[1.62,"A"],[1.68,"E"],[1.86,"A"],[1.98,"E"],[2.16,"O"],[2.22,"A"],[2.34,"O"],[2.58,"A"],[2.64,"E"],[2.76,"O"],[2.94,null]],"telinga-tangkap":[[0.0,"O"],[0.3,"M"],[0.36,"E"],[0.48,"M"],[0.54,"E"],[0.6,"A"],[0.72,"O"],[0.78,"M"],[0.84,"A"],[0.96,"O"],[1.02,"M"],[1.44,"O"],[1.5,"E"],[1.56,"O"],[1.62,"E"],[1.74,"M"],[1.86,"O"],[1.92,"M"],[2.28,"E"],[2.34,"M"],[2.58,"O"],[2.64,"E"],[2.76,"M"],[3.03,null]],"mata-obrol":[[0.0,"E"],[0.12,"M"],[0.18,"A"],[0.24,"E"],[0.42,"A"],[0.48,"M"],[0.66,"A"],[0.84,"O"],[0.96,"A"],[1.02,"E"],[1.14,"O"],[1.2,"M"],[1.26,"O"],[1.32,"E"],[1.38,"O"],[1.5,"M"],[1.56,"O"],[1.74,"E"],[1.86,"O"],[1.98,"M"],[2.34,"O"],[2.4,"A"],[2.46,"O"],[2.52,"A"],[2.64,"E"],[2.7,"M"],[2.76,"O"],[2.82,"A"],[2.88,"O"],[3.0,"E"],[3.06,"O"],[3.3,"M"],[3.9,"O"],[3.96,"A"],[4.02,"O"],[4.08,"E"],[4.14,"A"],[4.26,"O"],[4.32,"M"],[4.38,"A"],[4.44,"O"],[4.62,"A"],[4.74,"O"],[4.8,"A"],[4.98,"E"],[5.1,"M"],[5.28,"E"],[5.58,"O"],[5.7,"A"],[5.76,"E"],[5.94,"M"],[6.06,"E"],[6.12,"A"],[6.18,"E"],[6.24,"M"],[6.3,null]],"mata-balas-1":[[0.0,"E"],[0.06,"O"],[0.12,"E"],[0.18,"A"],[0.24,"M"],[0.3,"A"],[0.48,"E"],[0.54,"M"],[0.6,"E"],[0.84,"O"],[0.9,"E"],[0.96,"O"],[1.14,"M"],[1.2,"O"],[1.32,"M"],[1.44,"O"],[1.5,"M"],[1.92,"E"],[1.98,"O"],[2.04,"M"],[2.16,"O"],[2.22,"E"],[2.46,"O"],[2.52,"M"],[2.58,"A"],[2.64,"E"],[2.7,"M"],[2.76,"E"],[2.82,"M"],[2.88,"O"],[3.06,"E"],[3.12,"O"],[3.18,"M"],[3.24,"E"],[3.42,"M"],[3.51,null]],"mata-tangkap":[[0.0,"A"],[0.3,"O"],[0.36,"M"],[0.54,"O"],[0.6,"A"],[0.72,"E"],[0.84,"O"],[0.96,"M"],[1.2,"A"],[1.26,"E"],[1.5,"M"],[2.04,"A"],[2.1,"O"],[2.22,"A"],[2.28,"E"],[2.34,"A"],[2.52,"O"],[2.58,"A"],[2.76,"O"],[3.0,"A"],[3.06,"O"],[3.3,"A"],[3.36,"O"],[3.42,"M"],[3.48,"E"],[3.54,"O"],[3.6,"M"],[3.72,"O"],[3.78,"A"],[3.84,"O"],[3.96,"M"],[4.13,null]],"buku-obrol":[[0.0,"E"],[0.06,"A"],[0.12,"O"],[0.18,"A"],[0.24,"O"],[0.3,"A"],[0.36,"O"],[0.48,"E"],[0.54,"O"],[0.6,"A"],[0.66,"E"],[0.72,"A"],[0.96,"M"],[1.14,"A"],[1.32,"O"],[1.38,"M"],[1.8,"E"],[1.86,"M"],[1.92,"E"],[2.04,"O"],[2.16,"E"],[2.22,"A"],[2.28,"M"],[2.34,"O"],[2.4,"E"],[2.46,"O"],[2.58,"E"],[2.7,"M"],[2.82,"O"],[3.12,"E"],[3.18,"M"],[3.3,"E"],[3.42,"M"],[3.54,"E"],[3.6,"O"],[3.78,"E"],[3.9,"O"],[3.96,"M"],[4.02,"E"],[4.08,"A"],[4.14,"E"],[4.2,"M"],[4.32,null]],"buku-balas-1":[[0.0,"M"],[0.06,"E"],[0.18,"O"],[0.24,"M"],[0.3,"A"],[0.36,"O"],[0.54,"M"],[0.6,"A"],[0.66,"M"],[0.72,"O"],[0.84,"M"],[0.9,"E"],[0.96,"O"],[1.02,"E"],[1.08,"M"],[1.2,"O"],[1.32,"A"],[1.38,"O"],[1.56,"E"],[1.62,"O"],[1.68,"M"],[1.74,"E"],[1.8,"O"],[1.92,"A"],[2.04,"E"],[2.22,"M"],[2.34,"E"],[2.46,"O"],[2.52,"M"],[2.64,"E"],[2.82,"M"],[3.0,"E"],[3.18,"M"],[3.26,null]],"buku-balas-2":[[0.0,"O"],[0.06,"A"],[0.12,"E"],[0.48,"A"],[0.78,"E"],[0.9,"M"],[1.38,"O"],[1.5,"M"],[1.62,"O"],[1.68,"A"],[1.8,"E"],[1.86,"A"],[2.04,"O"],[2.1,"M"],[2.22,"A"],[2.4,"E"],[2.46,"O"],[2.52,"A"],[2.58,"M"],[2.7,"A"],[2.88,"M"],[2.94,"A"],[3.0,"E"],[3.06,"M"],[3.12,"A"],[3.18,"O"],[3.24,"A"],[3.48,"O"],[3.54,"E"],[3.6,"M"],[3.66,"O"],[3.78,"E"],[3.84,"M"],[4.02,"E"],[4.14,"M"],[4.29,null]],"buku-tangkap":[[0.0,"M"],[0.12,"O"],[0.24,"A"],[0.48,"O"],[0.54,"M"],[0.6,"E"],[0.66,"O"],[0.78,"A"],[0.84,"E"],[0.9,"O"],[1.08,"M"],[1.14,"O"],[1.26,"M"],[1.32,"O"],[1.38,"A"],[1.5,"M"],[1.62,"A"],[1.74,"O"],[1.86,"M"],[2.22,"O"],[2.28,"A"],[2.34,"O"],[2.4,"E"],[2.46,"M"],[2.52,"E"],[2.76,"A"],[2.82,"E"],[3.0,"A"],[3.12,"E"],[3.24,"A"],[3.3,"O"],[3.36,"A"],[3.42,"O"],[3.48,"A"],[3.6,"O"],[3.66,"M"],[3.72,"O"],[3.78,"A"],[3.84,"E"],[3.9,"O"],[3.96,"M"],[4.07,null]],"ekor-obrol":[[0.0,"E"],[0.3,"A"],[0.42,"E"],[0.54,"A"],[0.66,"M"],[0.78,"A"],[0.9,"O"],[0.96,"M"],[1.32,"O"],[1.38,"A"],[1.5,"O"],[1.62,"A"],[1.74,"O"],[1.8,"M"],[1.86,"E"],[1.92,"O"],[2.16,"E"],[2.28,"M"],[2.34,"E"],[2.46,"O"],[2.52,"M"],[2.58,"E"],[2.64,"O"],[2.76,"A"],[2.82,"E"],[2.88,"O"],[3.0,"M"],[3.06,"O"],[3.18,"M"],[3.24,"E"],[3.36,"O"],[3.48,"M"],[3.54,"E"],[3.6,"M"],[3.66,"O"],[3.72,"E"],[3.78,"M"],[3.9,"A"],[3.96,"O"],[4.02,"M"],[4.14,"O"],[4.32,"M"],[4.39,null]],"ekor-balas-1":[[0.0,"E"],[0.06,"A"],[0.18,"M"],[0.6,"A"],[0.66,"E"],[0.72,"M"],[0.78,"O"],[0.9,"M"],[0.96,"O"],[1.14,"E"],[1.44,"O"],[1.62,"M"],[1.68,"O"],[1.74,"A"],[1.86,"O"],[1.92,"M"],[2.04,"E"],[2.16,"O"],[2.22,"M"],[2.34,null]],"ekor-tangkap":[[0.0,"M"],[0.06,"O"],[0.12,"A"],[0.24,"O"],[0.36,"E"],[0.42,"M"],[0.48,"A"],[0.54,"O"],[0.6,"M"],[0.66,"O"],[0.72,"M"],[0.78,"O"],[0.84,"A"],[0.9,"E"],[1.02,"O"],[1.32,"A"],[1.38,"E"],[1.5,"M"],[1.8,"O"],[1.86,"M"],[1.92,"E"],[1.98,"O"],[2.04,"E"],[2.22,"M"],[2.34,"E"],[2.46,"M"],[2.7,"E"],[2.82,"A"],[2.88,"M"],[3.0,"E"],[3.06,"O"],[3.18,"E"],[3.36,"M"],[3.7,null]]};
 
 /* --- suara rubah untuk setiap kalimat (ElevenLabs, suara Azka) di audio/rubah/. Satu suara diputar pada satu waktu. --- */
 let suaraKini = null;
@@ -222,7 +234,7 @@ function diam() { if (suaraKini) { suaraKini.pause(); suaraKini = null; } suaraK
 function ucap(kunci) {
   diam();
   if (!kunci || !SUARA[kunci]) return null;
-  const a = new Audio(`audio/rubah/${kunci}.mp3`);
+  const a = new Audio(`audio/rubah/${kunci}.mp3?v=2`);
   a.volume = 0.9; suaraKini = a;
   const p = a.play(); if (p && p.catch) p.catch(() => {});
   return a;
@@ -298,6 +310,8 @@ $("#hias").addEventListener("click", (e) => {
   const b = e.target.closest(".hias__benda"); if (!b || b.classList.contains("pecah")) return;
   const k = panggung.dataset.pose, i = +b.dataset.i, [bentuk] = HIAS[k][i];
   const jenis = bentuk.startsWith("huruf:") ? "huruf" : bentuk, urutan = tertangkap[k].size + 1;
+  /* huruf harus diketuk berurutan A, B, C; salah urutan membuat Ruba cemberut lalu mengulang dari A */
+  if (jenis === "huruf" && i !== tertangkap[k].size) { salahUrut(k); return; }
   b.classList.add("pecah");
   percik(b, WARNA_PERCIK[jenis], jenis === "huruf" ? bentuk.slice(6) + "!" : "+1");
   bunyi(`${jenis}-${Math.min(3, urutan)}`);
@@ -314,6 +328,18 @@ $("#hias").addEventListener("click", (e) => {
     setTimeout(() => b.classList.remove("pecah"), 4000);   /* muncul lagi, tapi sudah dihitung */
   }
 });
+
+let jedaCemberut = 0;
+function cemberut() {
+  badan.classList.remove("cemberut"); void badan.offsetWidth; badan.classList.add("cemberut");
+  clearTimeout(jedaCemberut); jedaCemberut = setTimeout(() => badan.classList.remove("cemberut"), 2600);
+}
+function salahUrut(k) {
+  cemberut();
+  tertangkap[k] = new Set();
+  $$(".hias__benda", $("#hias")).forEach((x) => x.classList.remove("pecah"));
+  obrol(TEKS[k].salah, [], () => setelahKlik(k), `${k}-salah`);
+}
 
 function pose(k) {
   if (panggung.dataset.pose === k) return;
@@ -365,12 +391,12 @@ new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); 
 
 /* ketuk rubah: sapaan rekaman dari website. Mengetuk = izin bersuara, jadi efek ikut dinyalakan */
 $("#foxBtn").addEventListener("click", () => {
-  obrol("Kenalan yuk! Aku Rubah, teman membacamu.", []);
+  obrol("Kenalan yuk! Aku Ruba, teman membacamu.", []);
   clearTimeout(jedaKetik);
-  $("#obrolanTeks").textContent = "Kenalan yuk! Aku Rubah, teman membacamu.";
+  $("#obrolanTeks").textContent = "Kenalan yuk! Aku Ruba, teman membacamu.";
   lompat(); goyang();
   try { suaraKenalan.volume = 0.9; suaraKenalan.currentTime = 0; const p = suaraKenalan.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-  if (window.RubahHidup) RubahHidup.bicara(kanvas(), RubahHidup.garisWaktu("audio/rubah-kenalan.mp3"), suaraKenalan);
+  if (window.RubahHidup) RubahHidup.bicara(kanvas(), RubahHidup.garisWaktu("audio/rubah-kenalan.mp3?v=2"), suaraKenalan);
 });
 
 /* ---------- tim: foto dan divisi dari data halaman Kontributor ---------- */

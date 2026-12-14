@@ -19,20 +19,20 @@
   /* posisi tiap bagian dalam persen terhadap gambar 482 x 615 (gambar bagian 2x lebih tajam):
      [nama, kiri, atas, lebar, tinggi, poros-x, poros-y]. Poros = titik putar dalam persen kotak bagiannya. */
   var BAGIAN = [
-    ["dasar", 14.73, 12.195, 82.988, 85.041],
-    ["telinga-kiri", 16.805, 6.992, 25.726, 23.659, 47.6, 83.8],
-    ["telinga-kanan", 62.759, 2.114, 25.415, 25.447, 51.0, 81.2],
+    ["dasar", 13.900, 11.545, 84.336, 85.691],
+    ["telinga-kiri", 16.079, 6.341, 26.867, 24.309, 48.3, 84.2],
+    ["telinga-kanan", 62.448, 1.463, 26.556, 26.098, 50.0, 81.7],
     ["halaman"],
-    ["sampul", 16.183, 56.016, 81.535, 41.463],
-    ["ekor", 2.282, 66.26, 51.556, 32.602, 30.2, 6.2],
-    ["sampul-tepi", 17.22, 64.39, 4.357, 8.455],
-    ["kaki-kiri", 23.133, 50.488, 15.871, 8.13, 50.3, 99.0],
-    ["kaki-kanan", 75.104, 49.837, 15.975, 8.455, 42.9, 95.2],
-    ["mata-kiri", 37.759, 38.537, 8.299, 8.049],
-    ["mata-kanan", 66.701, 36.667, 8.299, 8.13],
-    ["alis-kiri", 35.477, 28.537, 6.12, 3.089],
+    ["sampul", 15.353, 55.528, 83.091, 42.276],
+    ["ekor", 1.141, 65.691, 53.008, 33.740, 31.5, 7.7],
+    ["sampul-tepi", 16.494, 64.146, 5.083, 8.699],
+    ["kaki-kiri", 22.614, 50.488, 16.390, 8.130, 51.9, 99.0],
+    ["kaki-kanan", 75.104, 49.756, 16.598, 8.455, 41.3, 96.2],
+    ["mata-kiri", 37.344, 38.211, 9.025, 8.699],
+    ["mata-kanan", 66.286, 36.423, 9.025, 8.699],
+    ["alis-kiri", 35.373, 28.537, 6.120, 3.089],
     ["alis-kanan", 67.739, 26.423, 6.432, 2.602],
-    ["mulut", 50.415, 51.138, 13.693, 6.585],
+    ["mulut", 50.415, 51.057, 13.693, 6.585],
     ["vokal"]
   ];
 
@@ -48,7 +48,7 @@
     M: null   // mulut tertutup: cukup garis senyum
   };
   /* garis tengah W (diukur dari gambar), dan tebal garisnya */
-  var GARIS_W = [[249.0,322.43],[251.7,323.59],[253.8,324.33],[255.5,324.68],[257.0,324.82],[258.5,324.84],[260.0,324.74],[261.5,324.53],[263.0,324.22],[264.5,323.79],[266.0,323.22],[267.5,322.49],[269.0,321.45],[270.5,320.03],[272.0,318.35],[273.5,316.62],[275.0,315.40],[276.5,315.01],[278.0,315.45],[279.5,316.63],[281.0,318.04],[282.5,319.34],[284.0,320.41],[285.5,321.16],[287.0,321.70],[288.5,322.07],[290.0,322.30],[291.5,322.41],[293.0,322.43],[294.5,322.35],[296.0,322.17],[297.5,321.84],[299.1,321.40],[300.7,320.84],[302.5,320.15],[303.1,319.88]], TEBAL = 3.9, CX = 276.5, TUA = "#4C2C1C";
+  var GARIS_W = [[238.0,316.0],[239.5,318.0],[241.0,319.0],[242.5,320.0],[244.0,321.0],[245.5,322.0],[247.0,322.0],[248.5,323.0],[250.0,323.0],[251.5,324.0],[253.0,324.0],[254.5,324.0],[256.0,324.0],[257.5,324.0],[259.0,324.0],[260.5,324.0],[262.0,324.0],[263.5,324.0],[265.0,323.0],[266.5,323.0],[268.0,322.0],[269.5,321.0],[271.0,321.0],[272.5,320.0],[274.0,318.0],[275.5,317.0],[277.0,317.0],[278.5,318.0],[280.0,319.0],[281.5,320.0],[283.0,320.0],[284.5,321.0],[286.0,321.0],[287.5,322.0],[289.0,322.0],[290.5,322.0],[292.0,322.0],[293.5,322.0],[295.0,322.0],[296.5,322.0],[298.0,321.0],[299.5,321.0],[301.0,321.0],[302.5,320.0],[304.0,319.0],[305.5,318.0],[307.0,317.0],[308.5,317.0],[310.0,315.0],[311.5,313.0],[313.0,312.0]], TEBAL = 5.6, CX = 276.0, TUA = "#4C2C1C";
   function yW(x) {
     for (var i = 1; i < GARIS_W.length; i++) {
       if (x <= GARIS_W[i][0]) {
@@ -92,20 +92,20 @@
   /* Bola mata: elips untuk memotong kelopak, dalam satuan kotak mata (piksel gambar asli),
      dan kotak kilau putih (persen terhadap kotak mata). Kilau diam di tempat; saat kelopak turun, kilau tertutup sebagian. */
   var MATA = {
-    "mata-kiri": { w: 40.0, h: 49.5, e: [19.71, 24.7, 20.95, 25.82], kilau: [36.25, 16.16, 35.0, 30.3] },
-    "mata-kanan": { w: 40.0, h: 50.0, e: [19.86, 25.02, 20.82, 25.95], kilau: [32.5, 16.0, 37.5, 31.0] }
+    "mata-kiri": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [33.33, 15.89, 40.23, 33.64] },
+    "mata-kanan": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [32.18, 14.95, 39.08, 33.64] }
   };
   /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
      Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img class="rh-bola" src="' + D + b[0] + '.png?v=7" alt="" draggable="false">' +
-      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=7" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=14" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=14" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
-          '<path d="M-3 -80 H' + (m.w + 3) + ' V-1 Q' + (m.w / 2) + ' 6 -3 -1 Z" fill="#FCF2DC"/>' +
+          '<path d="M-3 -80 H' + (m.w + 3) + ' V-1 Q' + (m.w / 2) + ' 6 -3 -1 Z" fill="#F9ECD2"/>' +
           '<path d="M-3 -1 Q' + (m.w / 2) + ' 6 ' + (m.w + 3) + ' -1" fill="none" stroke="#4C2C1C" stroke-width="2.6" stroke-linecap="round"/>' +
         '</g></g></svg></span>';
   }
@@ -117,7 +117,7 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=7" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=14" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
@@ -133,7 +133,7 @@
   /* Garis waktu vokal tiap rekaman (detik sejak suara mulai), dicocokkan dengan naik-turun suaranya */
   var GARIS = {
     "rubah-halo": [[0.08, "A"], [0.24, "M"], [0.29, "O"], [0.64, "U"], [0.74, null]],
-    "rubah-kenalan": [[0.11, "E"], [0.19, "A"], [0.31, "M"], [0.35, "A"], [0.45, "M"], [0.49, "I"], [0.58, "U"], [0.76, "M"], [0.82, null]],
+    "rubah-kenalan": [[0.0, "M"], [0.06, "O"], [0.24, "A"], [0.36, "O"], [0.42, "E"], [0.54, "A"], [0.6, "M"], [1.02, "O"], [1.08, "M"], [1.2, "A"], [1.44, "O"], [1.5, "A"], [1.56, "O"], [1.68, "M"], [2.04, "O"], [2.22, "A"], [2.34, "O"], [2.4, "A"], [2.46, "O"], [2.52, "A"], [2.58, "O"], [2.64, "M"], [2.7, "O"], [2.76, "A"], [2.82, "O"], [3.12, "M"], [3.3, null]],
     "rubah-event": [[0.02, "A"], [0.27, "O"], [0.46, "M"], [0.54, "I"], [0.61, "M"], [0.7, "U"], [0.85, "M"], [0.91, "E"], [1.02, "E"], [1.12, "M"], [1.22, null]]
   };
   var BAWAAN = [[0, "A"], [0.18, "M"], [0.24, "O"], [0.55, null]];
