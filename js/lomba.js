@@ -183,6 +183,9 @@
       const t = k / 12;
       sepanjang.push([BATU[i][0] + (BATU[i + 1][0] - BATU[i][0]) * t, BATU[i][1] + (BATU[i + 1][1] - BATU[i][1]) * t]);
     }
+    /* sungai di lembah: datang dari kanan, berbelok turun di tengah, jadi jalur batu menyeberanginya dua kali */
+    const SUNGAI = "M1620 690 C1400 700 1200 740 1000 722 C860 710 760 700 690 740 C640 770 620 830 640 910 L700 910 C690 840 700 790 740 770 C800 742 880 760 1000 768 C1200 786 1400 744 1620 736 Z";
+    const diSungai = (x, y) => (x > 640 && y > 670 && y < 800) || (x > 580 && x < 760 && y > 720);
     const jauh = (x, y, min) => sepanjang.every(([bx, by]) => Math.hypot(bx - x, (by - y) * 1.3) > min);
     const jalur = jalurHalus(BATU);
 
@@ -191,7 +194,7 @@
     for (let i = 0; i < 260 && hiasan.length < 70; i++) {
       const x = 40 + r() * 1150, y = 300 + r() * 580;
       if (y < 860 - (x < 760 ? (x * 0.9) : (1500 - x) * 0.9) * 0.62) continue; /* di atas lereng gunung */
-      if (!jauh(x, y, 70)) continue;
+      if (!jauh(x, y, 70) || diSungai(x, y)) continue;
       const k = r();
       hiasan.push({ y, svg: k < 0.45 ? pohon(x, y, 0.55 + (y / 900) * 0.6)
         : k < 0.7 ? semak(x, y, 0.6 + (y / 900) * 0.6)
@@ -199,6 +202,31 @@
         : bunga(x, y, ["#F2A7BF", "#FFD54F", "#B9A3E3", "#fff"][r() * 4 | 0]) });
     }
     hiasan.sort((a, b) => a.y - b.y);
+
+    /* batu pijakan kecil yang rapat di sepanjang jalur, berkelok seperti ular; makin tinggi makin kecil supaya terasa jauh */
+    const titik = [];
+    for (let i = 0; i < BATU.length - 1; i++) {
+      const p0 = BATU[i - 1] || BATU[i], p1 = BATU[i], p2 = BATU[i + 1], p3 = BATU[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      for (let k = 0; k < 60; k++) {
+        const t = k / 60, u = 1 - t;
+        titik.push([u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0], u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1]]);
+      }
+    }
+    const kecil = [];
+    let sisa = 0;
+    for (let i = 1; i < titik.length; i++) {
+      const [x, y] = titik[i], skala = 0.55 + (y / 900) * 0.55;
+      sisa += Math.hypot(x - titik[i - 1][0], y - titik[i - 1][1]);
+      if (sisa < 30 * skala) continue;
+      sisa = 0;
+      if (BATU.some(([bx, by]) => Math.hypot(bx - x, by - y) < 40)) continue;
+      const rx = (17 + r() * 5) * skala, ry = rx * (0.5 + r() * 0.12), miring = (r() - 0.5) * 24, geser = (r() - 0.5) * 8;
+      kecil.push(`<g transform="translate(${x + geser} ${y}) rotate(${miring})"><ellipse cy="${5 * skala}" rx="${rx}" ry="${ry}" fill="#7F776A"/><ellipse rx="${rx}" ry="${ry}" fill="${["#DDD6C7", "#D3CBBA", "#E6E0D3"][r() * 3 | 0]}" stroke="#B9AF9C" stroke-width="1.5"/><ellipse cx="${-rx * 0.3}" cy="${-ry * 0.3}" rx="${rx * 0.35}" ry="${ry * 0.3}" fill="#fff" opacity=".35"/></g>`);
+    }
+
+    /* beberapa pohon di depan jalur, menutupi sebagian batu supaya terasa melewati hutan */
+    const depan = [[566, 650, 0.85], [1000, 630, 0.85], [380, 520, 0.7], [560, 420, 0.6]].map(([x, y, sk]) => pohon(x, y, sk)).join("");
 
     const batu = BATU.slice(1).map(([x, y], i) => {
       const n = i + 1, puncak = n === 11;
@@ -241,13 +269,15 @@
       <path d="M180 330 L214 366 L196 362 L180 374 L162 360 L150 362 Z M1260 330 L1296 358 L1276 356 L1262 368 L1246 356 Z" fill="#fff" opacity=".9"/>
       <path d="M-20 900 L-20 700 C120 640 220 600 320 520 C420 440 520 360 620 300 C660 276 690 250 700 236 C716 250 750 280 800 320 C900 400 1040 520 1180 620 C1320 720 1460 760 1620 780 V900 Z" fill="url(#lbGunung)"/>
       <path d="M-20 900 V830 C200 800 500 830 760 812 C1000 796 1240 830 1620 820 V900 Z" fill="#5FA845"/>
-      <path d="${jalur}" fill="none" stroke="#C9A877" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${jalur}" fill="none" stroke="#E2C99E" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${jalur}" fill="none" stroke="#F3E4C3" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round"/>
+      <path d="${SUNGAI}" fill="#5BA7D6"/>
+      <path d="M1500 714 h40 M1180 744 h50 M880 736 h36 M668 820 v30" stroke="#CFEAF8" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <path d="${jalur}" fill="none" stroke="#6FA552" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>
       ${hiasan.map((h) => h.svg).join("")}
+      ${kecil.join("")}
       ${gambarAlas("tenda", 100, 836, 150, 139 / 220)}
       <g transform="translate(232 836)"><path d="M-14 0 l14 -14 l14 14 Z" fill="#7A4A26"/><path d="M-10 0 l10 -22 l10 22 Z" fill="#F28C28" opacity=".9"/><path d="M-5 0 l5 -12 l5 12 Z" fill="#FFD54F"/></g>
       ${batu}
+      ${depan}
       ${tanda}
       <g><path d="M${px - 150} ${py - 118} Q${px} ${py - 88} ${px + 150} ${py - 118}" fill="none" stroke="#6E3F1C" stroke-width="2"/>${bendera}
         <path d="M${px - 150} ${py - 118} V${py + 4} M${px + 150} ${py - 118} V${py + 4}" stroke="#6E3F1C" stroke-width="5"/></g>
