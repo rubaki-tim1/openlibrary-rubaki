@@ -513,3 +513,14 @@ body { overflow-x: clip; }
 .panggung .cemberut .rh-alis-kiri { animation: none !important; rotate: 14deg; translate: 0 6%; transition: rotate .2s, translate .2s; }
 .panggung .cemberut .rh-alis-kanan { animation: none !important; rotate: -14deg; translate: 0 6%; transition: rotate .2s, translate .2s; }
 @keyframes geleng { 0%, 100% { rotate: 0deg; } 15% { rotate: -4deg; } 35% { rotate: 4deg; } 55% { rotate: -3deg; } 75% { rotate: 2deg; } }
+
+/* ketua dan pimpinan tampil di lapisan paling depan, posisi tetap */
+.ava.ketua { z-index: 3; }
+.ava.ketua img { filter: drop-shadow(0 4px 6px rgba(59, 42, 26, .28)); }
+/* label nama dua baris: nama, lalu peran. Peran yang panjang dikecilkan supaya tetap satu baris */
+.pagar__nama span { font-size: clamp(.68rem, 2.4vw, .85rem); }
+.pagar__nama b { font-size: clamp(.92rem, 3vw, 1.05rem); }
+.ava:hover, .ava.pilih { z-index: 4; }
+/* Rara (pimpinan) paling depan di antara ketua */
+.ava[data-foto="01-zahra"] { z-index: 5; }
+.ava:hover, .ava.pilih { z-index: 6; }

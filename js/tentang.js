@@ -408,6 +408,9 @@ const ORANG = {
   "15-zunita": ["Zunita", "jaringan"], "16-hilyah": ["Hilyah", "jaringan"], "17-afifah": ["Afifah", "jaringan"], "18-saihan": ["Saihan", "jaringan"], "19-febrian": ["Febrian", "jaringan"]
 };
 const FOTO = Object.keys(ORANG);
+/* ketua divisi dan pimpinan berdiri paling depan (posisinya tetap, hanya lapisannya di atas yang lain) */
+const KETUA = new Set(["01-zahra", "05-rahmi", "07-fadzhyra", "12-mughny", "15-zunita"]);
+const PERAN = (f, dv) => dv === "pimpinan" ? "Pimpinan Project" : (KETUA.has(f) ? "Ketua " : "Anggota ") + NAMA_DIVISI[dv];
 const URUT = [2, 9, 15, 6, 12, 1, 17, 4, 10, 0, 13, 7, 16, 3, 11, 18, 5, 14, 8];   /* selang-seling warna hoodie, pimpinan (0) tepat di tengah */
 const IKON = {
   pimpinan: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
@@ -429,7 +432,7 @@ const NAMA_DIVISI = Object.fromEntries(DIVISI.map(([n, k]) => [k, n]));
 const BARIS = [URUT.slice(7, 12), [...URUT.slice(4, 7), ...URUT.slice(12, 15)], [...URUT.slice(0, 4), ...URUT.slice(15)]];
 $("#pagarKepala").innerHTML = BARIS.map((b, r) => `<div class="pagar__baris pagar__baris--${r + 1}">` + b.map((i) => {
   const f = FOTO[i], [nama, dv] = ORANG[f], k = URUT.indexOf(i), turun = k % 2 ? " turun" : "";
-  return `<button type="button" class="ava dv-${dv}${turun}" data-foto="${f}" aria-label="${nama}, ${NAMA_DIVISI[dv]}" style="order:${k};--tunda:${Math.abs(k - 9) * 45}ms"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
+  return `<button type="button" class="ava dv-${dv}${turun}${KETUA.has(f) ? " ketua" : ""}" data-foto="${f}" aria-label="${nama}, ${PERAN(f, dv)}" style="order:${k};--tunda:${Math.abs(k - 9) * 45}ms"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
 }).join("") + `</div>`).join("");
 let jedaNama = 0;
 $("#pagarKepala").addEventListener("click", (e) => {
@@ -438,7 +441,7 @@ $("#pagarKepala").addEventListener("click", (e) => {
   $$(".ava.pilih").forEach((x) => x.classList.remove("pilih"));
   b.classList.add("pilih");
   el.className = `pagar__nama dv-${dv}`;
-  el.innerHTML = `<b>${esc(nama)}</b><span>${esc(NAMA_DIVISI[dv])}</span>`;
+  el.innerHTML = `<b>${esc(nama)}</b><span>${esc(PERAN(b.dataset.foto, dv))}</span>`;
   /* balon muncul di pagar, di bawah badan avatar yang diketuk, tetap di dalam lebar pagar */
   const pagarKotak = $(".pagar").getBoundingClientRect(), r = b.getBoundingClientRect();
   const tengah = r.left + r.width / 2 - pagarKotak.left, separuh = el.offsetWidth / 2;
