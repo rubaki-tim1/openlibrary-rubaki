@@ -15,7 +15,7 @@
    - Kalau ada yang gagal, halaman dibuka dengan cara biasa (muat ulang).
    - Tombol kembali dan maju di browser tetap berfungsi. */
 (function () {
-  var HALAMAN = ["index.html", "koleksi.html", "event.html", "tentang.html", "panduan.html", "kontributor.html"];
+  var HALAMAN = ["index.html", "koleksi.html", "event.html", "tentang.html", "pembuka.html"];
   /* script yang dimuat sekali dan dipakai bersama semua halaman, tidak ikut ditukar */
   var SCRIPT_BERSAMA = ["js/tema.js", "js/musik.js", "data/buku.js", "js/main.js", "js/navigasi.js"];
   var CSS_BERSAMA = ["css/style.css"];

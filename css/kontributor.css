@@ -137,8 +137,7 @@
       right: calc(100% - var(--ava-kiri) - var(--ava-lebar) / 2 - 100px);
       margin-inline: auto;
       bottom: calc(var(--ava-tenggelam) * -1);
-      /* dibatasi supaya kartu yang tinggi karena teks tugas tidak membuat avatar ikut raksasa */
-      height: min(calc(100% - 64px - var(--kartu-min) + var(--ava-tinggi)), calc(var(--ava-tinggi) + 24px));
+      height: calc(100% - 64px - var(--kartu-min) + var(--ava-tinggi));
       width: auto;
       aspect-ratio: 122 / 130;
       object-fit: contain;
@@ -189,16 +188,6 @@
       padding: 3px 12px;
       border-radius: var(--radius-tombol);
     }
-    /* tugas tiap anggota, di bawah nama dan badge */
-    .kontributor .tugas-orang {
-      position: relative;
-      z-index: 3;
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.4;
-      color: var(--ink-soft, #6A4F38);
-    }
-    [data-tema="gelap"] .kontributor .tugas-orang { color: #E6D3BE; }
     @media (min-width: 600px) {
       .kontributor .nama-orang { font-size: 17px; }
     }
@@ -224,36 +213,62 @@
       scale: var(--ava-nongol);
       filter: drop-shadow(0 8px 6px rgba(73, 53, 31, 0.22));
     }
-    /* HP dan layar sentuh: kartu naik sama seperti hover di laptop.
-       Kelas .sentuh dipasang saat jari menyentuh kartu dan dilepas sesaat
-       setelah jari diangkat, atau langsung saat layar mulai digeser. */
-    .kontributor .kartu-orang.sentuh {
-      z-index: 5;
-      transform: translateY(-4px);
-      box-shadow: 0 10px 22px rgba(73, 53, 31, 0.18);
-    }
+    /* Kursor di atas kartu: cuma avatar yang membesar, kartu tetap di tempatnya. */
     @media (hover: hover) and (pointer: fine) {
-      .kontributor .kartu-orang:hover {
-        z-index: 5;
-        transform: translateY(-4px);
-        box-shadow: 0 10px 22px rgba(73, 53, 31, 0.18);
-      }
+      .kontributor .kartu-orang:hover { z-index: 5; }
       .kontributor .kartu-orang:hover .avatar-orang {
         scale: var(--ava-nongol);
         filter: drop-shadow(0 8px 6px rgba(73, 53, 31, 0.22));
       }
     }
-
-    /* ===== Efek pop saat kartu diklik/diketuk =====
-       Memakai properti scale (bukan transform), jadi tidak bentrok dengan
-       naiknya kartu saat hover maupun animasi avatar di dalamnya. */
     .kontributor .kartu-orang { cursor: pointer; }
-    .kontributor .kartu-orang.pop { animation: kartu-pop .4s cubic-bezier(.4, 0, .2, 1); }
-    @keyframes kartu-pop {
-      0%   { scale: 1; }
-      35%  { scale: 1.015; }
-      100% { scale: 1; }
+    .kontributor .kartu-orang:focus-visible { outline: 3px solid var(--focus, #1C4E8F); outline-offset: 3px; }
+
+    /* ===== Laci keterangan =====
+       Ditaruh absolut tepat di bawah kartu, jadi kartu lain tidak bergeser. Tertutup, laci
+       terpotong habis (clip-path) dan tidak bisa diklik. Kartu yang lacinya terbuka naik
+       lapisannya supaya laci menutupi kartu di bawahnya. Teks paling banyak dua baris. */
+    .kontributor .kartu-orang.laci-buka { z-index: 6; }
+    .kontributor .laci-orang {
+      position: absolute;
+      top: calc(100% - 2px);
+      left: 18px;
+      right: 18px;
+      z-index: 1;
+      margin: 0;
+      padding: 9px 14px 11px;
+      border-radius: 0 0 16px 16px;
+      background: var(--laci, #EADCC8);
+      box-shadow: 0 8px 16px rgba(73, 53, 31, 0.16);
+      color: var(--cokelat);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(-8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: clip-path .35s cubic-bezier(.3, .8, .4, 1), transform .35s cubic-bezier(.3, .8, .4, 1), opacity .2s;
     }
+    .kontributor .kartu-orang.laci-buka .laci-orang {
+      clip-path: inset(0 -20px -30px -20px);
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (max-width: 599px) {
+      .kontributor .laci-orang { left: 12px; right: 12px; padding: 8px 12px 10px; }
+    }
+    .kontributor .hd-oranye { --laci: #F6C08A; }
+    .kontributor .hd-hijau  { --laci: #AEDCAB; }
+    .kontributor .hd-kuning { --laci: #F6DE77; }
+    .kontributor .hd-abu    { --laci: #CDCDD6; }
+    .kontributor .hd-biru   { --laci: #A3D3EE; }
 
     /* ===== Mode gelap ===== */
     [data-tema="gelap"] .kontributor .kartu-orang { color: #F5E8D8; }
@@ -262,10 +277,15 @@
     [data-tema="gelap"] .kontributor .hd-kuning { background: #463C17; }
     [data-tema="gelap"] .kontributor .hd-abu    { background: #34333B; }
     [data-tema="gelap"] .kontributor .hd-biru   { background: #1F3A52; }
+    [data-tema="gelap"] .kontributor .hd-oranye { --laci: #5E4029; }
+    [data-tema="gelap"] .kontributor .hd-hijau  { --laci: #31502F; }
+    [data-tema="gelap"] .kontributor .hd-kuning { --laci: #5A4E1E; }
+    [data-tema="gelap"] .kontributor .hd-abu    { --laci: #44434D; }
+    [data-tema="gelap"] .kontributor .hd-biru   { --laci: #284A68; }
+    [data-tema="gelap"] .kontributor .laci-orang { color: #F5E8D8; }
     [data-tema="gelap"] .kontributor .ikon-besar { opacity: 0.16; }
     [data-tema="gelap"] .kontributor .avatar-orang { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
     [data-tema="gelap"] .kontributor .kartu-orang.nongol .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
-    [data-tema="gelap"] .kontributor .kartu-orang.sentuh { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
     @media (hover: hover) and (pointer: fine) {
       [data-tema="gelap"] .kontributor .kartu-orang:hover { box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
       [data-tema="gelap"] .kontributor .kartu-orang:hover .avatar-orang { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
@@ -275,13 +295,11 @@
        Tidak melayang, tidak nongol, tidak miring, kartu tidak naik. */
     @media (prefers-reduced-motion: reduce) {
       .kontributor .kartu-orang,
-      .kontributor .kartu-orang.pop,
+      .kontributor .laci-orang,
       .kontributor .avatar-orang {
         animation: none;
         transition: none;
       }
-      .kontributor .kartu-orang:hover,
-      .kontributor .kartu-orang.sentuh,
       .kontributor .kartu-orang.nongol { transform: none; }
       .kontributor .kartu-orang:hover .avatar-orang,
       .kontributor .kartu-orang.nongol .avatar-orang {

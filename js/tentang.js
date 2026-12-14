@@ -58,12 +58,24 @@ const pengamatAngka = new IntersectionObserver((entri) => entri.forEach((e) => {
 
 /* ---------- gulir: parallax pembuka, bilah baca, jalan cerita ---------- */
 const jalan = $("#jalan"), jalanIsi = $("#jalanIsi"), jalanFox = $("#jalanFox");
-const pengukur = document.createElementNS("http://www.w3.org/2000/svg", "path");
-pengukur.setAttribute("d", jalanIsi.getAttribute("d"));
-const svgUkur = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-svgUkur.setAttribute("width", "0"); svgUkur.setAttribute("height", "0"); svgUkur.style.position = "absolute";
-svgUkur.appendChild(pengukur); jalan.appendChild(svgUkur);
-const panjangJalan = pengukur.getTotalLength();
+/* Jalan cerita digambar ulang dalam ukuran piksel layar setiap ukurannya berubah (viewBox = ukuran kotak),
+   jadi panjang garis oranye dan posisi rubah dihitung dari jalur yang sama persis. Dulu SVG ditarik
+   tidak proporsional dan garisnya memakai non-scaling-stroke, sehingga rubah dan ujung garis tidak pas. */
+const svgJalan = $(".jalan__garis"), jalanJejak = $(".jalan__jejak");
+const dAsli = jalanIsi.getAttribute("d");
+svgJalan.removeAttribute("preserveAspectRatio");
+[jalanIsi, jalanJejak].forEach((el) => el.removeAttribute("pathLength"));
+let ukuranJalan = "", panjangJalan = 0;
+function ukurJalan(w, h) {
+  if (ukuranJalan === w + "x" + h || !w || !h) return;
+  ukuranJalan = w + "x" + h;
+  let i = 0;
+  const d = dAsli.replace(/-?\d+(\.\d+)?/g, (n) => (i++ % 2 === 0 ? (n / 100) * w : (n / 300) * h).toFixed(1));
+  svgJalan.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  jalanIsi.setAttribute("d", d); jalanJejak.setAttribute("d", d);
+  panjangJalan = jalanIsi.getTotalLength();
+  jalanIsi.style.strokeDasharray = `${panjangJalan} ${panjangJalan}`;
+}
 let jadwal = false;
 function aturGulir() {
   jadwal = false;
@@ -74,11 +86,11 @@ function aturGulir() {
   /* jalan setapak tergambar mengikuti gulir; rubah kecil berjalan di ujungnya, di jalur tengah antara kartu */
   const r = jalan.getBoundingClientRect();
   const p = bolehGerak() ? Math.max(0, Math.min(1, (tinggi * 0.62 - r.top) / r.height)) : 1;
-  jalan.style.setProperty("--p", p.toFixed(4));
-  const garis = $(".jalan__garis").getBoundingClientRect();
-  const titik = pengukur.getPointAtLength(panjangJalan * p);
-  const fx = (titik.x / 100) * garis.width, fy = (titik.y / 300) * garis.height;
-  jalanFox.style.transform = `translate(${fx}px, ${fy}px)`;
+  const garis = svgJalan.getBoundingClientRect();
+  ukurJalan(Math.round(garis.width), Math.round(garis.height));
+  jalanIsi.style.strokeDashoffset = (panjangJalan * (1 - p)).toFixed(1);
+  const titik = jalanIsi.getPointAtLength(panjangJalan * p);
+  jalanFox.style.transform = `translate(${titik.x}px, ${titik.y}px)`;
   jalanFox.style.opacity = bolehGerak() && p > 0 && p < 1 ? 1 : 0;
 }
 addEventListener("scroll", () => { if (!jadwal) { jadwal = true; requestAnimationFrame(aturGulir); } }, { passive: true });

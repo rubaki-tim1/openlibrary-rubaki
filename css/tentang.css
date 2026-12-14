@@ -90,9 +90,10 @@ body { overflow-x: clip; }
 [data-tema="gelap"] .cerita { background: #241B15; }
 .jalan { position: relative; margin-top: 36px; }
 .jalan__garis { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
-.jalan__jejak, .jalan__isi { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.jalan__jejak { stroke: var(--sand-line); stroke-width: 6; stroke-dasharray: .012 .02; }
-.jalan__isi { stroke: var(--orange); stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+.jalan__jejak, .jalan__isi { fill: none; stroke-linecap: round; }
+/* jejak putus-putus dalam piksel layar; panjang dan offset garis oranye diatur js/tentang.js */
+.jalan__jejak { stroke: var(--sand-line); stroke-width: 6; stroke-dasharray: 2 13; }
+.jalan__isi { stroke: var(--orange); stroke-width: 6; }
 .jalan__titik { position: relative; list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(60px, 9vw, 110px); }
 .titik { display: flex; gap: 16px; align-items: flex-start; width: min(46%, 470px); padding: 22px; border-radius: var(--r-lg); background: var(--paper); border: 2px solid var(--sand-line); box-shadow: 0 10px 24px rgba(80,50,20,.08); }
 .titik--kiri { justify-self: start; }
@@ -512,17 +513,3 @@ body { overflow-x: clip; }
 .panggung .cemberut .rh-alis-kiri { animation: none !important; rotate: 14deg; translate: 0 6%; transition: rotate .2s, translate .2s; }
 .panggung .cemberut .rh-alis-kanan { animation: none !important; rotate: -14deg; translate: 0 6%; transition: rotate .2s, translate .2s; }
 @keyframes geleng { 0%, 100% { rotate: 0deg; } 15% { rotate: -4deg; } 35% { rotate: 4deg; } 55% { rotate: -3deg; } 75% { rotate: 2deg; } }
-
-/* Tombol masuk ke Beranda. Tentang dibuka pertama kali sebagai pengantar, jadi jalan masuknya selalu terlihat. */
-.masuk-web {
-  position: fixed; left: 0; right: 0; bottom: 24px; z-index: 55;
-  width: max-content; margin-inline: auto;
-  box-shadow: 0 4px 0 #8A3E06, 0 10px 24px rgba(80, 40, 10, .25);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .masuk-web { animation: masuk-muncul .5s ease .8s both; }
-}
-@keyframes masuk-muncul { from { opacity: 0; transform: translateY(16px); } }
-@media (max-width: 760px) {
-  .masuk-web { bottom: calc(88px + env(safe-area-inset-bottom)); }
-}
