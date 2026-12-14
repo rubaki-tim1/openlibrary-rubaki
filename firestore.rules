@@ -1,5 +1,6 @@
 rules_version = '2';
-// Aturan keamanan Firestore untuk lomba naik bukit RUBAKI.
+// Aturan keamanan Firestore RUBAKI. Lomba Puncak, lomba kuis (kuis.html) dan papan peringkat main sendiri
+// semuanya memakai koleksi sesi (lihat js/kuis-server.js), jadi aturan ini sudah cukup untuk semuanya.
 // Tempel isi file ini di Firebase Console → Firestore Database → Rules → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -38,50 +39,6 @@ service cloud.firestore {
           && request.resource.data.skor >= 0 && request.resource.data.skor <= 200;
         allow delete: if masuk() && (request.auth.uid == uid || sesiIni().host == request.auth.uid);
       }
-    }
-
-    // Lomba kuis live (kuis.html): layar depan menulis status soal, pemain cuma menulis jawabannya sendiri.
-    match /kuis/{kode} {
-      allow read: if true;
-      allow create: if masuk()
-        && kode.size() >= 4 && kode.size() <= 12
-        && request.resource.data.host == request.auth.uid
-        && request.resource.data.status == 'lobi';
-      allow update: if masuk() && resource.data.host == request.auth.uid
-        && request.resource.data.host == resource.data.host
-        && request.resource.data.status in ['lobi', 'soal', 'hasil', 'selesai'];
-
-      match /pemain/{uid} {
-        function kuisIni() { return get(/databases/$(database)/documents/kuis/$(kode)).data; }
-
-        allow read: if true;
-        allow create: if masuk() && request.auth.uid == uid
-          && kuisIni().status != 'selesai'
-          && request.resource.data.nama is string
-          && request.resource.data.nama.size() >= 2 && request.resource.data.nama.size() <= 16
-          && request.resource.data.skor == 0 && request.resource.data.benar == 0
-          && request.resource.data.nomor == -1;
-        allow update: if masuk() && request.auth.uid == uid
-          && request.resource.data.nama == resource.data.nama
-          && request.resource.data.nomor is int
-          && request.resource.data.nomor > resource.data.nomor
-          && request.resource.data.nomor == kuisIni().nomor
-          && request.resource.data.skor >= resource.data.skor
-          && request.resource.data.skor <= resource.data.skor + 1000
-          && request.resource.data.benar <= resource.data.benar + 1
-          && request.resource.data.jawab is string && request.resource.data.jawab.size() <= 20;
-        allow delete: if masuk() && (request.auth.uid == uid || kuisIni().host == request.auth.uid);
-      }
-    }
-      // Papan peringkat Main Sendiri (permainan.html): satu dokumen per orang, hanya pemiliknya yang menulis.
-    match /papan/{game}/skor/{uid} {
-      allow read: if true;
-      allow create, update: if masuk() && request.auth.uid == uid
-        && game in ['puncak', 'tebak-ekor', 'kuis-kilat', 'benar-salah', 'susun-cerita', 'siapa-bilang', 'kata-hilang', 'tebak-sampul', 'eja', 'hari', 'beda', 'labirin', 'pasang']
-        && request.resource.data.nama is string
-        && request.resource.data.nama.size() >= 2 && request.resource.data.nama.size() <= 16
-        && request.resource.data.skor is int
-        && request.resource.data.skor >= 0 && request.resource.data.skor <= 5000;
     }
   }
 }

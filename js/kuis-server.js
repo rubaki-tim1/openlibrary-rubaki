@@ -2,10 +2,10 @@
    RUBAKI · js/kuis-server.js
    Penghubung lomba kuis live (kuis.html) dan daftar lomba yang sedang dibuka (arena.html) ke Firestore.
 
-   Data
-     papan/{game}/skor/{uid}   { nama, skor, waktu }  papan peringkat main sendiri, skor terbaik per orang
-     kuis/{kode}               { host, paket, status: lobi|soal|hasil|selesai, nomor, mulai, dibuat }
-     kuis/{kode}/pemain/{uid}  { nama, warna, skor, benar, nomor, jawab, masuk }
+   Data (di Firestore menumpang koleksi "sesi", lihat catatan di bawah)
+     kuis    { host, jenis: "kuis", paket, status: lobi|soal|hasil|selesai, nomor, mulai, dibuat }
+     pemain  { nama, warna, skor, benar, nomor, jawab, masuk }
+     papan   papan peringkat main sendiri, skor terbaik per orang
    Pemain cuma bisa menulis dokumennya sendiri. Login tamu Firebase, tanpa layar login.
    ========================================================= */
 (function () {
@@ -20,37 +20,66 @@
   });
 
   let db = null, uid = null, siapJanji = null;
+  /* kuis.html?...&tamu=baru: setiap tab jadi pemain baru (login tamu tidak disimpan). Hanya untuk uji coba. */
+  const tamuBaru = new URLSearchParams(location.search).get("tamu") === "baru";
   function siap() {
     if (siapJanji) return siapJanji;
     siapJanji = (async () => {
       for (const src of FIREBASE_JS) if (!window.firebase || !firebase.firestore) await muatSkrip(src);
       const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.RUBAKI_FIREBASE);
       db = app.firestore();
+      if (tamuBaru) await app.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
       const k = await app.auth().signInAnonymously();
       uid = k.user.uid;
       return uid;
     })();
+    siapJanji.catch(() => { siapJanji = null; });
     return siapJanji;
   }
-  const ref = (kode) => db.collection("kuis").doc(kode);
+  /* Semua data menumpang di koleksi "sesi" milik lomba Puncak, supaya cukup memakai aturan Firestore
+     yang sudah terpasang. Aturan itu hanya mengenal status lobi, main, selesai dan membatasi skor pemain
+     sampai 200, jadi:
+       sesi/{kode}        jenis "kuis", status lobi|main|selesai, fase soal|hasil (dipakai saat main)
+       pemain             skor tetap 0, poin lomba disimpan di "poin"; langkah 0 dan total 20 hanya pemenuh aturan
+       papan peringkat    sesi/PP<NAMAGAME> jenis "papan", tiap pemain satu dokumen dengan poin terbaiknya */
+  const ref = (kode) => db.collection("sesi").doc(kode);
   const waktu = () => firebase.firestore.FieldValue.serverTimestamp();
   const ms = (t) => (t && t.toMillis ? t.toMillis() : t || null);
+  const keSesi = (d) => {
+    const x = d.data();
+    return { ...x, status: x.status === "main" ? (x.fase || "soal") : x.status, dibuat: ms(x.dibuat) };
+  };
+  const kePemain = (d) => { const x = d.data(); return { uid: d.id, ...x, skor: x.poin || 0 }; };
+  const isiPemain = (nama, warna) => ({ nama, warna, langkah: 0, total: 20, skor: 0, aksesori: [], poin: 0, benar: 0, nomor: -1, jawab: "", masuk: waktu() });
 
-  /* Papan peringkat main sendiri: papan/{game}/skor/{uid} { nama, skor, waktu }. Satu baris per orang,
-     yang disimpan hanya skor terbaiknya. */
-  const papanRef = (game) => db.collection("papan").doc(game).collection("skor");
+  /* Papan peringkat main sendiri */
+  const kodePapan = (game) => ("PP" + game.replace(/[^a-z]/gi, "").toUpperCase()).slice(0, 12);
+  async function siapkanPapan(game) {
+    const r = ref(kodePapan(game));
+    const d = await r.get();
+    if (!d.exists) { try { await r.set({ host: uid, status: "lobi", jenis: "papan", game, dibuat: waktu() }); } catch { /* sudah dibuat orang lain */ } }
+    return r;
+  }
   async function kirimSkor(game, nama, skor) {
     await siap();
-    const r = papanRef(game).doc(uid);
+    const r = (await siapkanPapan(game)).collection("pemain").doc(uid);
     const lama = await r.get();
-    if (lama.exists && (lama.data().skor || 0) >= skor) { if (lama.data().nama !== nama) await r.update({ nama }); return lama.data().skor; }
-    await r.set({ nama, skor, waktu: waktu() });
+    if (lama.exists) {
+      const p = lama.data();
+      if ((p.poin || 0) >= skor && p.nama === nama) return p.poin;
+      const terbaik = Math.max(p.poin || 0, skor);
+      if (p.nama === nama) { await r.update({ poin: terbaik, waktu: waktu() }); return terbaik; }
+      await r.delete(); /* ganti nama: aturan tidak mengizinkan nama diubah, jadi dibuat ulang */
+      await r.set({ ...isiPemain(nama, "oranye"), poin: terbaik });
+      return terbaik;
+    }
+    await r.set({ ...isiPemain(nama, "oranye"), poin: skor });
     return skor;
   }
   async function ambilPapan(game, n = 10) {
     await siap();
-    const q = await papanRef(game).orderBy("skor", "desc").limit(n).get();
-    return q.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    const q = await ref(kodePapan(game)).collection("pemain").orderBy("poin", "desc").limit(n).get();
+    return q.docs.map((d) => ({ uid: d.id, nama: d.data().nama, skor: d.data().poin || 0 }));
   }
 
   window.KuisServer = {
@@ -59,45 +88,46 @@
     get uid() { return uid; },
     async buka(kode, paket) {
       await siap();
-      await ref(kode).set({ host: uid, paket, status: "lobi", nomor: -1, mulai: null, dibuat: waktu() });
+      await ref(kode).set({ host: uid, jenis: "kuis", paket, status: "lobi", fase: "", nomor: -1, mulai: null, dibuat: waktu() });
     },
     async ambil(kode) {
       await siap();
       const d = await ref(kode).get();
-      return d.exists ? { ...d.data(), dibuat: ms(d.data().dibuat) } : null;
+      return d.exists && d.data().jenis === "kuis" ? keSesi(d) : null;
     },
     async ubah(kode, data) {
       await siap();
-      await ref(kode).update(data);
+      const isi = { ...data };
+      if (isi.status === "soal" || isi.status === "hasil") { isi.fase = isi.status; isi.status = "main"; }
+      await ref(kode).update(isi);
     },
     pantau(kode, f) {
-      return ref(kode).onSnapshot((d) => d.exists && f({ ...d.data(), dibuat: ms(d.data().dibuat) }));
+      return ref(kode).onSnapshot((d) => d.exists && f(keSesi(d)));
     },
     pantauPemain(kode, f) {
-      return ref(kode).collection("pemain").onSnapshot((q) => f(q.docs.map((d) => ({ uid: d.id, ...d.data() }))));
+      return ref(kode).collection("pemain").onSnapshot((q) => f(q.docs.map(kePemain)));
     },
     async gabung(kode, nama, warna) {
       await siap();
       const r = ref(kode).collection("pemain").doc(uid);
       const ada = await r.get();
-      if (ada.exists) return ada.data();
-      const data = { nama, warna, skor: 0, benar: 0, nomor: -1, jawab: "", masuk: waktu() };
-      await r.set(data);
-      return data;
+      if (ada.exists) return kePemain(ada);
+      await r.set(isiPemain(nama, warna));
+      return kePemain(await r.get());
     },
     async aku(kode) {
       await siap();
       const d = await ref(kode).collection("pemain").doc(uid).get();
-      return d.exists ? d.data() : null;
+      return d.exists ? kePemain(d) : null;
     },
     pantauAku(kode, f) {
-      return ref(kode).collection("pemain").doc(uid).onSnapshot((d) => d.exists && f(d.data()));
+      return ref(kode).collection("pemain").doc(uid).onSnapshot((d) => d.exists && f(kePemain(d)));
     },
     async jawab(kode, nomor, jawab, tambahSkor, benar) {
       await siap();
       await ref(kode).collection("pemain").doc(uid).update({
         nomor, jawab: String(jawab),
-        skor: firebase.firestore.FieldValue.increment(tambahSkor),
+        poin: firebase.firestore.FieldValue.increment(tambahSkor),
         benar: firebase.firestore.FieldValue.increment(benar ? 1 : 0)
       });
     },
@@ -105,13 +135,10 @@
     async yangDibuka() {
       await siap();
       const batas = Date.now() - 6 * 3600 * 1000;
-      const [k, s] = await Promise.all([
-        db.collection("kuis").where("status", "in", ["lobi", "soal", "hasil"]).get(),
-        db.collection("sesi").where("status", "in", ["lobi", "main"]).get()
-      ]);
-      const ambil = (q, jenis) => q.docs.map((d) => ({ kode: d.id, jenis, ...d.data(), dibuat: ms(d.data().dibuat) }))
-        .filter((x) => (x.dibuat || 0) > batas);
-      return [...ambil(k, "kuis"), ...ambil(s, "puncak")].sort((a, b) => b.dibuat - a.dibuat);
+      const q = await db.collection("sesi").where("status", "in", ["lobi", "main"]).get();
+      return q.docs.map((d) => ({ kode: d.id, ...keSesi(d), jenis: d.data().jenis === "kuis" ? "kuis" : d.data().jenis || "puncak" }))
+        .filter((x) => x.jenis !== "papan" && (x.dibuat || 0) > batas)
+        .sort((a, b) => b.dibuat - a.dibuat);
     }
   };
   /* Mode uji lokal (kuis.html?...&server=lokal): beberapa tab di satu browser, tanpa internet. */
