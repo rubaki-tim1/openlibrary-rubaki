@@ -78,7 +78,7 @@
 .arena-k__terbaik { margin: 0; font: 700 .95rem var(--font-head); color: var(--orange-deep); }
 .arena-k__kaki { display: flex; flex-direction: column; gap: 6px; }
 /* Papan peringkat cukup jadi tautan teks, supaya tiap kartu hanya punya satu tombol utama */
-.arena-k__tombol--kecil.btn { min-height: 40px; padding: 0; background: none; border: 0; box-shadow: none; color: var(--blue-deep); font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+.arena-k__tombol--kecil.btn { min-height: 42px; font-size: .95rem; gap: 8px; }
 
 .arena-host { background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-lg); padding: 20px 22px; }
 .arena-pilih { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }

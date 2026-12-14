@@ -87,13 +87,17 @@
     li.append(gbr, badan);
     return li;
   }
-  const tautan = (teks, href, kelas) => { const a = el("a", "btn " + kelas, teks); a.href = href; return a; };
+  const tautan = (teks, href, kelas, ikon) => {
+    const a = el("a", "btn " + kelas); a.href = href;
+    if (ikon) a.innerHTML = `<svg aria-hidden="true" width="18" height="18"><use href="${ikon}"/></svg>`;
+    a.append(document.createTextNode(teks)); return a;
+  };
 
   /* ---------- Main Sendiri ---------- */
   [PUNCAK, ...KUIS, ...GAME].forEach((x) => {
     const href = x.id === "puncak" ? "detail.html?id=aku-sayang-ibu&lomba=SOLO" : `permainan.html?game=${x.id}`;
     const aksi = [tautan("Main", href, "btn--primary arena-k__tombol")];
-    if (x.id !== "dandan") aksi.push(tautan("Papan peringkat", `permainan.html?game=${x.id === "puncak" ? "puncak" : x.id}&papan=1`, "btn--ghost arena-k__tombol arena-k__tombol--kecil"));
+    if (x.id !== "dandan") aksi.push(tautan("Papan peringkat", `permainan.html?game=${x.id === "puncak" ? "puncak" : x.id}&papan=1`, "btn--ghost arena-k__tombol arena-k__tombol--kecil", "#i-star"));
     $("#daftarSendiri").append(kartu(x, aksi));
   });
 

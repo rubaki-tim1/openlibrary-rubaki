@@ -4,26 +4,23 @@
 /* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
 (function () {
 document.addEventListener("DOMContentLoaded", function () {
-  /* Rak Lencanaku: lencana yang sudah didapat dari event bermisi (lihat js/event-hbn.js) */
+  /* Rak Lencanaku: tujuh lencana pertama dari data/lencana.js. Yang belum didapat tampil abu-abu,
+     lalu satu lingkaran titik-titik "Lencana lainnya" membuka halaman lencana.html. */
   var rak = document.getElementById("evRak");
-  if (rak) {
-    var LENCANA = [{ id: "sahabat-buku", nama: "Sahabat Buku", event: "Pekan Hari Buku Nasional", ikon: "#i-book", tautan: "event-hbn.html" }];
-    /* lencana event berikutnya: belum bisa didapat, tampil sebagai lingkaran titik-titik */
-    var RAHASIA = ["Anak Hebat", "Pembaca Dunia", "Penjelajah Rak", "Pemuda Pembaca", "Gemar Membaca", "Pendongeng Cilik", "Ruba Petualang"];
+  if (rak && typeof LENCANA !== "undefined") {
     var punya = [];
     try { punya = JSON.parse(localStorage.getItem("rubaki-lencana")) || []; } catch (e) { /* kosong */ }
-    LENCANA.forEach(function (l) {
+    LENCANA.slice(0, 7).forEach(function (l) {
       var dapat = punya.indexOf(l.id) >= 0;
       var li = document.createElement("li");
-      li.innerHTML = '<a href="' + l.tautan + '" class="lencana' + (dapat ? " is-dapat" : "") + '" aria-label="' + l.nama + (dapat ? ", sudah didapat" : ", belum didapat") + '"><svg aria-hidden="true"><use href="' + l.ikon + '"/></svg></a><span>' + l.nama + '</span><small>' + (dapat ? "Didapat" : "Belum") + "</small>";
+      var tujuan = l.tautan || "lencana.html#" + l.id;
+      li.innerHTML = '<a href="' + tujuan + '" class="lencana' + (dapat ? " is-dapat" : "") + '" aria-label="' + l.nama + (dapat ? ", sudah didapat" : ", belum didapat") + '"><svg aria-hidden="true"><use href="' + l.ikon + '"/></svg></a><span>' + l.nama + '</span><small>' + (dapat ? "Didapat" : l.tautan ? "Bisa didapat" : "Belum") + "</small>";
       rak.appendChild(li);
     });
-    RAHASIA.forEach(function (nama) {
-      var li = document.createElement("li");
-      li.className = "ev-rak__rahasia";
-      li.innerHTML = '<span class="lencana lencana--rahasia" aria-hidden="true"></span><span>' + nama + "</span><small>Segera hadir</small>";
-      rak.appendChild(li);
-    });
+    var lain = document.createElement("li");
+    lain.className = "ev-rak__lain";
+    lain.innerHTML = '<a href="lencana.html" class="lencana lencana--rahasia" aria-label="Lihat semua lencana"><span aria-hidden="true">+' + Math.max(0, LENCANA.length - 7) + '</span></a><span>Lencana lainnya</span><small>Lihat semua</small>';
+    rak.appendChild(lain);
   }
   var wadah = document.getElementById("daftarEvent");
   if (!wadah) return;
