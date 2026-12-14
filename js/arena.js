@@ -30,6 +30,7 @@
   function kartu(item, aksi) {
     const li = el("li", "arena-k");
     const gbr = el("div", "arena-k__gambar"); const img = el("img"); img.src = item.ikon; img.alt = ""; img.loading = "lazy"; gbr.append(img);
+    if (item.id === "tebak-ekor") img.classList.add("arena-k__rahasia"); /* jawabannya ekor, jadi ikonnya disamarkan */
     const badan = el("div", "arena-k__badan");
     if (item.jenis) badan.append(el("span", "chip arena-k__chip", item.jenis));
     badan.append(el("h3", "arena-k__judul", item.judul), el("p", "arena-k__isi", item.ringkas));
@@ -136,4 +137,37 @@
   }
   segarkan();
   setInterval(() => { if (!document.hidden) segarkan(); }, 20000);
+})();
+
+/* ---------- Main Sendiri terkunci sampai event Peluncuran RUBAKI selesai; host (sudah isi PIN) tetap bisa mencoba ---------- */
+(function () {
+  const BUKA = new Date("2026-12-15T12:00:00+07:00");
+  const terkunci = () => Date.now() < BUKA.getTime() && !(window.KunciHost && KunciHost.sudah());
+  function terapkan() {
+    const kunci = terkunci();
+    document.getElementById("panelSendiri").classList.toggle("is-terkunci", kunci);
+    let info = document.getElementById("infoKunci");
+    if (kunci && !info) {
+      info = document.createElement("p"); info.id = "infoKunci"; info.className = "arena-kunci";
+      info.textContent = "Permainan dibuka setelah event Peluncuran RUBAKI, Selasa 15 Desember pukul 12.00. Ikuti dulu lombanya di layar depan, ya!";
+      document.getElementById("daftarSendiri").before(info);
+    } else if (!kunci && info) info.remove();
+    document.querySelectorAll("#daftarSendiri a.btn").forEach((a) => {
+      if (kunci) { a.dataset.href = a.dataset.href || a.getAttribute("href"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
+      else if (a.dataset.href) { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); }
+    });
+  }
+  terapkan();
+
+  /* Main Bareng: tombol host, PIN, lalu pilihan permainan */
+  function bukaHost() {
+    document.getElementById("hostKunci").hidden = true;
+    document.getElementById("hostPilih").hidden = false;
+    document.getElementById("hostPuncak").hidden = false;
+    terapkan();
+  }
+  if (window.KunciHost && KunciHost.sudah()) bukaHost();
+  document.getElementById("masukHost").addEventListener("click", () => {
+    KunciHost.minta().then(bukaHost);
+  });
 })();

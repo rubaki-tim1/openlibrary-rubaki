@@ -108,3 +108,27 @@
   .arena-pilih { grid-template-columns: 1fr; }
   .arena-host { padding: 16px; }
 }
+
+/* ikon Tebak Ekor disamarkan, karena tebakannya justru ekor itu */
+.arena-k__rahasia { filter: blur(7px) saturate(.6); }
+.arena-pilih img.arena-k__rahasia { filter: blur(4px); }
+
+/* Main Sendiri terkunci sebelum event */
+.arena-kunci { margin: 0 0 12px; padding: 12px 16px; border-radius: var(--r-md); background: var(--orange-soft); color: #7A3606; font-weight: 700; }
+.is-terkunci .arena-k { opacity: .6; filter: grayscale(.5); }
+.is-terkunci .arena-k a.btn { pointer-events: none; }
+[data-tema="gelap"] .arena-kunci { background: #4A2E12; color: #FFD9B0; }
+
+/* pilihan permainan host berbentuk kartu seperti Main Sendiri */
+.arena-pilih { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important; }
+.arena-pilih label { flex-direction: column; align-items: stretch; text-align: center; padding: 0; overflow: hidden; position: relative; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.arena-pilih label:hover { transform: translateY(-3px); }
+.arena-pilih img { width: 100%; height: 110px; object-fit: contain; padding: 10px; background: linear-gradient(#CFEAFB, #E9F6E0); }
+.arena-pilih__teks { padding: 8px 10px 12px; align-items: center; }
+.arena-pilih__no { position: absolute; top: 8px; left: 8px; background: var(--paper); }
+.arena-host--kunci { text-align: left; }
+.arena-host--kunci .btn { margin-top: 12px; gap: 8px; }
+.arena-panel { animation: arena-masuk .35s ease both; }
+@keyframes arena-masuk { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .arena-panel { animation: none; } .arena-pilih label:hover { transform: none; } }
+@media (max-width: 599px) { .arena-pilih { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .arena-pilih img { height: 90px; } }
