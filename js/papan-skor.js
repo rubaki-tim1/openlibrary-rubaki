@@ -34,6 +34,7 @@
     const terbaik = simpan.ambil("terbaik-" + game, 0);
     if (skor > terbaik) simpan.taruh("terbaik-" + game, skor);
     wadah.append(el("h2", "papan__judul", "Papan peringkat"));
+    wadah.append(el("p", "papan__catatan", "Papan ini untuk main sendiri dan seru-seruan. Hadiah hanya untuk juara Main Bareng di event."));
     if (skor > 0) {
       wadah.append(el("p", "papan__skormu", `Skormu ${skor}` + (skor > terbaik && terbaik ? ", rekor baru!" : terbaik ? ` · terbaikmu ${Math.max(skor, terbaik)}` : "")));
       const form = el("form", "papan__form");

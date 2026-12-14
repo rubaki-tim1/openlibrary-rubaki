@@ -124,3 +124,6 @@ button.k-pil:active { transform: scale(.98); }
 @media (prefers-reduced-motion: no-preference) {
   .kd__ruba-parade img { animation: lp-lompat 1.8s ease-in-out var(--tunda, 0s) infinite; }
 }
+
+/* penanda bahwa podium event inilah yang menentukan hadiah, beda dengan papan peringkat main sendiri */
+.kd__hadiah { margin: 0; background: #E6A817; color: #3A2A0A; font: 700 2.2vmin var(--font-head); padding: .6vmin 2.4vmin; border-radius: 999px; }

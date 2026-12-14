@@ -173,3 +173,4 @@
 .papan__nama { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .papan__skor { color: var(--orange-deep); }
 .papan__kosong { text-align: center; color: var(--ink-soft); padding: 8px; }
+.papan__catatan { margin: 0 0 8px; text-align: center; font-size: .92rem; color: var(--ink-soft); }
