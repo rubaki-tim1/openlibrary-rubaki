@@ -506,3 +506,9 @@ body { overflow-x: clip; }
   .langkah-nav { justify-content: center; }
   .maskot[data-gulir="c"] .langkah-daftar { padding-bottom: 24px; }
 }
+
+/* Ruba cemberut saat huruf diketuk tidak berurutan: kepala menggeleng, alis turun ke tengah */
+.gerak .panggung .cemberut .rh-kanvas { animation: geleng .9s ease-in-out; }
+.panggung .cemberut .rh-alis-kiri { animation: none !important; rotate: 14deg; translate: 0 6%; transition: rotate .2s, translate .2s; }
+.panggung .cemberut .rh-alis-kanan { animation: none !important; rotate: -14deg; translate: 0 6%; transition: rotate .2s, translate .2s; }
+@keyframes geleng { 0%, 100% { rotate: 0deg; } 15% { rotate: -4deg; } 35% { rotate: 4deg; } 55% { rotate: -3deg; } 75% { rotate: 2deg; } }
