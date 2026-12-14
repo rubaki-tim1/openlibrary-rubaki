@@ -51,7 +51,8 @@ document.addEventListener("DOMContentLoaded", function () {
   /* event sekali jalan yang tanggalnya sudah lewat tidak ditampilkan lagi */
   EVENT = EVENT.filter(function (ev) { return !ev.tahun || berikutnya(ev) >= hariIni; });
   var terdekat = EVENT.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b); })[0];
-  var urutKalender = EVENT.slice().sort(function (a, b) { return a.bulan - b.bulan || a.hari - b.hari; });
+  /* urut dari yang paling dekat, supaya event yang sebentar lagi (misalnya lomba saat demo) ada di paling atas */
+  var urutKalender = EVENT.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b) || (b.tautan ? 1 : 0) - (a.tautan ? 1 : 0); });
 
   urutKalender.forEach(function (ev) {
     var li = el("li", "event-card" + (ev === terdekat ? " event-card--dekat" : ""));
