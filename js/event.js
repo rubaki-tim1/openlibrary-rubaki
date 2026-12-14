@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var pesan = document.createElement("li");
     pesan.className = "event-kosong";
     pesan.innerHTML = dataAda
-      ? '<p class="event-kosong__judul">Belum ada event baru.</p><p class="event-kosong__teks">Rubah sedang menyiapkan hari-hari seru berikutnya. Mampir lagi nanti, ya!</p>'
+      ? '<p class="event-kosong__judul">Belum ada event baru.</p><p class="event-kosong__teks">Ruba sedang menyiapkan hari-hari seru berikutnya. Mampir lagi nanti, ya!</p>'
       : '<p class="event-kosong__judul">Daftar event belum bisa dimuat.</p><p class="event-kosong__teks">Coba muat ulang halaman ini.</p>';
     wadah.appendChild(pesan);
     return;

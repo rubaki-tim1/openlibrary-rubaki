@@ -634,8 +634,13 @@ svg.rh-bagian { overflow: visible; }
 .rh-vokal .rh-v { display: none; }
 .rh-vokal[data-v="A"] .rh-v--A, .rh-vokal[data-v="E"] .rh-v--E, .rh-vokal[data-v="I"] .rh-v--I,
 .rh-vokal[data-v="O"] .rh-v--O, .rh-vokal[data-v="U"] .rh-v--U, .rh-vokal[data-v="M"] .rh-v--M { display: inline; }
-.rh-bicara .rh-vokal { opacity: 1; }
-.rh-bicara .rh-mulut { opacity: 0 !important; }
+/* Saat bicara, mulut bergantian antara gambar mulut terbuka (potongan .rh-mulut) dan mulut tertutup
+   (sudah ada di gambar dasar). Dua-duanya gambar asli, jadi garis bibir atas selalu pas. */
+.rh-bicara .rh-vokal { opacity: 0 !important; }
+.rh-bicara .rh-mulut { opacity: 1 !important; animation: none !important; transform: none !important; }
+.rh-bicara:has(.rh-vokal[data-v="M"]) .rh-mulut,
+.rh-bicara:has(.rh-vokal[data-v="I"]) .rh-mulut,
+.rh-bicara:has(.rh-vokal:not([data-v])) .rh-mulut { opacity: 0 !important; }
 .rh-halaman { translate: 0 32%; }   /* halaman bersembunyi di balik sampul sampai dibalik */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -692,10 +697,10 @@ svg.rh-bagian { overflow: visible; }
   20.2%, 47.7%, 50.2%, 94.5% { transform: translateY(39px); }
   80% { transform: translateY(11px); }
 }/* mulut mingkem sebentar saat serius membaca: bukaan memipih ke atas masuk ke garis senyum, lalu terbuka lagi */
+/* mingkem saat membaca: mulut terbuka memudar cepat, mulut tertutup di gambar dasar yang tampil */
 @keyframes rh-mingkem {
-  0%, 23%, 73%, 100% { scale: 1 1; opacity: 1; }
-  25.5%, 70.5% { scale: 1 .08; opacity: 1; }
-  26%, 70% { scale: 1 0; opacity: 0; }
+  0%, 24%, 71.5%, 100% { opacity: 1; }
+  25.5%, 70% { opacity: 0; }
 }
 
 @keyframes rh-kedip-bola {

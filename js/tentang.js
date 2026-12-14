@@ -157,7 +157,7 @@ const kanvas = () => $(".rh-kanvas", badan);
 const MULUT = [[0, "A"], [0.16, "M"], [0.22, "O"], [0.42, "M"], [0.5, "A"], [0.66, null]];
 /* obrol: kalimat pembuka tiap langkah; balas: [tombol, jawaban rubah]; tangkap: ucapan saat semua hiasan tertangkap */
 const TEKS = {
-  sapa:    { obrol: "Halo! Aku rubah RUBAKI. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Rubah!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Rubah. Namaku mirip RUBAKI, kan?"]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
+  sapa:    { obrol: "Halo! Aku Ruba dari RUBAKI. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Ruba!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Ruba. Namaku diambil dari RUBAKI, lho."]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
   telinga: { obrol: "Telingaku langsung berdiri kalau ada yang mendongeng. Kamu suka dibacakan cerita?", balas: [["Suka!", "Asyik! Ketuk not-not itu, kita main musik sebentar."], ["Lebih suka baca sendiri", "Keren! Pilih buku sesuai jenjangmu, ya."]], tangkap: "Lagunya jadi! Telingaku senang sekali." },
   mata:    { obrol: "Aku suka membaca pelan-pelan, huruf demi huruf. Bantu aku mengeja A, B, C?", balas: [["Ayo!", "Ketuk hurufnya satu per satu, nanti aku ikut membaca."]], tangkap: "A, B, C! Kamu sudah jadi teman membacaku." },
   buku:    { obrol: "Ini buku favoritku! Hatinya tanda aku membaca karena suka.", balas: [["Aku juga punya!", "Simpan buku favoritmu dengan tombol hati di Koleksi."], ["Buku apa itu?", "Rahasia! Tapi ada banyak cerita seru di rak Koleksi."]], tangkap: "Semua hatinya kamu kumpulkan. Terima kasih sudah suka membaca!" },
@@ -365,9 +365,9 @@ new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); 
 
 /* ketuk rubah: sapaan rekaman dari website. Mengetuk = izin bersuara, jadi efek ikut dinyalakan */
 $("#foxBtn").addEventListener("click", () => {
-  obrol("Kenalan yuk! Aku Rubah, teman membacamu.", []);
+  obrol("Kenalan yuk! Aku Ruba, teman membacamu.", []);
   clearTimeout(jedaKetik);
-  $("#obrolanTeks").textContent = "Kenalan yuk! Aku Rubah, teman membacamu.";
+  $("#obrolanTeks").textContent = "Kenalan yuk! Aku Ruba, teman membacamu.";
   lompat(); goyang();
   try { suaraKenalan.volume = 0.9; suaraKenalan.currentTime = 0; const p = suaraKenalan.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   if (window.RubahHidup) RubahHidup.bicara(kanvas(), RubahHidup.garisWaktu("audio/rubah-kenalan.mp3"), suaraKenalan);
