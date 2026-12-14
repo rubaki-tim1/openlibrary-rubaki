@@ -19,20 +19,20 @@
   /* posisi tiap bagian dalam persen terhadap gambar 482 x 615 (gambar bagian 2x lebih tajam):
      [nama, kiri, atas, lebar, tinggi, poros-x, poros-y]. Poros = titik putar dalam persen kotak bagiannya. */
   var BAGIAN = [
-    ["dasar", 14.73, 12.195, 82.988, 85.041],
-    ["telinga-kiri", 16.805, 6.992, 25.726, 23.659, 47.6, 83.8],
-    ["telinga-kanan", 62.759, 2.114, 25.415, 25.447, 51.0, 81.2],
+    ["dasar", 13.797, 11.545, 84.440, 85.691],
+    ["telinga-kiri", 16.079, 6.341, 26.867, 24.309, 48.3, 84.2],
+    ["telinga-kanan", 62.448, 1.463, 26.556, 26.098, 50.0, 81.7],
     ["halaman"],
-    ["sampul", 16.183, 56.016, 81.535, 41.463],
-    ["ekor", 2.282, 66.26, 51.556, 32.602, 30.2, 6.2],
-    ["sampul-tepi", 17.22, 64.39, 4.357, 8.455],
-    ["kaki-kiri", 23.133, 50.488, 15.871, 8.13, 50.3, 99.0],
-    ["kaki-kanan", 75.104, 49.837, 15.975, 8.455, 42.9, 95.2],
+    ["sampul", 15.353, 55.528, 83.091, 42.439],
+    ["ekor", 1.141, 65.691, 53.423, 34.065, 31.3, 7.6],
+    ["sampul-tepi", 16.494, 64.146, 5.083, 8.699],
+    ["kaki-kiri", 22.510, 50.488, 16.494, 8.130, 52.2, 99.0],
+    ["kaki-kanan", 75.104, 49.756, 16.494, 8.537, 41.6, 95.2],
     ["mata-kiri", 37.759, 38.537, 8.299, 8.049],
     ["mata-kanan", 66.701, 36.667, 8.299, 8.13],
-    ["alis-kiri", 35.477, 28.537, 6.12, 3.089],
+    ["alis-kiri", 35.373, 28.537, 6.120, 3.089],
     ["alis-kanan", 67.739, 26.423, 6.432, 2.602],
-    ["mulut", 50.415, 51.138, 13.693, 6.585],
+    ["mulut", 50.415, 51.057, 13.693, 6.585],
     ["vokal"]
   ];
 
@@ -100,8 +100,8 @@
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img class="rh-bola" src="' + D + b[0] + '.png?v=8" alt="" draggable="false">' +
-      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=8" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=9" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=9" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
@@ -117,7 +117,7 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=8" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=9" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
