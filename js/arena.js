@@ -141,7 +141,7 @@
 
 /* ---------- Main Sendiri terkunci sampai event Peluncuran RUBAKI selesai; host (sudah isi PIN) tetap bisa mencoba ---------- */
 (function () {
-  const BUKA = new Date("2026-12-15T12:00:00+07:00");
+  const BUKA = new Date("2026-12-14T21:00:00+07:00");
   const terkunci = () => Date.now() < BUKA.getTime() && !(window.KunciHost && KunciHost.sudah());
   function terapkan() {
     const kunci = terkunci();
@@ -149,7 +149,7 @@
     let info = document.getElementById("infoKunci");
     if (kunci && !info) {
       info = document.createElement("p"); info.id = "infoKunci"; info.className = "arena-kunci";
-      info.textContent = "Permainan dibuka setelah event Peluncuran RUBAKI, Selasa 15 Desember pukul 12.00. Ikuti dulu lombanya di layar depan, ya!";
+      info.textContent = "Permainan dibuka setelah event malam ini, Senin 14 Desember pukul 21.00. Ikuti dulu lombanya di layar depan, ya!";
       document.getElementById("daftarSendiri").before(info);
     } else if (!kunci && info) info.remove();
     document.querySelectorAll("#daftarSendiri a.btn").forEach((a) => {
