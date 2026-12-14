@@ -676,4 +676,31 @@ function renderSorotanFavorit() {
   ke(0);
   jalan();
 }
+
+/* ---------- Tombol "Kenalan dengan RUBAKI": klik beranimasi sebelum pindah ke halaman pembuka ----------
+   Tombol memantul, bintang dan buku kecil memancar keluar, lalu halaman pembuka dibuka. */
+(function () {
+  var kenal = document.querySelector(".slide__kenal");
+  if (!kenal) return;
+  kenal.addEventListener("click", function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (kenal.classList.contains("is-pergi")) return;
+    kenal.classList.add("is-pergi");
+    ["★", "📖", "★", "✨", "★", "📖"].forEach(function (isi, i) {
+      var p = document.createElement("span");
+      p.className = "slide__percik";
+      p.textContent = isi;
+      p.setAttribute("aria-hidden", "true");
+      var sudut = (i / 6) * Math.PI * 2 - Math.PI / 2;
+      p.style.setProperty("--x", Math.round(Math.cos(sudut) * 70) + "px");
+      p.style.setProperty("--y", Math.round(Math.sin(sudut) * 44) + "px");
+      kenal.appendChild(p);
+    });
+    var tujuan = kenal.href;
+    setTimeout(function () { location.href = tujuan; }, 560);
+  }, true);
+})();
 })();
