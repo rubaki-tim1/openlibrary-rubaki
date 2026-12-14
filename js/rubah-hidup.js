@@ -28,8 +28,8 @@
     ["sampul-tepi", 16.494, 64.146, 5.083, 8.699],
     ["kaki-kiri", 22.614, 50.488, 16.390, 8.130, 51.9, 99.0],
     ["kaki-kanan", 75.104, 49.756, 16.598, 8.455, 41.3, 96.2],
-    ["mata-kiri", 37.759, 38.537, 8.299, 8.049],
-    ["mata-kanan", 66.701, 36.667, 8.299, 8.13],
+    ["mata-kiri", 37.344, 38.211, 9.025, 8.699],
+    ["mata-kanan", 66.286, 36.423, 9.025, 8.699],
     ["alis-kiri", 35.373, 28.537, 6.120, 3.089],
     ["alis-kanan", 67.739, 26.423, 6.432, 2.602],
     ["mulut", 50.415, 51.057, 13.693, 6.585],
@@ -92,20 +92,20 @@
   /* Bola mata: elips untuk memotong kelopak, dalam satuan kotak mata (piksel gambar asli),
      dan kotak kilau putih (persen terhadap kotak mata). Kilau diam di tempat; saat kelopak turun, kilau tertutup sebagian. */
   var MATA = {
-    "mata-kiri": { w: 40.0, h: 49.5, e: [19.71, 24.7, 20.95, 25.82], kilau: [36.25, 16.16, 35.0, 30.3] },
-    "mata-kanan": { w: 40.0, h: 50.0, e: [19.86, 25.02, 20.82, 25.95], kilau: [32.5, 16.0, 37.5, 31.0] }
+    "mata-kiri": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [37.93, 18.70, 32.18, 28.04] },
+    "mata-kanan": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [34.48, 17.76, 34.48, 28.97] }
   };
   /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
      Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img class="rh-bola" src="' + D + b[0] + '.png?v=11" alt="" draggable="false">' +
-      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=11" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=12" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=12" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
-          '<path d="M-3 -80 H' + (m.w + 3) + ' V-1 Q' + (m.w / 2) + ' 6 -3 -1 Z" fill="#FCF2DC"/>' +
+          '<path d="M-3 -80 H' + (m.w + 3) + ' V-1 Q' + (m.w / 2) + ' 6 -3 -1 Z" fill="#F9ECD2"/>' +
           '<path d="M-3 -1 Q' + (m.w / 2) + ' 6 ' + (m.w + 3) + ' -1" fill="none" stroke="#4C2C1C" stroke-width="2.6" stroke-linecap="round"/>' +
         '</g></g></svg></span>';
   }
@@ -117,7 +117,7 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=11" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=12" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
