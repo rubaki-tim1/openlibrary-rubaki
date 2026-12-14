@@ -48,7 +48,7 @@
     M: null   // mulut tertutup: cukup garis senyum
   };
   /* garis tengah W (diukur dari gambar), dan tebal garisnya */
-  var GARIS_W = [[249.0,322.43],[251.7,323.59],[253.8,324.33],[255.5,324.68],[257.0,324.82],[258.5,324.84],[260.0,324.74],[261.5,324.53],[263.0,324.22],[264.5,323.79],[266.0,323.22],[267.5,322.49],[269.0,321.45],[270.5,320.03],[272.0,318.35],[273.5,316.62],[275.0,315.40],[276.5,315.01],[278.0,315.45],[279.5,316.63],[281.0,318.04],[282.5,319.34],[284.0,320.41],[285.5,321.16],[287.0,321.70],[288.5,322.07],[290.0,322.30],[291.5,322.41],[293.0,322.43],[294.5,322.35],[296.0,322.17],[297.5,321.84],[299.1,321.40],[300.7,320.84],[302.5,320.15],[303.1,319.88]], TEBAL = 3.9, CX = 276.5, TUA = "#4C2C1C";
+  var GARIS_W = [[238.0,316.0],[239.5,318.0],[241.0,319.0],[242.5,320.0],[244.0,321.0],[245.5,322.0],[247.0,322.0],[248.5,323.0],[250.0,323.0],[251.5,324.0],[253.0,324.0],[254.5,324.0],[256.0,324.0],[257.5,324.0],[259.0,324.0],[260.5,324.0],[262.0,324.0],[263.5,324.0],[265.0,323.0],[266.5,323.0],[268.0,322.0],[269.5,321.0],[271.0,321.0],[272.5,320.0],[274.0,318.0],[275.5,317.0],[277.0,317.0],[278.5,318.0],[280.0,319.0],[281.5,320.0],[283.0,320.0],[284.5,321.0],[286.0,321.0],[287.5,322.0],[289.0,322.0],[290.5,322.0],[292.0,322.0],[293.5,322.0],[295.0,322.0],[296.5,322.0],[298.0,321.0],[299.5,321.0],[301.0,321.0],[302.5,320.0],[304.0,319.0],[305.5,318.0],[307.0,317.0],[308.5,317.0],[310.0,315.0],[311.5,313.0],[313.0,312.0]], TEBAL = 5.6, CX = 276.0, TUA = "#4C2C1C";
   function yW(x) {
     for (var i = 1; i < GARIS_W.length; i++) {
       if (x <= GARIS_W[i][0]) {
@@ -92,16 +92,16 @@
   /* Bola mata: elips untuk memotong kelopak, dalam satuan kotak mata (piksel gambar asli),
      dan kotak kilau putih (persen terhadap kotak mata). Kilau diam di tempat; saat kelopak turun, kilau tertutup sebagian. */
   var MATA = {
-    "mata-kiri": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [37.93, 18.70, 32.18, 28.04] },
-    "mata-kanan": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [34.48, 17.76, 34.48, 28.97] }
+    "mata-kiri": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [33.33, 15.89, 40.23, 33.64] },
+    "mata-kanan": { w: 43.5, h: 53.5, e: [21.75, 26.75, 21.65, 26.65], kilau: [32.18, 14.95, 39.08, 33.64] }
   };
   /* Kelopak mata: lembar warna wajah dengan garis bulu mata, dipotong mengikuti bentuk bola mata.
      Turun separuh saat membaca (terlihat melirik ke bawah), naik saat menatap pengunjung, turun penuh saat berkedip. */
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img class="rh-bola" src="' + D + b[0] + '.png?v=13" alt="" draggable="false">' +
-      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=13" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=14" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=14" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
@@ -117,7 +117,7 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=13" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=14" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
