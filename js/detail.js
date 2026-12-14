@@ -15,6 +15,8 @@
    ========================================================= */
 
 const idBuku = new URLSearchParams(location.search).get("id");
+/* mode lomba Hari Lahir RUBAKI: detail.html?id=...&lomba=KODE (lihat js/lomba-pemain.js) */
+const modeLomba = /^[A-Za-z0-9]{4,12}$/.test(new URLSearchParams(location.search).get("lomba") || "");
 const layarKecil = matchMedia("(max-width: 760px)");
 let ukuranHuruf = simpan.ambil("ukuran", 1.3);
 let bukuIni = null;
@@ -57,7 +59,7 @@ function htmlIsi(item) {
     const isiSambut = `<div class="flip__gambar flip__sambut flip__sambut--banner"><picture><source media="(max-width: 760px), (orientation: portrait)" srcset="img/sambutan-baca-tegak.jpg"><img src="img/sambutan-baca-pc.jpg" alt="RUBAKI, Ruang Baca Kita. Ikuti ekornya, temukan ceritamu!"></picture></div>`;
     return { teksSaja: false, html: `
       ${isiSambut}
-      <p class="flip__teks">Selamat membaca!</p>` };
+      <p class="flip__teks">Selamat membaca! Nikmati ceritanya, ya.<span class="flip__kecil">Setelah tamat, RUBA punya kuis kecil tentang cerita ini.</span></p>` };
   }
   if (item.jenis === "sampul") {
     const ket = [b.penulis, b.sumber].filter(Boolean).join(" · ");
@@ -69,9 +71,9 @@ function htmlIsi(item) {
     return { teksSaja: false, html: `
       <div class="flip__gambar flip__tamat"><div>Tamat!<br>Kamu sudah membaca ${esc(b.judul)} sampai habis.
         <div class="bm__actions">
-          <button type="button" class="btn btn--primary" data-selesai>Main &amp; review</button>
-          <button type="button" class="btn btn--soft" data-ulang>Baca dari awal</button>
-          <a class="btn btn--soft" href="koleksi.html">Pilih buku lain</a>
+          <button type="button" class="btn btn--primary" data-selesai>${modeLomba ? "Mulai kuis lomba" : "Main &amp; review"}</button>
+          ${modeLomba ? "" : `<button type="button" class="btn btn--soft" data-ulang>Baca dari awal</button>
+          <a class="btn btn--soft" href="koleksi.html">Pilih buku lain</a>`}
         </div></div></div>` };
   }
   if (item.jenis === "kosong") return { teksSaja: false, html: "" };
@@ -134,6 +136,8 @@ function gambar(tahan) {
     state.progres[bukuIni.id] = hal;
     simpan.taruh("progres", state.progres);
   }
+  /* kabari mode lomba (js/lomba-pemain.js) halaman ke berapa yang sudah dicapai */
+  document.dispatchEvent(new CustomEvent("rubaki:halaman", { detail: { hal: mulai ? -1 : hal, total } }));
   const tersimpan = state.progres[bukuIni.id];
   /* sampai di halaman Tamat: tampilkan bagian "Selesai baca!" (js/selesai.js) */
   if (tamat && window.SelesaiBaca) SelesaiBaca.tampilkan(false);
@@ -284,9 +288,11 @@ async function mulai() {
 
   if (window.SelesaiBaca) {
     SelesaiBaca.siapkan(bukuIni);
-    if (state.progres[bukuIni.id] >= totalHalaman()) SelesaiBaca.tampilkan(false);
+    if (!modeLomba && state.progres[bukuIni.id] >= totalHalaman()) SelesaiBaca.tampilkan(false);
   }
 
+  /* saat lomba semua pemain mulai dari halaman pertama */
+  if (modeLomba) delete state.progres[bukuIni.id];
   const tersimpan = state.progres[bukuIni.id];
   posisi = tersimpan !== undefined && tersimpan < totalHalaman() ? posisiDariHalaman(tersimpan) : 0;
   /* A+ A- cuma berguna kalau buku punya teks terpisah. Buku yang tulisannya menyatu

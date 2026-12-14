@@ -1,0 +1,43 @@
+rules_version = '2';
+// Aturan keamanan Firestore untuk lomba naik bukit RUBAKI.
+// Tempel isi file ini di Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function masuk() { return request.auth != null; }
+
+    match /sesi/{kode} {
+      allow read: if true;
+      allow create: if masuk()
+        && kode.size() >= 4 && kode.size() <= 12
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.status == 'lobi';
+      allow update: if masuk() && resource.data.host == request.auth.uid
+        && request.resource.data.host == resource.data.host
+        && request.resource.data.status in ['lobi', 'main', 'selesai'];
+
+      match /pemain/{uid} {
+        function sesiIni() { return get(/databases/$(database)/documents/sesi/$(kode)).data; }
+        function namaOk(n) { return n is string && n.size() >= 2 && n.size() <= 16; }
+
+        allow read: if true;
+        allow create: if masuk() && request.auth.uid == uid
+          && sesiIni().status in ['lobi', 'main']
+          && namaOk(request.resource.data.nama)
+          && request.resource.data.langkah == 0
+          && request.resource.data.skor == 0
+          && request.resource.data.total is int && request.resource.data.total <= 20
+          && request.resource.data.aksesori is list && request.resource.data.aksesori.size() <= 4;
+        allow update: if masuk() && request.auth.uid == uid
+          && request.resource.data.nama == resource.data.nama
+          && request.resource.data.langkah is int
+          && request.resource.data.langkah >= resource.data.langkah
+          && request.resource.data.langkah <= request.resource.data.total
+          && request.resource.data.total <= 20
+          && request.resource.data.skor is int
+          && request.resource.data.skor >= 0 && request.resource.data.skor <= 200;
+        allow delete: if masuk() && (request.auth.uid == uid || sesiIni().host == request.auth.uid);
+      }
+    }
+  }
+}
