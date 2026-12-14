@@ -52,6 +52,8 @@
     rapikan: (a) => { const r = el("div", "adg__rak"); [1, 2, 3, 4, 5].forEach((n, i) => r.append(potong("adg__punggung", String(n), { "--w": ["#2F63A8", "#D2691E", "#2E8B57", "#B03A48", "#7A5AA6"][i], "--t": 60 + ((n * 37) % 30) + "%" }))); a.append(r); },
     bayangan: (a) => { a.append(R_IMG("petualang", "", true), potong("adg__tanya", "?")); },
     misi: (a) => { const b = el("div", "adg__baris adg__baris--misi"); [["🌳", "1"], ["📚", "2"], ["🧒", "3"]].forEach(([e, n]) => { const k = potong("adg__langkah", e); k.append(potong("adg__no", n)); b.append(k); }); a.append(R_IMG("pramuka", "adg__ruba--kiri"), b); },
+    /* jawabannya ekor, jadi ekor Ruba ditutup semak dan diberi tanda tanya, tanpa gambar ekor asli */
+    "tebak-ekor": (a) => { a.append(R_IMG("polos", "adg__ruba--ekor"), potong("adg__semak", "🌿🌿"), potong("adg__gelembung adg__gelembung--ekor", "Ekor siapa?"), potong("adg__tanya adg__tanya--ekor", "?")); },
     "kuis-kilat": (a) => { const g = el("div", "adg__abcd"); "ABCD".split("").forEach((h, i) => g.append(potong("adg__tombol adg__tombol--" + i, h))); a.append(potong("adg__gelembung", "?"), g, potong("adg__kilat", "⚡")); },
     "benar-salah": (a) => { a.append(R_IMG("pendongeng", "adg__ruba--kiri"), potong("adg__gelembung adg__gelembung--kanan", "…")); const b = el("div", "adg__bs"); b.append(potong("adg__bs-k adg__bs-k--b", "✔"), potong("adg__bs-k adg__bs-k--s", "✘")); a.append(b); },
     "susun-cerita": (a) => { const b = el("div", "adg__baris"); [["🐢", 2], ["🌱", 3], ["🏪", 1]].forEach(([e, n]) => { const k = potong("adg__kartu", e); k.append(potong("adg__no", String(n))); b.append(k); }); a.append(b); },

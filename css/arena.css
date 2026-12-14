@@ -214,3 +214,8 @@
 .adg__sampul-isi { font-size: 26cqh; filter: blur(1.4cqh); }
 .arena-pilih .arena-pilih__adg { width: 100%; height: 110px; border-radius: 0; }
 @media (max-width: 599px) { .arena-pilih .arena-pilih__adg { height: 90px; } }
+
+.adg__ruba--ekor { position: absolute; left: 30%; bottom: 0; height: 80cqh; }
+.adg__semak { position: absolute; left: 40%; bottom: -2cqh; font-size: 40cqh; letter-spacing: -12cqh; line-height: 1; }
+.adg__gelembung--ekor { left: auto; right: 4cqw; top: 8cqh; transform: none; font-size: 9cqh; padding: 2cqh 4cqw; }
+.adg__tanya--ekor { right: 12cqw; top: 36cqh; font-size: 30cqh; color: #BF5C0A; }
