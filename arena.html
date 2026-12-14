@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=21">
-  <link rel="stylesheet" href="css/arena.css?v=4">
+  <link rel="stylesheet" href="css/arena.css?v=5">
 </head>
 <body data-halaman="arena">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -166,6 +166,17 @@
             <p class="arena-blok__sub">Pilih permainan untuk satu rangkaian, urutannya sesuai urutan kamu mencentang. Penonton ikut dari HP lewat QR atau kode, dan podium rangkaian inilah papan hadiahnya.</p>
             <button class="btn btn--ghost arena-pilih__semua" type="button" id="pilihSemua">Pilih semua</button>
             <ol class="arena-pilih" id="daftarPilih"></ol>
+            <fieldset class="arena-atur">
+              <legend>Pengaturan lomba</legend>
+              <label class="arena-atur__baris">Soal per kuis
+                <select id="aturJumlah"><option value="0">Semua soal</option><option value="3">3 soal</option><option value="5">5 soal</option><option value="8">8 soal</option><option value="10">10 soal</option></select></label>
+              <label class="arena-atur__baris">Waktu menjawab
+                <select id="aturWaktu"><option value="0">Bawaan (20 detik)</option><option value="10">10 detik</option><option value="15">15 detik</option><option value="30">30 detik</option><option value="45">45 detik</option><option value="60">60 detik</option></select></label>
+              <label class="arena-atur__baris">Waktu tiap permainan
+                <select id="aturGame"><option value="0">Bawaan</option><option value="60">1 menit</option><option value="90">1,5 menit</option><option value="120">2 menit</option><option value="180">3 menit</option></select></label>
+              <label class="arena-atur__cek"><input type="checkbox" id="aturAcak"> Acak urutan soal</label>
+              <label class="arena-atur__cek"><input type="checkbox" id="aturAcakJawab"> Acak urutan pilihan jawaban</label>
+            </fieldset>
             <div class="arena-host__kaki">
               <p class="arena-host__urut" id="urutanPilih" aria-live="polite">Belum ada permainan yang dipilih.</p>
               <button class="btn btn--primary" type="button" id="bukaRangkaian" disabled>Buka layar depan</button>
@@ -241,7 +252,7 @@
   <script src="data/lomba-kuis.js?v=1" defer></script>
   <script src="js/permainan.js?v=2" defer></script>
   <script src="js/kunci-host.js?v=1" defer></script>
-  <script src="js/arena.js?v=5" defer></script>
+  <script src="js/arena.js?v=6" defer></script>
   <script src="js/rubah-hidup.js?v=11" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>

@@ -39,14 +39,40 @@
   const PUNCAK = { judul: "Puncak Petualangan", buku: "aku-sayang-ibu", judulBuku: "Aku Sayang Ibu", waktu: 480, batu: 11 };
 
   /* Rangkaian: gabungan soal dari beberapa kuis dan permainan. Satu permainan = satu "soal" berjenis game. */
-  function rangkai(idStr) {
+  /* Pengaturan host (dari Arena, disimpan di sesi supaya HP pemain menyusun soal yang sama persis):
+       n jumlah soal per kuis (0 = semua), w detik menjawab (0 = bawaan), g detik ronde permainan (0 = bawaan),
+       a acak urutan soal, j acak urutan jawaban, b benih acak */
+  const bacaAtur = (t) => {
+    const a = {};
+    String(t || "").split(".").forEach((x) => { const m = /^([nwgajb])(\d+)$/.exec(x); if (m) a[m[1]] = +m[2]; });
+    return a;
+  };
+  const acakBenih = (benih) => { let s = (benih || 1) % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+  const kocok = (a, r) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+  function rangkai(idStr, aturTeks) {
     const ids = String(idStr || "").split(",").filter((id) => id === "puncak" || PAKET_KUIS[id] || (window.RubaMain && RubaMain.GAME[id]));
     if (!ids.length) return null;
+    const atur = bacaAtur(aturTeks), r = acakBenih(atur.b || 7);
     const soal = [];
     ids.forEach((id) => {
       if (id === "puncak") soal.push({ jenis: "game", game: "puncak", bagian: PUNCAK.judul, tanya: `Baca ${PUNCAK.judulBuku} sampai tamat, lalu jawab kuisnya. Ruba-mu naik batu demi batu!`, waktu: PUNCAK.waktu });
-      else if (PAKET_KUIS[id]) PAKET_KUIS[id].soal.forEach((x) => soal.push({ ...x, bagian: PAKET_KUIS[id].judul }));
-      else { const g = RubaMain.GAME[id]; soal.push({ jenis: "game", game: id, bagian: g.judul, tanya: id === "dandan" ? "Dandani Ruba-mu, lalu kirim ke layar depan untuk parade!" : `Main ${g.judul} di HP-mu! Makin cepat dan sedikit salah, makin besar poinnya.`, waktu: g.waktu || 120 }); }
+      else if (PAKET_KUIS[id]) {
+        let daftar = PAKET_KUIS[id].soal.map((x) => ({ ...x, bagian: PAKET_KUIS[id].judul }));
+        if (atur.a) daftar = kocok(daftar, r);
+        if (atur.n) daftar = daftar.slice(0, atur.n);
+        daftar.forEach((x) => {
+          if (atur.w) x.waktu = x.jenis === "urut" ? Math.max(atur.w, 20) : atur.w;
+          /* acak urutan jawaban: kunci jawaban ikut dipindah ke posisi barunya */
+          if (atur.j && x.pilihan && x.pilihan.length > 2) {
+            const urut = kocok(x.pilihan.map((_, i) => i), r);
+            x.pilihan = urut.map((i) => x.pilihan[i]);
+            x.benar = urut.indexOf(x.benar);
+          }
+          soal.push(x);
+        });
+      }
+      else { const g = RubaMain.GAME[id]; soal.push({ jenis: "game", game: id, bagian: g.judul, tanya: id === "dandan" ? "Dandani Ruba-mu, lalu kirim ke layar depan untuk parade!" : `Main ${g.judul} di HP-mu! Makin cepat dan sedikit salah, makin besar poinnya.`, waktu: atur.g || g.waktu || 120 }); }
     });
     const tunggal = ids.length === 1;
     const pertama = ids[0] === "puncak" ? PUNCAK : PAKET_KUIS[ids[0]] || RubaMain.GAME[ids[0]];
@@ -55,7 +81,7 @@
 
   const kodeLayar = (q.get("layar") || "").toUpperCase();
   const kodePemain = (q.get("kode") || "").toUpperCase();
-  if (kodeLayar) (window.KunciHost ? KunciHost.minta() : Promise.resolve(true)).then(() => layarDepan(kodeLayar, q.get("paket") || "kuis-kilat"));
+  if (kodeLayar) (window.KunciHost ? KunciHost.minta() : Promise.resolve(true)).then(() => layarDepan(kodeLayar, q.get("paket") || "kuis-kilat", q.get("atur") || ""));
   else if (KODE_OK.test(kodePemain)) pemain(kodePemain);
   else pesan("Kode lomba tidak ada", "Buka lomba dari halaman Arena atau Event, ya.");
 
@@ -69,11 +95,13 @@
     }
     const sesi = await S.ambil(kode).catch(() => null);
     if (!sesi) return pesan("Lomba belum dibuka", "Tunggu kakak panitia membuka lombanya, lalu coba lagi.");
-    const paket = rangkai(sesi.paket);
+    const paket = rangkai(sesi.paket, sesi.atur);
     if (!paket) return pesan("Lomba tidak dikenal", "");
     if (sesi.status === "selesai") return pesan("Lomba sudah selesai", "Terima kasih sudah mampir!");
+    if ((sesi.diusir || []).includes(S.uid)) return pesan("Kamu dikeluarkan", "Kakak panitia mengeluarkanmu dari lomba ini.");
     const aku = await S.aku(kode).catch(() => null);
     if (aku) return main(kode, paket, aku);
+    if (sesi.terkunci) return pesan("Lomba sudah dikunci", "Kakak panitia sudah menutup pendaftaran. Ikut lomba berikutnya, ya!");
     daftar(kode, paket);
   }
 
@@ -118,6 +146,7 @@
     tunggu("Kamu sudah masuk!", "Lihat layar depan. Soal muncul begitu kakak panitia memulai.");
 
     S.pantau(kode, (s) => {
+      if ((s.diusir || []).includes(S.uid)) { statusKini = "keluar"; return pesan("Kamu dikeluarkan", "Kakak panitia mengeluarkanmu dari lomba ini."); }
       statusKini = s.status;
       if (s.status === "lobi") return tunggu("Kamu sudah masuk!", "Lihat layar depan. Soal muncul begitu kakak panitia memulai.");
       if (s.status === "selesai") return tunggu("Lomba selesai!", `Poinmu ${saya.skor}. Lihat layar depan untuk juaranya.`);
@@ -238,15 +267,16 @@
   }
 
   /* =================== LAYAR DEPAN =================== */
-  async function layarDepan(kode, idPaket) {
+  async function layarDepan(kode, idPaket, aturTeks) {
     tampil("dLayar");
-    const paket = rangkai(idPaket);
+    let paket = rangkai(idPaket, aturTeks);
     if (!KODE_OK.test(kode) || !paket) { $("#dPesan").textContent = "Kode atau jenis lomba tidak dikenal."; return; }
     $("#dJudul").textContent = paket.judul;
     $("#dKode").textContent = "Kode " + kode;
     try { await S.siap(); } catch { $("#dPesan").textContent = "Belum tersambung ke server. Cek internet laptop, lalu muat ulang."; return; }
     let sesi = await S.ambil(kode).catch(() => null);
-    if (!sesi) { await S.buka(kode, idPaket); sesi = await S.ambil(kode); }
+    if (!sesi) { await S.buka(kode, idPaket, aturTeks); sesi = await S.ambil(kode); }
+    paket = rangkai(sesi.paket, sesi.atur) || paket; /* sesi lama dibuka ulang: pakai pengaturan yang tersimpan */
     if (sesi.host !== S.uid) { $("#dPesan").textContent = `Kode ${kode} sudah dibuka dari perangkat lain. Pakai kode lain.`; $("#dMulai").hidden = true; return; }
 
     const alamat = new URL("kuis.html?kode=" + kode, location.href).toString();
@@ -258,7 +288,8 @@
       pemainKini = daftar;
       $("#dJumlah").textContent = daftar.length + " pemain";
       const ul = $("#dNama"); ul.innerHTML = "";
-      daftar.slice().sort((a, b) => (a.nama > b.nama ? 1 : -1)).forEach((p) => { const li = el("li"); li.append(rubah(p.warna, "kd__mini"), el("span", "", p.nama)); ul.append(li); });
+      daftar.slice().sort((a, b) => (a.nama > b.nama ? 1 : -1)).forEach((p) => { const li = el("li"); li.append(rubah(p.warna, "kd__mini"), el("span", "", p.nama), tombolKeluar(p)); ul.append(li); });
+      isiAtur();
       $("#dMulai").disabled = daftar.length === 0;
       if ((status === "soal" || status === "hasil") && paket.soal[nomor] && paket.soal[nomor].jenis === "game") gameHost(paket.soal[nomor], nomor, status === "hasil", $("#dPilihan"));
       if (status === "soal") {
@@ -268,12 +299,42 @@
       }
     });
 
+    /* tombol keluarkan pemain (seperti Kahoot/Quizizz), dipakai di lobi dan di panel Atur pemain */
+    function tombolKeluar(p) {
+      const b = el("button", "kd__usir", "×"); b.type = "button";
+      b.title = "Keluarkan " + p.nama; b.setAttribute("aria-label", "Keluarkan " + p.nama);
+      b.onclick = async () => {
+        if (!confirm(`Keluarkan ${p.nama} dari lomba? Dia tidak bisa masuk lagi dengan HP yang sama.`)) return;
+        b.disabled = true;
+        try { await S.keluarkan(kode, p.uid); } catch { b.disabled = false; $("#dPesan").textContent = "Belum bisa mengeluarkan pemain. Coba lagi."; }
+      };
+      return b;
+    }
+    function isiAtur() {
+      const ul = $("#dAturDaftar"); if (!ul) return;
+      ul.innerHTML = "";
+      if (!pemainKini.length) { ul.append(el("li", "kd__atur-kosong", "Belum ada pemain.")); return; }
+      pemainKini.slice().sort((a, b) => b.skor - a.skor).forEach((p) => { const li = el("li"); li.append(rubah(p.warna, "kd__mini"), el("span", "", p.nama), el("b", "", p.skor + " poin"), tombolKeluar(p)); ul.append(li); });
+    }
+    /* kunci lomba: pemain baru tidak bisa masuk, pemain lama tetap bisa lanjut */
+    let terkunci = !!sesi.terkunci;
+    const segarKunci = () => { $("#dKunci").textContent = terkunci ? "Buka pendaftaran" : "Kunci pendaftaran"; $("#dKunci").setAttribute("aria-pressed", String(terkunci)); $("#dKodeGabung").hidden = terkunci; };
+    $("#dKunci").onclick = async () => { terkunci = !terkunci; segarKunci(); try { await S.ubah(kode, { terkunci }); } catch { terkunci = !terkunci; segarKunci(); } };
+    segarKunci();
+    $("#dKodeGabung").textContent = "Gabung kapan saja: kode " + kode;
+
     const bagian = (id) => ["dLobi", "dSoal", "dJuara"].forEach((x) => { $("#" + x).hidden = x !== id; });
     if (status === "selesai") return juara();
     if (status === "soal" || status === "hasil") { bagian("dSoal"); tampilSoal(nomor, status === "hasil"); } else bagian("dLobi");
 
     $("#dMulai").onclick = () => keSoal(0);
     $("#dLanjut").onclick = () => (nomor + 1 < paket.soal.length ? keSoal(nomor + 1) : selesai());
+    /* lewati: soal ini ditutup tanpa poin dan langsung pindah ke soal berikutnya */
+    $("#dLewati").onclick = () => {
+      if (status !== "soal") return;
+      clearInterval(jam); clearTimeout(tutupOtomatis);
+      nomor + 1 < paket.soal.length ? keSoal(nomor + 1) : selesai();
+    };
 
     async function keSoal(n) {
       nomor = n; status = "soal";
@@ -332,6 +393,7 @@
         });
       }
       $("#dLanjut").hidden = !hasil;
+      $("#dLewati").hidden = hasil;
       $("#dLanjut").textContent = n + 1 < paket.soal.length ? (paket.soal[n + 1].jenis === "game" ? "Ronde berikutnya" : "Soal berikutnya") : "Lihat juara";
       clearInterval(jam);
       if (hasil) { $("#dWaktu").textContent = ""; $("#dSudah").textContent = papanSkor(); return; }

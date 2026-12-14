@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/style.css?v=21">
   <link rel="stylesheet" href="css/lomba.css?v=1">
   <link rel="stylesheet" href="css/permainan.css?v=3">
-  <link rel="stylesheet" href="css/kuis.css?v=4">
+  <link rel="stylesheet" href="css/kuis.css?v=5">
 </head>
 <body class="lomba kuis">
 
@@ -56,7 +56,16 @@
   <main class="kd" id="dLayar" hidden>
     <header class="kd__kepala">
       <div><p class="kd__chip" id="dChip">Arena Ruba</p><h1 class="kd__judul" id="dJudul"></h1></div>
-      <div class="kd__info"><span id="dJumlah">0 pemain</span><span id="dKode"></span></div>
+      <div class="kd__info"><span id="dJumlah">0 pemain</span><span id="dKode"></span>
+        <details class="kd__atur" id="dAtur">
+          <summary>Atur pemain</summary>
+          <div class="kd__atur-isi">
+            <p class="kd__atur-ket" id="dKodeGabung"></p>
+            <button type="button" class="btn btn--ghost kd__atur-kunci" id="dKunci" aria-pressed="false">Kunci pendaftaran</button>
+            <ul class="kd__atur-daftar" id="dAturDaftar"></ul>
+          </div>
+        </details>
+      </div>
     </header>
 
     <section class="kd__lobi" id="dLobi">
@@ -79,7 +88,7 @@
         <figure class="kd__gambar" id="dGambarWadah" hidden><img id="dGambar" alt=""></figure>
         <div class="kd__pilihan" id="dPilihan"></div>
       </div>
-      <div class="kd__bawah"><span id="dSudah"></span><button type="button" class="btn btn--primary kd__tombol" id="dLanjut" hidden>Soal berikutnya</button></div>
+      <div class="kd__bawah"><span id="dSudah"></span><span class="kd__aksi"><button type="button" class="btn btn--ghost kd__tombol kd__tombol--lewati" id="dLewati" hidden>Lewati soal</button><button type="button" class="btn btn--primary kd__tombol" id="dLanjut" hidden>Soal berikutnya</button></span></div>
     </section>
 
     <section class="kd__juara" id="dJuara" hidden>
@@ -97,12 +106,12 @@
   </main>
 
   <script src="js/firebase-config.js?v=1"></script>
-  <script src="js/kuis-server.js?v=4"></script>
+  <script src="js/kuis-server.js?v=5"></script>
   <script src="js/rubah-lomba.js?v=1"></script>
   <script src="data/lomba-kuis.js?v=1"></script>
   <script src="js/permainan.js?v=2"></script>
   <script src="vendor/qrcode.js"></script>
   <script src="js/kunci-host.js?v=1"></script>
-  <script src="js/kuis.js?v=4"></script>
+  <script src="js/kuis.js?v=5"></script>
 </body>
 </html>

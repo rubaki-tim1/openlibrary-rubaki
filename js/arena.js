@@ -90,7 +90,23 @@
   });
   /* kode acak untuk layar depan, tanpa huruf yang mirip angka (O, I, L) */
   const kodeBaru = () => { const h = "ABCDEFGHJKMNPQRSTUVWXYZ"; return "RB" + h[Math.floor(Math.random() * h.length)] + String(Math.floor(100 + Math.random() * 900)); };
-  $("#bukaRangkaian").addEventListener("click", () => { if (dipilih.length) location.href = `kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}`; });
+  /* pengaturan lomba dikemas pendek, misalnya n5.w15.a1.b12345, lalu disimpan di sesi oleh layar depan */
+  const aturTeks = () => {
+    const v = (id) => +$("#" + id).value || 0;
+    const bagian = [];
+    if (v("aturJumlah")) bagian.push("n" + v("aturJumlah"));
+    if (v("aturWaktu")) bagian.push("w" + v("aturWaktu"));
+    if (v("aturGame")) bagian.push("g" + v("aturGame"));
+    if ($("#aturAcak").checked) bagian.push("a1");
+    if ($("#aturAcakJawab").checked) bagian.push("j1");
+    if (bagian.some((x) => x[0] === "a" || x[0] === "j")) bagian.push("b" + (1 + Math.floor(Math.random() * 2e9)));
+    return bagian.join(".");
+  };
+  $("#bukaRangkaian").addEventListener("click", () => {
+    if (!dipilih.length) return;
+    const atur = aturTeks();
+    location.href = `kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}${atur ? "&atur=" + atur : ""}`;
+  });
 
   /* ---------- tab ---------- */
   const tab = [$("#tabSendiri"), $("#tabBareng")], panel = [$("#panelSendiri"), $("#panelBareng")];

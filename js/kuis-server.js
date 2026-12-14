@@ -86,9 +86,9 @@
     siap,
     kirimSkor, ambilPapan,
     get uid() { return uid; },
-    async buka(kode, paket) {
+    async buka(kode, paket, atur) {
       await siap();
-      await ref(kode).set({ host: uid, jenis: "kuis", paket, status: "lobi", fase: "", nomor: -1, mulai: null, dibuat: waktu() });
+      await ref(kode).set({ host: uid, jenis: "kuis", paket, atur: atur || "", status: "lobi", fase: "", nomor: -1, mulai: null, dibuat: waktu() });
     },
     async ambil(kode) {
       await siap();
@@ -131,6 +131,12 @@
         benar: firebase.firestore.FieldValue.increment(benar ? 1 : 0)
       });
     },
+    /* host mengeluarkan pemain: dicatat di sesi supaya tidak bisa masuk lagi, lalu dokumennya dihapus */
+    async keluarkan(kode, u) {
+      await siap();
+      await ref(kode).update({ diusir: firebase.firestore.FieldValue.arrayUnion(u) });
+      await ref(kode).collection("pemain").doc(u).delete();
+    },
     /* progres ronde Puncak di rangkaian: batu ke berapa, disimpan di field langkah */
     async progres(kode, langkah, total) {
       await siap();
@@ -159,7 +165,7 @@
       if (kanal) kanal.addEventListener("message", h); window.addEventListener("storage", st); dengar.add(f); };
     window.KuisServer = {
       siap: async () => id, get uid() { return id; },
-      async buka(k, paket) { tulis(k, { sesi: { host: id, paket, status: "lobi", nomor: -1, mulai: null, dibuat: Date.now() }, pemain: {} }); },
+      async buka(k, paket, atur) { tulis(k, { sesi: { host: id, paket, atur: atur || "", status: "lobi", nomor: -1, mulai: null, dibuat: Date.now() }, pemain: {} }); },
       async ambil(k) { const d = baca(k); return d ? d.sesi : null; },
       async ubah(k, data) { const d = baca(k); Object.assign(d.sesi, data); tulis(k, d); },
       pantau(k, f) { const kirim = () => { const d = baca(k); if (d) f(d.sesi); }; kirim(); pasang((x) => x === k && kirim()); },
@@ -168,6 +174,7 @@
       async aku(k) { const d = baca(k); return d ? d.pemain[id] || null : null; },
       pantauAku(k, f) { const kirim = () => { const d = baca(k); if (d && d.pemain[id]) f(d.pemain[id]); }; kirim(); pasang((x) => x === k && kirim()); },
       async jawab(k, nomor, jawab, tambah, benar) { const d = baca(k); const p = d.pemain[id]; Object.assign(p, { nomor, jawab: String(jawab), skor: p.skor + tambah, benar: p.benar + (benar ? 1 : 0) }); tulis(k, d); },
+      async keluarkan(k, u) { const d = baca(k); d.sesi.diusir = [...(d.sesi.diusir || []), u]; delete d.pemain[u]; tulis(k, d); },
       async progres(k, langkah, total) { const d = baca(k); Object.assign(d.pemain[id], { langkah, total }); tulis(k, d); },
       async kirimSkor(game, nama, skor) { const k = "papan:" + game; const p = JSON.parse(localStorage.getItem(k) || "{}"); const lama = p[id]; if (!lama || lama.skor < skor) p[id] = { nama, skor }; else p[id].nama = nama; localStorage.setItem(k, JSON.stringify(p)); return p[id].skor; },
       async ambilPapan(game, n = 10) { const p = JSON.parse(localStorage.getItem("papan:" + game) || "{}"); return Object.entries(p).map(([u, v]) => ({ uid: u, ...v })).sort((a, b) => b.skor - a.skor).slice(0, n); },

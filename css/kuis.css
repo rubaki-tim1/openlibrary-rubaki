@@ -135,3 +135,29 @@ button.k-pil:active { transform: scale(.98); }
 .kd__puncak li span { flex: 0 0 22vmin; }
 .kd__batu { flex: 1; height: 1.6vmin; border-radius: 999px; background: rgba(0, 0, 0, .08); overflow: hidden; }
 .kd__batu i { display: block; height: 100%; background: var(--orange, #F78820); border-radius: inherit; transition: width .6s ease; }
+
+/* host: keluarkan pemain, kunci pendaftaran, lewati soal */
+.kd__usir { margin-left: .4vmin; width: 3vmin; height: 3vmin; min-width: 26px; min-height: 26px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink-soft, #7a6a58); font: 700 2.2vmin/1 var(--font-head); cursor: pointer; opacity: .45;
+  transition: opacity .2s ease, background-color .2s ease, color .2s ease; }
+.kd__nama li:hover .kd__usir, .kd__usir:focus-visible, .kd__atur-daftar .kd__usir { opacity: 1; }
+.kd__usir:hover { background: #C8436A; color: #fff; }
+.kd__usir:disabled { opacity: .3; cursor: wait; }
+.kd__atur { position: relative; font: 600 1.8vmin var(--font-head); }
+.kd__atur summary { cursor: pointer; list-style: none; padding: .5vmin 1.4vmin; border-radius: 999px; border: .25vmin solid var(--sand-line);
+  background: var(--paper, #fff); transition: background-color .2s ease; }
+.kd__atur summary::-webkit-details-marker { display: none; }
+.kd__atur[open] summary, .kd__atur summary:hover { background: var(--sand, #f6ead6); }
+.kd__atur-isi { position: absolute; right: 0; top: calc(100% + 1vmin); z-index: 20; width: min(46vmin, 90vw); max-height: 60vh; overflow: auto;
+  background: var(--paper, #fff); border: .3vmin solid var(--sand-line); border-radius: 2vmin; padding: 1.6vmin;
+  box-shadow: 0 1.4vmin 3vmin rgba(60, 40, 20, .18); animation: kd-atur .22s ease both; text-align: left; }
+@keyframes kd-atur { from { opacity: 0; transform: translateY(-.8vmin); } }
+.kd__atur-ket { margin: 0 0 1vmin; font-weight: 500; }
+.kd__atur-kunci { width: 100%; margin-bottom: 1.2vmin; }
+.kd__atur-kunci[aria-pressed="true"] { background: #C8436A; color: #fff; border-color: #C8436A; }
+.kd__atur-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: .8vmin; }
+.kd__atur-daftar li { display: flex; align-items: center; gap: 1vmin; }
+.kd__atur-daftar li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd__atur-kosong { opacity: .7; }
+.kd__aksi { display: flex; gap: 1.2vmin; }
+@media (prefers-reduced-motion: reduce) { .kd__atur-isi { animation: none; } }
