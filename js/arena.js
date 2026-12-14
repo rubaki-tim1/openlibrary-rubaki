@@ -14,14 +14,19 @@
   const terbaik = (id) => { try { return JSON.parse(localStorage.getItem("rubaki:terbaik-" + id)) || 0; } catch { return 0; } };
 
   /* gambar Ruba untuk kartu permainan mini */
-  const IKON_GAME = { eja: "anak-sekolah", hari: "santai", beda: "petualang", labirin: "pustakawan", pasang: "pendongeng", dandan: "batik" };
+  const IKON_GAME = { eja: "anak-sekolah", hari: "santai", beda: "petualang", labirin: "pustakawan", pasang: "pendongeng", dandan: "batik", tangkap: "santai", ingat: "batik", rapikan: "pustakawan", bayangan: "petualang", misi: "pramuka" };
   const RINGKAS_GAME = {
     eja: "Huruf-hurufnya teracak. Susun jadi nama benda dari cerita.",
     hari: "Urutkan gambar cerita dari awal sampai akhir.",
     beda: "Ada banyak Ruba kembar. Temukan satu yang berbeda!",
     labirin: "Bantu Ruba melewati labirin sampai ke rak buku.",
     pasang: "Buka dua kartu sekaligus dan cari sampul buku yang kembar.",
-    dandan: "Pilih baju, warna bulu, dan aksesori. Di event, Ruba-mu ikut parade!"
+    dandan: "Pilih baju, warna bulu, dan aksesori. Di event, Ruba-mu ikut parade!",
+    tangkap: "Buku berjatuhan dari langit. Tangkap 15 buku, tapi hindari batunya!",
+    ingat: "Tombol menyala berurutan. Ingat dan ulangi, makin lama makin panjang.",
+    rapikan: "Buku berantakan di meja. Masukkan ke rak dari nomor terkecil.",
+    bayangan: "Ada bayangan Ruba. Tebak Ruba yang mana pemiliknya.",
+    misi: "Quest tiga tahap: cari buku hilang, antar ke rak, lalu hitung pengunjung."
   };
   const KUIS = Object.entries(PAKET_KUIS).map(([id, p]) => ({ id, judul: p.judul, ikon: p.ikon, ringkas: p.ringkas, jenis: `Kuis · ${p.soal.length} soal` }));
   const GAME = Object.keys(IKON_GAME).map((id) => ({ id, judul: RubaMain.GAME[id].judul, ikon: `img/ruba/badan/${IKON_GAME[id]}-depan.png`, ringkas: RINGKAS_GAME[id], jenis: "Permainan" }));

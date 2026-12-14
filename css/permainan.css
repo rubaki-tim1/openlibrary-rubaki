@@ -174,3 +174,69 @@
 .papan__skor { color: var(--orange-deep); }
 .papan__kosong { text-align: center; color: var(--ink-soft); padding: 8px; }
 .papan__catatan { margin: 0 0 8px; text-align: center; font-size: .92rem; color: var(--ink-soft); }
+
+/* ---------- Tangkap Buku ---------- */
+.tangkap { position: relative; height: min(56vh, 460px); max-width: 520px; margin: 0 auto; border-radius: 20px; overflow: hidden; touch-action: none;
+  background: linear-gradient(#CDEBFA, #EAF6FD 70%, #9BD27A 70%); border: 3px solid var(--sand-line); user-select: none; }
+.tangkap::before, .tangkap::after { content: ""; position: absolute; top: 0; bottom: 30%; width: 2px; background: rgba(255, 255, 255, .7); }
+.tangkap::before { left: 33.333%; } .tangkap::after { left: 66.666%; }
+.tangkap__ruba { position: absolute; bottom: 4%; height: 26%; transform: translateX(-50%); transition: left .14s ease-out; pointer-events: none; }
+.tangkap__benda { position: absolute; top: -8%; transform: translateX(-50%); font-size: clamp(2rem, 7vmin, 2.8rem); pointer-events: none; }
+.tangkap__kendali { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.tangkap__kendali .btn { min-width: 120px; min-height: 52px; justify-content: center; }
+
+/* ---------- Ingat Urutan ---------- */
+.ingat { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 420px; margin: 0 auto; }
+.ingat__k { aspect-ratio: 1; border: 0; border-radius: 24px; font-size: clamp(2.4rem, 10vmin, 3.6rem); cursor: pointer; opacity: .55;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .2); transition: opacity .15s ease, transform .15s ease, filter .15s ease; }
+.ingat__k--0 { background: #2F63A8; } .ingat__k--1 { background: #D2691E; } .ingat__k--2 { background: #2E8B57; } .ingat__k--3 { background: #B03A48; }
+.ingat__k:not(:disabled) { opacity: .85; }
+.ingat__k.nyala { opacity: 1; transform: scale(1.06); filter: brightness(1.35); box-shadow: 0 0 0 6px #FFD34D, 0 6px 0 rgba(0, 0, 0, .2); }
+.ingat__k:disabled { cursor: default; }
+
+/* ---------- Rapikan Rak ---------- */
+.rapikan__rak { display: flex; align-items: flex-end; gap: 4px; min-height: 112px; max-width: 640px; margin: 0 auto 16px; padding: 10px 12px 0;
+  border-bottom: 12px solid #8B5A2B; background: #F3E4C3; border-radius: 14px 14px 4px 4px; }
+.rapikan__meja { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px; max-width: 640px; margin: 0 auto; }
+.rapikan__buku { width: 46px; height: var(--t, 80px); border: 0; border-radius: 6px 6px 3px 3px; background: var(--w); color: #fff;
+  font: 700 1.2rem var(--font-head); cursor: pointer; box-shadow: inset -6px 0 0 rgba(0, 0, 0, .15), 0 3px 0 rgba(0, 0, 0, .15);
+  transition: transform .15s ease, opacity .3s ease; }
+.rapikan__buku:hover { transform: translateY(-4px); }
+.rapikan__buku.pindah { opacity: 0; transform: translateY(-30px) scale(.8); pointer-events: none; }
+.rapikan__buku--rak { display: grid; place-items: center; width: 34px; height: calc(var(--t, 80px) * .9); cursor: default; animation: rapikan-masuk .35s ease both; }
+@keyframes rapikan-masuk { from { opacity: 0; transform: translateY(-20px); } }
+
+/* ---------- Tebak Bayangan ---------- */
+.bayangan__siluet { display: grid; place-items: center; height: 200px; max-width: 320px; margin: 0 auto 14px; border-radius: 20px; background: #EAF6FD; }
+.bayangan__siluet img { height: 180px; width: auto; filter: brightness(0) opacity(.85); transition: filter .5s ease; }
+.bayangan__siluet.terbuka img { filter: none; }
+.bayangan__pilihan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 640px; margin: 0 auto; }
+@media (max-width: 560px) { .bayangan__pilihan { grid-template-columns: 1fr 1fr; } }
+.bayangan__k { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; background: var(--paper); border: 3px solid var(--sand-line);
+  border-radius: 16px; cursor: pointer; font: 600 .9rem var(--font-head); color: var(--ink); text-transform: capitalize; transition: border-color .2s ease, opacity .2s ease; }
+.bayangan__k img { height: 96px; width: auto; }
+.bayangan__k:disabled { opacity: .45; cursor: default; }
+.bayangan__k.ketemu { opacity: 1; border-color: #3BA55C; background: #DDF0D2; }
+
+/* ---------- Misi Pustakawan Cilik ---------- */
+.misi__judul { text-align: center; margin: 0 0 10px; font: 700 1rem var(--font-head); color: var(--ink-soft); }
+.misi__taman { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 440px; margin: 0 auto; }
+.misi__petak { aspect-ratio: 1; border: 0; border-radius: 16px; background: #CFE8B8; font-size: clamp(1.8rem, 8vmin, 2.6rem); cursor: pointer; transition: background-color .2s ease, transform .15s ease; }
+.misi__petak:hover { transform: scale(1.05); }
+.misi__petak.kosong { background: #E6E0D3; opacity: .55; }
+.misi__petak.ketemu { background: #FFE9A8; box-shadow: 0 0 0 4px #F7C531; }
+.misi__meja { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 64px; margin-bottom: 14px; }
+.misi__buku { width: 60px; height: 60px; border-radius: 14px; border: 3px solid var(--sand-line); background: var(--paper); font-size: 2rem; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease; }
+.misi__buku.dipegang { border-color: var(--orange-deep, #BF5C0A); transform: translateY(-6px); }
+.misi__rak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; margin: 0 auto; }
+.misi__rak-k { display: flex; flex-direction: column; gap: 6px; align-items: center; min-height: 110px; padding: 10px 6px; border: 0; border-radius: 16px;
+  background: var(--w); color: #fff; font: 700 1rem var(--font-head); cursor: pointer; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .18); }
+.misi__isi { font-size: 1.4rem; letter-spacing: -4px; min-height: 1.6em; }
+.misi__ruang { position: relative; height: 240px; max-width: 520px; margin: 0 auto; border-radius: 20px; background: #F3E4C3; overflow: hidden; transition: opacity .4s ease; }
+.misi__ruang.hilang { opacity: 0; }
+.misi__orang { position: absolute; font-size: 2.2rem; animation: misi-masuk .4s ease both; }
+@keyframes misi-masuk { from { opacity: 0; transform: scale(.4); } }
+.misi__angka { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.misi__angka .btn { min-width: 64px; min-height: 56px; justify-content: center; font-size: 1.3rem; }
+@media (prefers-reduced-motion: reduce) { .rapikan__buku--rak, .misi__orang { animation: none; } .tangkap__ruba { transition: none; } }

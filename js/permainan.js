@@ -8,6 +8,11 @@
      labirin  Jalan Ruba ke Rak Buku  labirin acak, gerak dengan panah atau usap
      pasang   Pasangkan Sampul        kartu memori sampul buku
      dandan   Dandani Ruba            pilih baju, bulu, aksesori, lalu simpan gambar
+     tangkap  Tangkap Buku            buku jatuh di tiga jalur, hindari batu
+     ingat    Ingat Urutan Ruba       ulangi urutan tombol yang menyala, makin lama makin panjang
+     rapikan  Rapikan Rak             ketuk buku bernomor dari kecil ke besar
+     bayangan Tebak Bayangan          kenali Ruba dari bayangannya
+     misi     Misi Pustakawan Cilik   quest tiga tahap: cari buku, antar ke rak, hitung pengunjung
      <paket>  tujuh kuis dari data/lomba-kuis.js, dimainkan sendiri dengan penghitung waktu
      puncak   hasil Puncak Petualangan main sendiri (dibaca di detail.html?lomba=SOLO)
    Skor tiap permainan 100 sampai 1000, dihitung dari waktu dan jumlah salah (lihat hitungSkor).
@@ -456,6 +461,270 @@
     })();
   }
 
+
+  /* =================== 7. TANGKAP BUKU =================== */
+  /* buku jatuh di tiga jalur, Ruba pindah jalur dengan ketuk, tombol, atau panah. Batu = salah. */
+  function tangkap() {
+    return new Promise((beres) => {
+      papan.innerHTML = "";
+      const BUKU = ["📕", "📗", "📘", "📙"], TARGET = 15;
+      const arena = el("div", "tangkap"); arena.setAttribute("role", "application"); arena.setAttribute("aria-label", "Area tangkap buku");
+      const sosok = el("img", "tangkap__ruba"); sosok.alt = "Ruba";
+      R.gambar({ outfit: "santai", warna: "oranye", tampak: "depan" }).then((x) => { sosok.src = x; }).catch(() => { sosok.src = "img/ruba/badan/santai-depan.png"; });
+      arena.append(sosok);
+      const kendali = el("div", "tangkap__kendali");
+      const kiri = el("button", "btn btn--ghost", "◀ Kiri"), kanan = el("button", "btn btn--ghost", "Kanan ▶");
+      kiri.type = kanan.type = "button"; kendali.append(kiri, kanan);
+      papan.append(arena, kendali);
+      let jalur = 1, dapat = 0, hidup = true, benda = [], akhir = 0, tunggu = 0;
+      const taruh = () => { sosok.style.left = (jalur * 33.333 + 16.666) + "%"; };
+      const geser = (d) => { jalur = Math.max(0, Math.min(2, jalur + d)); taruh(); };
+      kiri.onclick = () => geser(-1); kanan.onclick = () => geser(1);
+      arena.addEventListener("pointerdown", (e) => { const r = arena.getBoundingClientRect(); jalur = Math.max(0, Math.min(2, Math.floor(((e.clientX - r.left) / r.width) * 3))); taruh(); });
+      const tombol = (e) => { if (e.key === "ArrowLeft") { geser(-1); e.preventDefault(); } if (e.key === "ArrowRight") { geser(1); e.preventDefault(); } };
+      document.addEventListener("keydown", tombol);
+      taruh(); bintang(0, 5);
+      ruba.ucap(`Tangkap ${TARGET} buku! Hati-hati, jangan tangkap batu.`);
+      const loop = (t) => {
+        if (!hidup) return;
+        if (!arena.isConnected) { hidup = false; document.removeEventListener("keydown", tombol); return; }
+        const dt = akhir ? Math.min(0.05, (t - akhir) / 1000) : 0; akhir = t;
+        tunggu -= dt;
+        const laju = 34 + dapat * 2.2; /* persen tinggi per detik, makin cepat */
+        if (tunggu <= 0) {
+          const batu = Math.random() < 0.25;
+          const b = el("span", "tangkap__benda", batu ? "🪨" : pilihSatu(BUKU));
+          b.dataset.batu = batu ? "1" : ""; const j = Math.floor(Math.random() * 3);
+          b.style.left = (j * 33.333 + 16.666) + "%";
+          arena.append(b); benda.push({ b, j, y: -8, batu });
+          tunggu = Math.max(0.55, 1.15 - dapat * 0.035);
+        }
+        benda = benda.filter((x) => {
+          x.y += laju * dt; x.b.style.top = x.y + "%";
+          if (x.y >= 74 && x.y < 90 && !x.cek && x.j === jalur) {
+            x.cek = true; x.b.remove();
+            if (x.batu) { keliru(); goyang(sosok); ruba.ucap("Aduh, itu batu! Hindari, ya.", "sedih"); }
+            else { dapat++; bintang(Math.floor(dapat / 3), 5); ruba.ucap(`${dapat} dari ${TARGET} buku!`, dapat % 5 === 0 ? "senang" : null); }
+            return false;
+          }
+          if (x.y > 105) { x.b.remove(); return false; }
+          return true;
+        });
+        if (dapat >= TARGET) { hidup = false; document.removeEventListener("keydown", tombol); benda.forEach((x) => x.b.remove()); beres(); return; }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }).then(() => selesai("Semua buku tertangkap!", "Ruba-mu jago menangkap buku yang jatuh."));
+  }
+
+  /* =================== 8. INGAT URUTAN RUBA =================== */
+  const NADA = [{ e: "📚", n: "Buku" }, { e: "🌙", n: "Bulan" }, { e: "⭐", n: "Bintang" }, { e: "🍎", n: "Apel" }];
+  async function ingat() {
+    papan.innerHTML = "";
+    const kisi = el("div", "ingat");
+    const tb = NADA.map((x, i) => { const b = el("button", "ingat__k ingat__k--" + i); b.type = "button"; b.setAttribute("aria-label", x.n); b.append(el("span", "", x.e)); b.disabled = true; kisi.append(b); return b; });
+    papan.append(kisi);
+    const RONDE = 5, urut = [Math.floor(Math.random() * 4), Math.floor(Math.random() * 4)];
+    for (let r = 0; r < RONDE; r++) {
+      if (!kisi.isConnected) return;
+      bintang(r, RONDE);
+      urut.push(Math.floor(Math.random() * 4));
+      let benar = false;
+      while (!benar) {
+        if (!kisi.isConnected) return;
+        ruba.ucap(`Perhatikan ${urut.length} langkah ini…`);
+        tb.forEach((b) => { b.disabled = true; });
+        await tunda(700);
+        for (const i of urut) { tb[i].classList.add("nyala"); await tunda(gerakPelan ? 750 : 520); tb[i].classList.remove("nyala"); await tunda(200); }
+        ruba.ucap("Giliranmu! Ketuk sesuai urutan tadi.");
+        tb.forEach((b) => { b.disabled = false; });
+        benar = await new Promise((ok) => {
+          let k = 0;
+          tb.forEach((b, i) => {
+            b.onclick = () => {
+              b.classList.add("nyala"); setTimeout(() => b.classList.remove("nyala"), 180);
+              if (i === urut[k]) { k++; if (k === urut.length) ok(true); }
+              else { keliru(); goyang(kisi); ruba.ucap("Ups, urutannya beda. Lihat sekali lagi, ya!", "sedih"); ok(false); }
+            };
+          });
+        });
+        tb.forEach((b) => { b.onclick = null; b.disabled = true; });
+      }
+      ruba.ucap(pilihSatu(PUJI), "senang");
+      await tunda(800);
+    }
+    bintang(RONDE, RONDE);
+    selesai("Ingatanmu kuat sekali!", `Kamu mengingat urutan sampai ${urut.length} langkah.`);
+  }
+
+  /* =================== 9. RAPIKAN RAK =================== */
+  const WARNA_PUNGGUNG = ["#2F63A8", "#D2691E", "#2E8B57", "#B03A48", "#7A5AA6", "#C49A1A"];
+  async function rapikan() {
+    const JUMLAH = [6, 9, 12];
+    for (let r = 0; r < JUMLAH.length; r++) {
+      bintang(r, JUMLAH.length);
+      await satuRak(JUMLAH[r]);
+      ruba.ucap(pilihSatu(PUJI) + " Raknya rapi!", "senang");
+      await tunda(1000);
+    }
+    bintang(JUMLAH.length, JUMLAH.length);
+    selesai("Perpustakaannya rapi sekali!", "Semua buku sudah berurutan di rak.");
+  }
+  function satuRak(n) {
+    return new Promise((beres) => {
+      papan.innerHTML = "";
+      const rak = el("div", "rapikan__rak"); rak.setAttribute("aria-label", "Rak buku");
+      const meja = el("div", "rapikan__meja");
+      let mau = 1;
+      ruba.ucap(`Masukkan buku ke rak dari nomor 1 sampai ${n}. Ketuk berurutan!`);
+      acak(Array.from({ length: n }, (_, i) => i + 1)).forEach((no) => {
+        const b = el("button", "rapikan__buku", String(no)); b.type = "button";
+        b.style.setProperty("--w", WARNA_PUNGGUNG[no % WARNA_PUNGGUNG.length]);
+        b.style.setProperty("--t", 64 + ((no * 37) % 36) + "px");
+        b.addEventListener("click", () => {
+          if (no !== mau) { keliru(); goyang(b); ruba.ucap(`Cari buku nomor ${mau} dulu, ya.`, "sedih"); return; }
+          mau++; b.disabled = true; b.classList.add("pindah");
+          const p = el("span", "rapikan__buku rapikan__buku--rak", String(no));
+          p.style.setProperty("--w", WARNA_PUNGGUNG[no % WARNA_PUNGGUNG.length]); p.style.setProperty("--t", b.style.getPropertyValue("--t"));
+          rak.append(p);
+          if (mau > n) setTimeout(beres, 400); else ruba.ucap(`Bagus! Sekarang nomor ${mau}.`);
+        });
+        meja.append(b);
+      });
+      papan.append(rak, meja);
+    });
+  }
+
+  /* =================== 10. TEBAK BAYANGAN =================== */
+  async function bayangan() {
+    const RONDE = 5;
+    for (let r = 0; r < RONDE; r++) {
+      bintang(r, RONDE);
+      if (!(await satuBayangan())) return;
+      ruba.ucap(pilihSatu(PUJI), "senang");
+      await tunda(1100);
+    }
+    bintang(RONDE, RONDE);
+    selesai("Kamu jago menebak bayangan!", "Semua bayangan Ruba berhasil kamu kenali.");
+  }
+  async function satuBayangan() {
+    papan.innerHTML = "";
+    const pilihan = acak(OUTFIT).slice(0, 4), benar = Math.floor(Math.random() * 4);
+    const warna = pilihSatu(WARNA), aks = Math.random() < 0.5 ? [pilihSatu(AKS)] : [];
+    ruba.ucap("Bayangan siapa ini? Pilih Ruba yang cocok.");
+    const gb = await Promise.all(pilihan.map((o) => R.gambar({ outfit: o, warna, tampak: "depan", aksesori: aks }).catch(() => `img/ruba/badan/${o}-depan.png`)));
+    const wadahSiluet = el("div", "bayangan__siluet"); const im = el("img"); im.src = gb[benar]; im.alt = "Bayangan Ruba"; wadahSiluet.append(im);
+    const kisi = el("div", "bayangan__pilihan");
+    papan.append(wadahSiluet, kisi);
+    return new Promise((beres) => {
+      pilihan.forEach((o, i) => {
+        const b = el("button", "bayangan__k"); b.type = "button";
+        const g = el("img"); g.src = gb[i]; g.alt = ""; b.append(g, el("span", "", R.OUTFIT[o] || o));
+        b.addEventListener("click", () => {
+          if (i === benar) { wadahSiluet.classList.add("terbuka"); b.classList.add("ketemu"); [...kisi.children].forEach((x) => { x.disabled = true; }); beres(true); }
+          else { keliru(); goyang(b); b.disabled = true; ruba.ucap("Bukan yang itu. Lihat lagi bentuknya!", "sedih"); }
+        });
+        kisi.append(b);
+      });
+    });
+  }
+
+  /* =================== 11. MISI PUSTAKAWAN CILIK (quest tiga tahap) =================== */
+  async function misi() {
+    bintang(0, 3);
+    await misiCari(); ruba.ucap("Misi 1 beres! Bukunya ketemu.", "senang"); await tunda(1100);
+    bintang(1, 3);
+    await misiAntar(); ruba.ucap("Misi 2 beres! Semua buku di rak yang tepat.", "senang"); await tunda(1100);
+    bintang(2, 3);
+    await misiHitung();
+    bintang(3, 3);
+    selesai("Misi selesai, Pustakawan Cilik!", "Kamu menemukan buku, merapikan rak, dan menghitung pengunjung.");
+  }
+  /* tahap 1: cari buku yang hilang di taman. Ketukan salah memberi petunjuk arah. */
+  function misiCari() {
+    return new Promise((beres) => {
+      papan.innerHTML = "";
+      const KOL = 4, BAR = 3, HIAS = ["🌳", "🌼", "🪨", "🌷", "🍄", "🌿"];
+      const target = Math.floor(Math.random() * KOL * BAR);
+      papan.append(el("p", "misi__judul", "Misi 1 dari 3 · Cari buku yang hilang"));
+      const kisi = el("div", "misi__taman");
+      ruba.ucap("Buku perpustakaan hilang di taman! Ketuk tempat yang kamu curigai.");
+      for (let i = 0; i < KOL * BAR; i++) {
+        const b = el("button", "misi__petak", pilihSatu(HIAS)); b.type = "button"; b.setAttribute("aria-label", "Tempat " + (i + 1));
+        b.addEventListener("click", () => {
+          if (i === target) { b.textContent = "📖"; b.classList.add("ketemu"); [...kisi.children].forEach((x) => { x.disabled = true; }); setTimeout(beres, 500); return; }
+          keliru(); b.disabled = true; b.classList.add("kosong");
+          const dx = (target % KOL) - (i % KOL), dy = Math.floor(target / KOL) - Math.floor(i / KOL);
+          const arah = [dy < 0 ? "atas" : dy > 0 ? "bawah" : "", dx < 0 ? "kiri" : dx > 0 ? "kanan" : ""].filter(Boolean).join(" ");
+          ruba.ucap(`Bukan di sini. Coba lebih ke ${arah}!`, "sedih");
+        });
+        kisi.append(b);
+      }
+      papan.append(kisi);
+    });
+  }
+  /* tahap 2: antar buku ke rak sesuai warna sampul. Ketuk buku, lalu ketuk raknya. */
+  function misiAntar() {
+    return new Promise((beres) => {
+      papan.innerHTML = "";
+      const JENIS = [{ w: "#B03A48", n: "Cerita", e: "📕" }, { w: "#2F63A8", n: "Sains", e: "📘" }, { w: "#2E8B57", n: "Alam", e: "📗" }];
+      const buku = acak([0, 0, 1, 1, 2, 2]);
+      let dipegang = null, sisa = buku.length;
+      papan.append(el("p", "misi__judul", "Misi 2 dari 3 · Antar buku ke rak yang tepat"));
+      ruba.ucap("Ketuk satu buku, lalu ketuk rak yang warnanya sama.");
+      const meja = el("div", "misi__meja"), rakDaftar = el("div", "misi__rak");
+      buku.forEach((j) => {
+        const b = el("button", "misi__buku", JENIS[j].e); b.type = "button"; b.setAttribute("aria-label", "Buku " + JENIS[j].n);
+        b.addEventListener("click", () => {
+          [...meja.children].forEach((x) => x.classList.remove("dipegang"));
+          dipegang = { b, j }; b.classList.add("dipegang");
+          ruba.ucap(`Buku ${JENIS[j].n}. Ke rak mana?`);
+        });
+        meja.append(b);
+      });
+      JENIS.forEach((x, j) => {
+        const r = el("button", "misi__rak-k"); r.type = "button"; r.style.setProperty("--w", x.w);
+        r.append(el("b", "", "Rak " + x.n), el("span", "misi__isi"));
+        r.addEventListener("click", () => {
+          if (!dipegang) { ruba.ucap("Pilih bukunya dulu, ya."); return; }
+          if (dipegang.j !== j) { keliru(); goyang(r); ruba.ucap("Warnanya beda. Cari rak yang cocok!", "sedih"); return; }
+          r.querySelector(".misi__isi").textContent += x.e;
+          dipegang.b.remove(); dipegang = null; sisa--;
+          if (!sisa) setTimeout(beres, 400); else ruba.ucap(pilihSatu(PUJI) + ` Tinggal ${sisa} buku.`, "senang");
+        });
+        rakDaftar.append(r);
+      });
+      papan.append(meja, rakDaftar);
+    });
+  }
+  /* tahap 3: hitung pengunjung yang lewat sebentar, lalu pilih jumlahnya */
+  async function misiHitung() {
+    for (;;) {
+      papan.innerHTML = "";
+      papan.append(el("p", "misi__judul", "Misi 3 dari 3 · Hitung pengunjung"));
+      const n = 4 + Math.floor(Math.random() * 5);
+      const ruang = el("div", "misi__ruang");
+      const ISI = ["🧒", "👧", "👦", "🧑", "🦊"];
+      for (let i = 0; i < n; i++) { const t = el("span", "misi__orang", pilihSatu(ISI)); t.style.left = 6 + Math.random() * 82 + "%"; t.style.top = 8 + Math.random() * 70 + "%"; ruang.append(t); }
+      papan.append(ruang);
+      ruba.ucap("Pengunjung datang! Hitung cepat sebelum mereka masuk…");
+      await tunda(gerakPelan ? 4000 : 3000);
+      if (!ruang.isConnected) return;
+      ruang.classList.add("hilang");
+      const opsi = acak([n, n - 1, n + 1, n + 2].filter((x, i, a) => x > 0 && a.indexOf(x) === i)).slice(0, 4);
+      if (!opsi.includes(n)) opsi[0] = n;
+      ruba.ucap("Berapa pengunjung yang datang?");
+      const kisi = el("div", "misi__angka");
+      const benar = await new Promise((ok) => {
+        acak(opsi).forEach((x) => { const b = el("button", "btn btn--ghost", String(x)); b.type = "button"; b.onclick = () => ok(x === n); kisi.append(b); });
+        papan.append(kisi);
+      });
+      if (benar) return;
+      keliru(); ruba.ucap(`Belum tepat, tadi ada ${n}. Coba sekali lagi!`, "sedih");
+      await tunda(1400);
+    }
+  }
+
   /* =================== daftar permainan =================== */
   const GAME = {
     eja: { judul: "Eja Bareng Ruba", jalan: eja, baju: { outfit: "anak-sekolah" }, target: 50, waktu: 120 },
@@ -463,7 +732,12 @@
     beda: { judul: "Cari yang Beda", jalan: beda, baju: { outfit: "petualang", aksesori: ["kacamata"] }, target: 35, waktu: 90 },
     labirin: { judul: "Jalan Ruba ke Rak Buku", jalan: labirin, baju: { outfit: "pustakawan" }, target: 60, waktu: 150 },
     pasang: { judul: "Pasangkan Sampul", jalan: pasang, baju: { outfit: "pendongeng" }, target: 45, waktu: 120 },
-    dandan: { judul: "Dandani Ruba", jalan: dandan, waktu: 90, tanpaPapan: true }
+    dandan: { judul: "Dandani Ruba", jalan: dandan, waktu: 90, tanpaPapan: true },
+    tangkap: { judul: "Tangkap Buku", jalan: tangkap, baju: { outfit: "santai" }, target: 40, waktu: 90 },
+    ingat: { judul: "Ingat Urutan Ruba", jalan: ingat, baju: { outfit: "batik" }, target: 70, waktu: 150 },
+    rapikan: { judul: "Rapikan Rak", jalan: rapikan, baju: { outfit: "pustakawan" }, target: 50, waktu: 120 },
+    bayangan: { judul: "Tebak Bayangan", jalan: bayangan, baju: { outfit: "petualang" }, target: 35, waktu: 90 },
+    misi: { judul: "Misi Pustakawan Cilik", jalan: misi, baju: { outfit: "pramuka" }, target: 60, waktu: 150 }
   };
   if (window.PAKET_KUIS) Object.entries(PAKET_KUIS).forEach(([id, p]) => {
     GAME[id] = { judul: p.judul, jalan: () => kuisSendiri(id), baju: { outfit: "pendongeng" }, kuis: true };
