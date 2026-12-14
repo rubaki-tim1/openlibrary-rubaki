@@ -20,7 +20,7 @@
     ambil(k, d) { try { const v = localStorage.getItem("rubaki:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     taruh(k, v) { try { localStorage.setItem("rubaki:" + k, JSON.stringify(v)); } catch { /* mode privat */ } }
   };
-  const tampil = (id) => ["layarDaftar", "layarTunggu", "layarPesan", "layarDepan"].forEach((x) => { $("#" + x).hidden = x !== id; });
+  const tampil = (id) => ["layarDaftar", "layarTunggu", "layarSoal", "layarPesan", "layarDepan"].forEach((x) => { $("#" + x).hidden = x !== id; });
 
   /* rubah pemain = RUBA asli (js/rubah-lomba.js), gambarnya disiapkan di kanvas lalu dipakai ulang */
   /* outfit disimpan di kolom "aksen" supaya aturan Firestore tidak perlu diubah */
@@ -141,16 +141,97 @@
     tampil("layarTunggu");
     S.pantauSesi(kode, (sesi) => {
       if (!sesi) return;
-      if (sesi.status === "main") location.href = `detail.html?id=${encodeURIComponent(sesi.buku)}&lomba=${encodeURIComponent(kode)}`;
+      if (sesi.status === "main" && !mainSoal.jalan) mainSoal(kode, aku);
       if (sesi.status === "selesai") pesan("Lombanya sudah selesai", "Lihat layar depan untuk tahu siapa juaranya!");
     });
+  }
+
+  /* ---------- Balapan soal: satu soal benar = naik satu batu, 11 batu sampai puncak ----------
+     Soal diambil acak dari paket kuis (data/lomba-kuis.js), urutannya beda tiap HP. Jawaban salah tidak
+     menaikkan batu: kunci jawaban ditunjukkan sebentar lalu soal berikutnya muncul. Poin per soal benar
+     10 ditambah bonus cepat sampai 8, jadi paling besar 198 (aturan Firestore membatasi skor 200). */
+  const BATU_PUNCAK = 11;
+  function kumpulanSoal() {
+    const semua = [];
+    Object.values(window.PAKET_KUIS || {}).forEach((pk) => pk.soal.forEach((x) => {
+      if (x.jenis !== "urut" && x.pilihan && !x.kabur) semua.push({ ...x, bagian: pk.judul });
+    }));
+    for (let i = semua.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [semua[i], semua[j]] = [semua[j], semua[i]]; }
+    return semua;
+  }
+  async function mainSoal(kode, aku) {
+    mainSoal.jalan = true;
+    const daftar = kumpulanSoal();
+    if (!daftar.length) return pesan("Soal belum tersedia", "Tanya kakak panitia, ya.");
+    const kini = (await S.ambilAku(kode).catch(() => null)) || aku;
+    let batu = Math.min(BATU_PUNCAK, kini.langkah || 0), skor = kini.skor || 0, ke = 0, mulai = 0, kunci = false;
+    $("#soalRubah").textContent = ""; $("#soalRubah").append(imgRubah(aku, "ls__rubah"));
+    tampil("layarSoal");
+    const segarAtas = () => {
+      $("#soalBatu").textContent = `Batu ${batu} dari ${BATU_PUNCAK}`;
+      $("#soalSkor").textContent = skor + " poin";
+      $("#soalBar").style.width = (batu / BATU_PUNCAK) * 100 + "%";
+    };
+    const lapor = (selesai) => S.lapor(kode, { langkah: batu, total: BATU_PUNCAK, skor, ...(selesai ? { selesai: "sekarang" } : {}) }).catch(() => setTimeout(() => lapor(selesai), 2500));
+    const puncak = () => {
+      $("#soalIsi").hidden = true; $("#soalTamat").hidden = false;
+      $("#soalTamatTeks").textContent = `Kamu sampai di puncak dengan ${skor} poin. Lihat layar depan untuk tahu siapa juaranya!`;
+      suara("audio/sfx/hore.mp3");
+    };
+    if (kini.selesai || batu >= BATU_PUNCAK) { segarAtas(); return puncak(); }
+
+    function tampilkan() {
+      const soal = daftar[ke % daftar.length]; ke++;
+      kunci = false; mulai = Date.now();
+      $("#soalBagian").textContent = soal.bagian;
+      $("#soalTanya").textContent = soal.tanya;
+      const g = $("#soalGambar"); g.hidden = !soal.gambar; if (soal.gambar) g.src = soal.gambar;
+      $("#soalUcap").textContent = ""; $("#soalUcap").className = "ls__ucap";
+      const wadah = $("#soalPilihan"); wadah.innerHTML = "";
+      wadah.className = "ls__pilihan" + (soal.pilihan.length === 2 ? " ls__pilihan--dua" : "") + (soal.pilihan.some((p) => p.gambar || p.warna) ? " ls__pilihan--gambar" : "");
+      soal.pilihan.forEach((p, i) => {
+        const b = el("button", "ls__pil ls__pil--" + i); b.type = "button";
+        b.append(el("span", "ls__huruf", "ABCD"[i]));
+        if (p.warna) b.append(imgRubah({ warna: p.warna, aksen: "polos", aksesori: [] }, "ls__pil-rubah"));
+        else if (p.gambar) { const im = el("img", "ls__pil-gambar"); im.src = p.gambar; im.alt = p.teks ? "" : "Gambar pilihan"; b.append(im); }
+        if (p.teks) b.append(el("span", "ls__pil-teks", p.teks));
+        b.addEventListener("click", () => jawab(i, soal, b));
+        wadah.append(b);
+      });
+      wadah.classList.add("ls__masuk");
+    }
+    function jawab(i, soal, tombol) {
+      if (kunci) return; kunci = true;
+      const benar = i === soal.benar;
+      const tombolSemua = [...$("#soalPilihan").children];
+      tombolSemua.forEach((b, k) => { b.disabled = true; b.classList.add(k === soal.benar ? "ls__pil--benar" : "ls__pil--redup"); });
+      if (!benar) tombol.classList.add("ls__pil--salah");
+      const ucap = $("#soalUcap");
+      if (benar) {
+        const detik = (Date.now() - mulai) / 1000;
+        const poin = 10 + Math.max(0, Math.round(8 - detik / 2));
+        batu = Math.min(BATU_PUNCAK, batu + 1); skor = Math.min(200, skor + poin);
+        ucap.textContent = batu >= BATU_PUNCAK ? "Benar! Ruba-mu sampai di puncak!" : `Benar! +${poin} poin, Ruba-mu naik ke batu ${batu}.`;
+        ucap.classList.add("ls__ucap--benar");
+        segarAtas(); lapor(batu >= BATU_PUNCAK);
+        $("#soalRubah").classList.remove("ls__lompat"); void $("#soalRubah").offsetWidth; $("#soalRubah").classList.add("ls__lompat");
+        suara("audio/sfx/muncul.mp3");
+      } else {
+        ucap.textContent = "Belum tepat. Ruba-mu tetap di batu ini, coba soal berikutnya!";
+        ucap.classList.add("ls__ucap--salah");
+      }
+      setTimeout(() => (batu >= BATU_PUNCAK ? puncak() : tampilkan()), benar ? 1100 : 1900);
+    }
+    segarAtas();
+    tampilkan();
+    S.pantauSesi(kode, (sesi) => { if (sesi && sesi.status === "selesai") pesan("Lomba sudah ditutup", `Poinmu ${skor}. Lihat layar depan untuk tahu siapa juaranya!`); });
   }
 
   /* ============================== LAYAR DEPAN ============================== */
   /* jalur naik gunung yang berkelok (zigzag) seperti peta petualangan Kahoot/Quizizz.
      Koordinat dalam papan 1600 x 900. Titik 0 = perkemahan start, 11 = puncak. Papan Terdepan ada di kanan. */
   const BATU = [[150, 812], [330, 808], [520, 796], [712, 806], [905, 786], [1040, 664], [850, 612], [650, 626], [452, 594], [316, 470], [500, 382], [700, 262]];
-  const TANDA = { 4: "Tamat", 8: "Urutkan", 11: "Puncak" };
+  const TANDA = { 11: "Puncak" };
 
   /* angka acak yang selalu sama, supaya pemandangan tidak berubah tiap dimuat */
   function acakTetap(benih) { let s = benih; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -334,7 +415,7 @@
     S.pantauSesi(kode, (s) => {
       if (!s) return;
       sesi = s;
-      $("#judulBuku").textContent = s.judul ? "Buku: " + s.judul : "";
+      $("#judulBuku").textContent = "Jawab benar satu soal, naik satu batu. Siapa duluan sampai puncak?";
       if (s.status !== status) {
         status = s.status;
         $("#panelLobi").hidden = status !== "lobi";

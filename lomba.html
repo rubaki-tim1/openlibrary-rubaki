@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=21">
-  <link rel="stylesheet" href="css/lomba.css?v=1">
+  <link rel="stylesheet" href="css/lomba.css?v=2">
 </head>
 <body class="lomba" data-halaman="lomba">
 
@@ -46,8 +46,28 @@
       <div class="lp__rubah-tunggu" id="rubahTunggu" aria-hidden="true"></div>
       <h1 class="lp__judul" id="judulTunggu">Kamu sudah masuk!</h1>
       <p class="lp__teks" id="teksTunggu">Lihat layar depan. Lomba mulai begitu kakak panitia memberi aba-aba.</p>
-      <p class="lp__teks lp__teks--kecil">Tips: baca ceritanya baik-baik, karena setelah tamat ada kuis kecil.</p>
+      <p class="lp__teks lp__teks--kecil">Begitu mulai, jawab soal satu per satu. Tiap jawaban benar membuat Ruba-mu naik satu batu. Siapa duluan sampai puncak?</p>
     </div>
+  </main>
+
+  <!-- ===== PEMAIN: balapan soal ===== -->
+  <main class="lp ls" id="layarSoal" hidden>
+    <div class="ls__atas">
+      <div class="ls__rubah-wadah" id="soalRubah" aria-hidden="true"></div>
+      <div class="ls__status"><b id="soalBatu">Batu 0 dari 11</b><span id="soalSkor">0 poin</span>
+        <span class="ls__jalur"><i id="soalBar"></i></span></div>
+    </div>
+    <section class="ls__isi" id="soalIsi" aria-live="polite">
+      <p class="ls__bagian" id="soalBagian"></p>
+      <h1 class="ls__tanya" id="soalTanya"></h1>
+      <img class="ls__gambar" id="soalGambar" alt="" hidden>
+      <div class="ls__pilihan" id="soalPilihan"></div>
+      <p class="ls__ucap" id="soalUcap" role="status"></p>
+    </section>
+    <section class="lp__kartu lp__kartu--tengah" id="soalTamat" hidden>
+      <h1 class="lp__judul">Sampai di puncak! 🎉</h1>
+      <p class="lp__teks" id="soalTamatTeks"></p>
+    </section>
   </main>
 
   <!-- ===== PEMAIN: pesan ===== -->
@@ -115,11 +135,12 @@
   </main>
 
   <script src="js/firebase-config.js?v=1"></script>
-  <script src="js/lomba-server.js?v=1"></script>
+  <script src="js/lomba-server.js?v=2"></script>
   <script src="js/lomba-tunggu.js?v=1"></script>
+  <script src="data/lomba-kuis.js?v=1"></script>
   <script src="js/rubah-lomba.js?v=1"></script>
   <script src="vendor/qrcode.js"></script>
   <script src="js/kunci-host.js?v=1"></script>
-  <script src="js/lomba.js?v=4"></script>
+  <script src="js/lomba.js?v=5"></script>
 </body>
 </html>

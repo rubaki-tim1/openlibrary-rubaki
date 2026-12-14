@@ -13,7 +13,7 @@
    Tiap pemain hanya bisa menulis dokumennya sendiri (login tamu Firebase, tanpa layar login).
    ========================================================= */
 (function () {
-  const SERVER = "firestore";
+  const SERVER = new URLSearchParams(location.search).get("server") === "lokal" ? "lokal" : "firestore";
 
   const FIREBASE_JS = ["vendor/firebase/app-compat.js", "vendor/firebase/auth-compat.js", "vendor/firebase/firestore-compat.js"];
 
