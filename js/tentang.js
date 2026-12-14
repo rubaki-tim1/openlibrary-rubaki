@@ -157,7 +157,7 @@ const kanvas = () => $(".rh-kanvas", badan);
 const MULUT = [[0, "A"], [0.16, "M"], [0.22, "O"], [0.42, "M"], [0.5, "A"], [0.66, null]];
 /* obrol: kalimat pembuka tiap langkah; balas: [tombol, jawaban rubah]; tangkap: ucapan saat semua hiasan tertangkap */
 const TEKS = {
-  sapa:    { obrol: "Halo! Aku Ruba dari RUBAKI. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Ruba!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Ruba. Namaku diambil dari RUBAKI, lho."]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
+  sapa:    { obrol: "Halo! Aku Ruba. Coba tangkap bintang di sekitarku!", balas: [["Halo juga, Ruba!", "Senang kenalan! Ketuk Lanjut, ya. Aku mau cerita tentang diriku."], ["Namamu siapa?", "Panggil saja aku Ruba. Namaku diambil dari RUBAKI, lho."]], tangkap: "Wah, semua bintangku tertangkap! Kamu cepat sekali." },
   telinga: { obrol: "Telingaku langsung berdiri kalau ada yang mendongeng. Kamu suka dibacakan cerita?", balas: [["Suka!", "Asyik! Ketuk not-not itu, kita main musik sebentar."], ["Lebih suka baca sendiri", "Keren! Pilih buku sesuai jenjangmu, ya."]], tangkap: "Lagunya jadi! Telingaku senang sekali." },
   mata:    { obrol: "Aku suka membaca pelan-pelan, huruf demi huruf. Bantu aku mengeja A, B, C?", balas: [["Ayo!", "Ketuk hurufnya satu per satu, nanti aku ikut membaca."]], tangkap: "A, B, C! Kamu sudah jadi teman membacaku." },
   buku:    { obrol: "Ini buku favoritku! Hatinya tanda aku membaca karena suka.", balas: [["Aku juga punya!", "Simpan buku favoritmu dengan tombol hati di Koleksi."], ["Buku apa itu?", "Rahasia! Tapi ada banyak cerita seru di rak Koleksi."]], tangkap: "Semua hatinya kamu kumpulkan. Terima kasih sudah suka membaca!" },
