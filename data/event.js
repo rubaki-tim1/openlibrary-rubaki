@@ -4,8 +4,20 @@
      id       nama unik tanpa spasi, jadi alamat event.html#id
      bulan    1-12, hari 1-31 (diperingati tiap tahun)
      kategori Anak, Remaja, Pendidikan, Perpustakaan, Literasi, atau Internasional
-     nama, ringkas (satu kalimat untuk kartu Beranda), isi (paragraf di halaman Event), dasar (dasar penetapan) */
+     nama, ringkas (satu kalimat untuk kartu Beranda), isi (paragraf di halaman Event), dasar (dasar penetapan)
+     tahun    (boleh kosong) isi untuk event sekali jalan, bukan peringatan tahunan
+     tautan, tombol (boleh kosong) tombol ajakan di kartu, misalnya masuk ke lomba */
 var EVENT = [
+  {
+    id: "peluncuran-rubaki",
+    bulan: 12, hari: 15, tahun: 2026,
+    kategori: "Lomba",
+    nama: "Peluncuran RUBAKI: Puncak Petualangan",
+    ringkas: "Lomba membaca bareng! Setiap halaman yang kamu baca membuat Ruba-mu naik satu batu.",
+    isi: "Rayakan peluncuran RUBAKI dengan membaca Aku Sayang Ibu bersama teman-teman. Pilih pakaian dan warna Ruba-mu, lalu tunggu aba-aba dari kakak panitia. Setiap halaman yang kamu baca membuat Ruba-mu naik satu batu menuju puncak bukit. Setelah tamat, ada kuis kecil tentang ceritanya.",
+    tautan: "lomba.html?kode=RUBAKI26",
+    tombol: "Ikut lomba"
+  },
   {
     id: "hari-pendidikan-nasional",
     bulan: 5, hari: 2,

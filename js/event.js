@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
 
   function berikutnya(ev) {
+    if (ev.tahun) return new Date(ev.tahun, ev.bulan - 1, ev.hari);   /* event sekali jalan */
     var d = new Date(hariIni.getFullYear(), ev.bulan - 1, ev.hari);
     if (d < hariIni) d.setFullYear(d.getFullYear() + 1);
     return d;
@@ -34,6 +35,8 @@ document.addEventListener("DOMContentLoaded", function () {
     return e;
   }
 
+  /* event sekali jalan yang tanggalnya sudah lewat tidak ditampilkan lagi */
+  EVENT = EVENT.filter(function (ev) { return !ev.tahun || berikutnya(ev) >= hariIni; });
   var terdekat = EVENT.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b); })[0];
   var urutKalender = EVENT.slice().sort(function (a, b) { return a.bulan - b.bulan || a.hari - b.hari; });
 
@@ -58,6 +61,12 @@ document.addEventListener("DOMContentLoaded", function () {
       dasar.appendChild(el("strong", "", "Dasar penetapan "));
       dasar.appendChild(document.createTextNode(ev.dasar));
       badan.appendChild(dasar);
+    }
+
+    if (ev.tautan) {
+      var ajak = el("a", "btn btn--primary event-card__ajak", ev.tombol || "Ikut");
+      ajak.href = ev.tautan;
+      badan.appendChild(ajak);
     }
 
     li.appendChild(tgl);

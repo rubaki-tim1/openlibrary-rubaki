@@ -496,7 +496,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (d < hariIni) d.setFullYear(d.getFullYear() + 1);
     return d;
   }
-  var urut = daftarEvent.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b); });
+  var urut = daftarEvent.filter(function (ev) { return !ev.tahun || new Date(ev.tahun, ev.bulan - 1, ev.hari) >= hariIni; }).sort(function (a, b) { return berikutnya(a) - berikutnya(b); });
 
   var daftar = el("ol", "event-mini-list");
   daftar.setAttribute("aria-label", "Event literasi terdekat");
