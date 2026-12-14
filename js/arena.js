@@ -51,7 +51,9 @@
 
   /* ---------- Main Bareng: pilih rangkaian ---------- */
   const dipilih = [];
-  [...KUIS, ...GAME].forEach((x) => {
+  const SEMUA_PILIH = [...KUIS, PUNCAK, ...GAME];
+  const judulPilih = (id) => (SEMUA_PILIH.find((x) => x.id === id) || { judul: id }).judul;
+  SEMUA_PILIH.forEach((x) => {
     const li = el("li", "arena-pilih__item");
     const label = el("label");
     const cek = el("input"); cek.type = "checkbox"; cek.value = x.id;
@@ -72,10 +74,19 @@
       li.querySelector(".arena-pilih__no").textContent = k >= 0 ? k + 1 : "";
       li.classList.toggle("dipilih", k >= 0);
     });
-    const nama = dipilih.map((id) => (PAKET_KUIS[id] || RubaMain.GAME[id]).judul);
+    const nama = dipilih.map(judulPilih);
     $("#urutanPilih").textContent = nama.length ? "Urutan " + nama.join(", lalu ") + "." : "Belum ada permainan yang dipilih.";
     $("#bukaRangkaian").disabled = !dipilih.length;
+    $("#pilihSemua").textContent = dipilih.length === SEMUA_PILIH.length ? "Kosongkan pilihan" : "Pilih semua";
   }
+  /* centang semua sekaligus (urutan mengikuti daftar), atau kosongkan kalau semua sudah tercentang */
+  $("#pilihSemua").addEventListener("click", () => {
+    const semua = dipilih.length === SEMUA_PILIH.length;
+    dipilih.length = 0;
+    if (!semua) SEMUA_PILIH.forEach((x) => dipilih.push(x.id));
+    document.querySelectorAll(".arena-pilih__item input").forEach((c) => { c.checked = !semua; });
+    segarPilihan();
+  });
   /* kode acak untuk layar depan, tanpa huruf yang mirip angka (O, I, L) */
   const kodeBaru = () => { const h = "ABCDEFGHJKMNPQRSTUVWXYZ"; return "RB" + h[Math.floor(Math.random() * h.length)] + String(Math.floor(100 + Math.random() * 900)); };
   $("#bukaRangkaian").addEventListener("click", () => { if (dipilih.length) location.href = `kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}`; });
@@ -108,7 +119,7 @@
   const judulSesi = (x) => {
     if (x.jenis === "puncak") return "Puncak Petualangan";
     const ids = String(x.paket || "").split(",");
-    return ids.length > 1 ? "Main Bareng RUBAKI" : (PAKET_KUIS[ids[0]] || RubaMain.GAME[ids[0]] || { judul: "Lomba" }).judul;
+    return ids.length > 1 ? "Main Bareng RUBAKI" : judulPilih(ids[0]);
   };
   async function segarkan() {
     let daftar = [];

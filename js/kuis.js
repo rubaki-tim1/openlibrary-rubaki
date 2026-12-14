@@ -34,17 +34,22 @@
     if (p.teks) wadah.append(el("span", "k-pil__teks", p.teks));
   }
 
+  /* Puncak Petualangan sebagai satu ronde: buku flip dibuka di dalam HP pemain (iframe detail.html?lomba=RANGKAI),
+     progres batu dikirim lewat postMessage lalu disimpan di field langkah pemain supaya tampil di layar depan. */
+  const PUNCAK = { judul: "Puncak Petualangan", buku: "aku-sayang-ibu", judulBuku: "Aku Sayang Ibu", waktu: 480, batu: 11 };
+
   /* Rangkaian: gabungan soal dari beberapa kuis dan permainan. Satu permainan = satu "soal" berjenis game. */
   function rangkai(idStr) {
-    const ids = String(idStr || "").split(",").filter((id) => PAKET_KUIS[id] || (window.RubaMain && RubaMain.GAME[id]));
+    const ids = String(idStr || "").split(",").filter((id) => id === "puncak" || PAKET_KUIS[id] || (window.RubaMain && RubaMain.GAME[id]));
     if (!ids.length) return null;
     const soal = [];
     ids.forEach((id) => {
-      if (PAKET_KUIS[id]) PAKET_KUIS[id].soal.forEach((x) => soal.push({ ...x, bagian: PAKET_KUIS[id].judul }));
+      if (id === "puncak") soal.push({ jenis: "game", game: "puncak", bagian: PUNCAK.judul, tanya: `Baca ${PUNCAK.judulBuku} sampai tamat, lalu jawab kuisnya. Ruba-mu naik batu demi batu!`, waktu: PUNCAK.waktu });
+      else if (PAKET_KUIS[id]) PAKET_KUIS[id].soal.forEach((x) => soal.push({ ...x, bagian: PAKET_KUIS[id].judul }));
       else { const g = RubaMain.GAME[id]; soal.push({ jenis: "game", game: id, bagian: g.judul, tanya: id === "dandan" ? "Dandani Ruba-mu, lalu kirim ke layar depan untuk parade!" : `Main ${g.judul} di HP-mu! Makin cepat dan sedikit salah, makin besar poinnya.`, waktu: g.waktu || 120 }); }
     });
     const tunggal = ids.length === 1;
-    const pertama = PAKET_KUIS[ids[0]] || RubaMain.GAME[ids[0]];
+    const pertama = ids[0] === "puncak" ? PUNCAK : PAKET_KUIS[ids[0]] || RubaMain.GAME[ids[0]];
     return { judul: tunggal ? pertama.judul : "Main Bareng RUBAKI", soal, ids };
   }
 
@@ -132,12 +137,38 @@
       }
     });
 
+    /* ronde Puncak di HP: buku flip di dalam bingkai, progres dan skor akhir datang lewat postMessage */
+    function mainPuncak(wadah, nomor) {
+      wadah.className = "kp__game kp__puncak";
+      const info = el("p", "kp__ucap", "Batu 0 dari 11 · 0 poin"); info.setAttribute("aria-live", "polite");
+      const bingkai = el("iframe", "kp__buku");
+      bingkai.title = "Buku " + PUNCAK.judulBuku;
+      bingkai.src = `detail.html?id=${PUNCAK.buku}&lomba=RANGKAI`;
+      wadah.append(info, bingkai);
+      let terakhir = -1, terkirim = false;
+      const dengar = async (e) => {
+        if (e.origin !== location.origin || e.source !== bingkai.contentWindow) return;
+        const d = e.data || {};
+        if (d.rubaki !== "puncak" || statusKini !== "soal") return;
+        const batu = Math.round((Math.min(d.langkah, d.total) / Math.max(1, d.total)) * PUNCAK.batu);
+        info.textContent = d.selesai ? `Sampai di puncak! ${d.skor} poin` : `Batu ${batu} dari ${PUNCAK.batu} · ${d.skor} poin`;
+        if (batu > terakhir) { terakhir = batu; S.progres(kode, batu, PUNCAK.batu).catch(() => {}); }
+        if (d.selesai && !terkirim) {
+          terkirim = true;
+          try { await S.jawab(kode, nomor, String(d.skor), d.skor, true); removeEventListener("message", dengar); tunggu(`Sampai di puncak! ${d.skor} poin`, "Tunggu teman-teman yang lain, ya."); }
+          catch { terkirim = false; info.textContent = "Belum terkirim. Periksa internetmu."; }
+        }
+      };
+      addEventListener("message", dengar);
+    }
+
     function tampilSoal(soal, nomor) {
       $("#pTunggu").hidden = true; $("#pSoal").hidden = false;
       $("#pNomor").textContent = (paket.ids.length > 1 ? soal.bagian + " · " : "") + `${nomor + 1} dari ${paket.soal.length}`;
       $("#pTanya").textContent = soal.tanya;
       const wadah = $("#pPilihan"); wadah.innerHTML = ""; wadah.className = "kp__pilihan";
       $("#pKirimUrut").hidden = true;
+      if (soal.jenis === "game" && soal.game === "puncak") { mainPuncak(wadah, nomor); return; }
       if (soal.jenis === "game") {
         /* permainan mini dimainkan langsung di HP, hasilnya dikirim seperti jawaban */
         wadah.className = "kp__game game";
@@ -314,6 +345,20 @@
     function gameHost(soal, n, hasil, wadah) {
       wadah.innerHTML = "";
       const sudah = pemainKini.filter((p) => p.nomor === n && p.jawab !== "");
+      if (soal.game === "puncak" && !hasil) {
+        /* saat ronde Puncak berjalan: satu baris per pemain, batu ke berapa */
+        if (!pemainKini.length) { wadah.append(el("p", "kd__ringkas", "Belum ada pemain.")); return; }
+        const ol = el("ol", "kd__ronde kd__puncak");
+        pemainKini.slice().sort((a, b) => (b.nomor === n) - (a.nomor === n) || (b.langkah || 0) - (a.langkah || 0)).slice(0, 12).forEach((p) => {
+          const tiba = p.nomor === n, batu = tiba ? PUNCAK.batu : Math.min(PUNCAK.batu, p.langkah || 0);
+          const li = el("li"), bar = el("span", "kd__batu"), isi = el("i");
+          isi.style.width = (batu / PUNCAK.batu) * 100 + "%"; bar.append(isi);
+          li.append(rubah(p.warna, "kd__mini"), el("span", "", p.nama), bar, el("b", "", tiba ? "Puncak" : `Batu ${batu}`));
+          ol.append(li);
+        });
+        wadah.append(el("p", "kd__ringkas", `${sudah.length} dari ${pemainKini.length} sudah di puncak`), ol);
+        return;
+      }
       if (soal.game === "dandan") {
         wadah.classList.add("kd__parade");
         if (!sudah.length) { wadah.append(el("p", "kd__ringkas", hasil ? "Belum ada Ruba yang ikut parade." : "Menunggu Ruba pertama ikut parade…")); return; }

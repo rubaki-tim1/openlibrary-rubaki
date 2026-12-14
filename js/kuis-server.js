@@ -131,6 +131,11 @@
         benar: firebase.firestore.FieldValue.increment(benar ? 1 : 0)
       });
     },
+    /* progres ronde Puncak di rangkaian: batu ke berapa, disimpan di field langkah */
+    async progres(kode, langkah, total) {
+      await siap();
+      await ref(kode).collection("pemain").doc(uid).update({ langkah, total });
+    },
     /* lomba yang sedang dibuka (6 jam terakhir), untuk halaman Arena */
     async yangDibuka() {
       await siap();
@@ -163,6 +168,7 @@
       async aku(k) { const d = baca(k); return d ? d.pemain[id] || null : null; },
       pantauAku(k, f) { const kirim = () => { const d = baca(k); if (d && d.pemain[id]) f(d.pemain[id]); }; kirim(); pasang((x) => x === k && kirim()); },
       async jawab(k, nomor, jawab, tambah, benar) { const d = baca(k); const p = d.pemain[id]; Object.assign(p, { nomor, jawab: String(jawab), skor: p.skor + tambah, benar: p.benar + (benar ? 1 : 0) }); tulis(k, d); },
+      async progres(k, langkah, total) { const d = baca(k); Object.assign(d.pemain[id], { langkah, total }); tulis(k, d); },
       async kirimSkor(game, nama, skor) { const k = "papan:" + game; const p = JSON.parse(localStorage.getItem(k) || "{}"); const lama = p[id]; if (!lama || lama.skor < skor) p[id] = { nama, skor }; else p[id].nama = nama; localStorage.setItem(k, JSON.stringify(p)); return p[id].skor; },
       async ambilPapan(game, n = 10) { const p = JSON.parse(localStorage.getItem("papan:" + game) || "{}"); return Object.entries(p).map(([u, v]) => ({ uid: u, ...v })).sort((a, b) => b.skor - a.skor).slice(0, n); },
       async yangDibuka() { return Object.keys(localStorage).filter((x) => x.startsWith("kuis:")).map((x) => ({ kode: x.slice(5), jenis: "kuis", ...baca(x.slice(5)).sesi })).filter((x) => x.status !== "selesai"); }

@@ -7,3 +7,7 @@
 .lomba-strip.is-tutup { background: #6A4F38; }
 .lomba-strip.is-gagal { background: #8A2F2F; }
 .lomba-strip__papan { margin-left: auto; min-height: 36px; padding: 0 14px; font-size: .9rem; }
+
+/* dibuka di dalam ronde Puncak Main Bareng: tanpa header, footer, dan navigasi */
+.tertanam .topbar, .tertanam .footer, .tertanam .skip-link { display: none !important; }
+.tertanam body { padding-top: 0; }

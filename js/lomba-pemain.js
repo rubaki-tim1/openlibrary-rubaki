@@ -12,6 +12,9 @@
   if (!/^[A-Z0-9]{4,12}$/.test(kode) || !window.LombaServer) { window.LombaPemain = { aktif: false }; return; }
   const S = window.LombaServer;
   const solo = kode === "SOLO";
+  /* RANGKAI: dibuka di dalam ronde Puncak Main Bareng (kuis.html). Tanpa server sendiri; progres dikirim ke halaman induk */
+  const rangkai = kode === "RANGKAI" && window.parent !== window;
+  if (rangkai) document.documentElement.classList.add("tertanam");
   let nama = "";
   try { nama = JSON.parse(localStorage.getItem("rubaki:nama-main")) || ""; } catch { /* kosong */ }
   window.LombaPemain = { aktif: true, kode, nama };
@@ -29,7 +32,7 @@
     const n = langkah();
     strip.innerHTML = "";
     const b = document.createElement("b");
-    b.textContent = solo ? "Puncak Petualangan" : "Lomba Peluncuran RUBAKI";
+    b.textContent = solo || rangkai ? "Puncak Petualangan" : "Lomba Peluncuran RUBAKI";
     const t = document.createElement("span");
     t.textContent = st.selesai ? `Sampai di puncak! ${st.skor} poin` : `Batu ${Math.round((n / st.total) * 11)} dari 11 · ${st.skor} poin`;
     const bar = document.createElement("i");
@@ -45,6 +48,7 @@
   }
 
   function kirim() {
+    if (rangkai) { window.parent.postMessage({ rubaki: "puncak", langkah: langkah(), total: st.total, skor: st.skor, selesai: st.selesai }, location.origin); return; }
     if (solo) { if (st.selesai) try { sessionStorage.setItem("rubaki:puncak-solo", String(st.skor)); } catch { /* kosong */ } return; }
     clearTimeout(st.jeda);
     st.jeda = setTimeout(async () => {
@@ -77,6 +81,7 @@
   });
 
   segar();
+  if (rangkai) { kirim(); return; }
   if (solo) return;
   S.siap().then(async () => {
     const aku = await S.ambilAku(kode).catch(() => null);
