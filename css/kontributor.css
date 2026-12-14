@@ -137,7 +137,8 @@
       right: calc(100% - var(--ava-kiri) - var(--ava-lebar) / 2 - 100px);
       margin-inline: auto;
       bottom: calc(var(--ava-tenggelam) * -1);
-      height: calc(100% - 64px - var(--kartu-min) + var(--ava-tinggi));
+      /* dibatasi supaya kartu yang tinggi karena teks tugas tidak membuat avatar ikut raksasa */
+      height: min(calc(100% - 64px - var(--kartu-min) + var(--ava-tinggi)), calc(var(--ava-tinggi) + 24px));
       width: auto;
       aspect-ratio: 122 / 130;
       object-fit: contain;
@@ -188,6 +189,16 @@
       padding: 3px 12px;
       border-radius: var(--radius-tombol);
     }
+    /* tugas tiap anggota, di bawah nama dan badge */
+    .kontributor .tugas-orang {
+      position: relative;
+      z-index: 3;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--ink-soft, #6A4F38);
+    }
+    [data-tema="gelap"] .kontributor .tugas-orang { color: #E6D3BE; }
     @media (min-width: 600px) {
       .kontributor .nama-orang { font-size: 17px; }
     }

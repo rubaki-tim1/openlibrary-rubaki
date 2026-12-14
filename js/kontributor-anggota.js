@@ -33,116 +33,135 @@ var WARNA_HOODIE = {
       peran: "Ketua",
       jabatan: "Pimpinan", // tulisan di badge, menggantikan "Ketua"
       divisi: "Pimpinan Project",
-      foto: "01-zahra.png"
+      foto: "01-zahra.png",
+      tugas: "Memimpin project, mengoordinasi para ketua divisi, dan menilai kerja mereka."
     },
     {
       nama: "Rahmi Nur'arifah",
       peran: "Ketua",
       divisi: "Divisi Riset",
-      foto: "05-rahmi.png"
+      foto: "05-rahmi.png",
+      tugas: "Memimpin riset web perpustakaan nasional dan internasional, lalu menilai anggota riset."
     },
     {
       nama: "Neshadzira Assyifa Yudha",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "02-neshadzira.png"
+      foto: "02-neshadzira.png",
+      tugas: "Meriset web perpustakaan nasional dan internasional sebagai rujukan RUBAKI."
     },
     {
       nama: "Hasna Syakiran Jamaludin",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "04-hasna.png"
+      foto: "04-hasna.png",
+      tugas: "Ikut menyeleksi cerita anak dari sumber terbuka untuk koleksi."
     },
     {
       nama: "Shahia Athifa Zarra",
       peran: "Anggota",
       divisi: "Divisi Riset",
-      foto: "03-shahia.png"
+      foto: "03-shahia.png",
+      tugas: "Membantu memasukkan koleksi buku hasil riset ke data RUBAKI."
     },
     {
       nama: "Fadzhyra Naurha Ramadhani Saputra",
       baris: ["Fadzhyra Naurha", "Ramadhani Saputra"], // tampil 2 baris di kartu
       peran: "Ketua",
       divisi: "Divisi Konten",
-      foto: "07-fadzhyra.png"
+      foto: "07-fadzhyra.png",
+      tugas: "Mengoordinasi divisi, membuat logo, teks halaman, animasi perkenalan, dan avatar tim."
     },
     {
       nama: "Widya Pitaloka",
       peran: "Anggota",
       divisi: "Divisi Konten",
-      foto: "06-widya.png"
+      foto: "06-widya.png",
+      tugas: "Mengumpulkan koleksi beserta metadatanya, membuat avatar tim, dan mengedit dokumentasi."
     },
     {
       nama: "Aqila Naufal Rafif",
       peran: "Anggota",
       divisi: "Divisi Konten",
-      foto: "08-aqila.png"
+      foto: "08-aqila.png",
+      tugas: "Membuat palet warna, ikon, avatar tim, dan poster demonstrasi, serta merevisi tautan koleksi."
     },
     {
       nama: "Muhammad Mughny Assyidiqi",
       peran: "Ketua",
       divisi: "Divisi HTML & CSS",
-      foto: "12-mughny.png"
+      foto: "12-mughny.png",
+      tugas: "Mengarahkan pembagian halaman, merevisi, dan menggabungkan hasil anggota divisi."
     },
     {
       nama: "Muhamad Fauzan Habibie",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "13-fauzan.png"
+      foto: "13-fauzan.png",
+      tugas: "Membangun halaman Beranda dan mengubah isi koleksi jadi buku yang bisa dibalik."
     },
     {
       nama: "Hanifa Tazkiyah",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "09-hanifa-t.png"
+      foto: "09-hanifa-t.png",
+      tugas: "Menyusun aturan tampilan (DESIGN.md dan CSS global) serta data buku dan sampulnya."
     },
     {
       nama: "Nur Fadillah Azzakiyah",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "10-nurfa.png"
+      foto: "10-nurfa.png",
+      tugas: "Menyusun halaman Panduan Orang Tua dan Guru serta halaman Kontributor."
     },
     {
       nama: "Tazqia Dewi Stepani",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "11-tazqia.png"
+      foto: "11-tazqia.png",
+      tugas: "Membangun halaman Detail Koleksi, tempat info lengkap tiap buku."
     },
     {
       nama: "Abdan Syakura Zidan",
       peran: "Anggota",
       divisi: "Divisi HTML & CSS",
-      foto: "14-abdan-syakura-zidan.png"
+      foto: "14-abdan-syakura-zidan.png",
+      tugas: "Membangun halaman Koleksi dengan pencarian dan filter jenjang buku."
     },
     {
       nama: "Zunita Rafa Ayu Cintya",
       peran: "Ketua",
       divisi: "Divisi Jaringan",
-      foto: "15-zunita.png"
+      foto: "15-zunita.png",
+      tugas: "Memimpin hosting web dan mengisi halaman buku satu per satu di Google Sheet."
     },
     {
       nama: "Muhamad Febrian Azhar",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "19-febrian.png"
+      foto: "19-febrian.png",
+      tugas: "Membantu menayangkan web RUBAKI lewat hosting divisi."
     },
     {
       nama: "Nur Afifah Ainul Mardhiyah",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "17-afifah.png"
+      foto: "17-afifah.png",
+      tugas: "Ikut menjaga jaringan dan hosting supaya RUBAKI bisa dibuka."
     },
     {
       nama: "Hilyah Ajrillah",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "16-hilyah.png"
+      foto: "16-hilyah.png",
+      tugas: "Mendukung kerja Divisi Jaringan dalam menayangkan web."
     },
     {
       nama: "Saihan Nawawi Alghifari",
       peran: "Anggota",
       divisi: "Divisi Jaringan",
-      foto: "18-saihan.png"
+      foto: "18-saihan.png",
+      tugas: "Ikut mengecek web RUBAKI setelah tayang di internet."
     }
   ];
 
@@ -235,6 +254,13 @@ var WARNA_HOODIE = {
           b.className = "badge-ketua";
           b.textContent = a.jabatan || "Ketua";
           li.appendChild(b);
+        }
+        // Apa yang dikerjakan anggota ini, tampil di bawah nama
+        if (a.tugas) {
+          var t = document.createElement("p");
+          t.className = "tugas-orang";
+          t.textContent = a.tugas;
+          li.appendChild(t);
         }
         // Efek 3D: avatar miring mengikuti kursor (mouse saja,
         // supaya tidak mengganggu geser layar di HP)
