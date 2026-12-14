@@ -228,7 +228,22 @@
        Ditaruh absolut tepat di bawah kartu, jadi kartu lain tidak bergeser. Tertutup, laci
        terpotong habis (clip-path) dan tidak bisa diklik. Kartu yang lacinya terbuka naik
        lapisannya supaya laci menutupi kartu di bawahnya. Teks paling banyak dua baris. */
-    .kontributor .kartu-orang.laci-buka { z-index: 6; }
+    /* Kartu yang diklik "pop": membesar sedikit dengan bayangan lebar di belakangnya.
+       Memakai scale, jadi kartu lain tidak bergeser di laptop. */
+    .kontributor .kartu-orang {
+      transition: scale .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
+    }
+    .kontributor .kartu-orang.laci-buka {
+      z-index: 6;
+      scale: 1.04;
+      box-shadow: 0 18px 40px rgba(73, 53, 31, 0.28), 0 4px 10px rgba(73, 53, 31, 0.14);
+    }
+    [data-tema="gelap"] .kontributor .kartu-orang.laci-buka { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+    /* HP: laci ikut mendorong kartu di bawahnya turun (margin diisi js sesuai tinggi laci) */
+    @media (max-width: 599px) {
+      .kontributor .kartu-orang { transition: scale .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease, margin-bottom .35s cubic-bezier(.3, .8, .4, 1); }
+      .kontributor .kartu-orang.laci-buka { scale: 1.02; }
+    }
     .kontributor .laci-orang {
       position: absolute;
       top: calc(100% - 2px);
@@ -301,6 +316,7 @@
         transition: none;
       }
       .kontributor .kartu-orang.nongol { transform: none; }
+      .kontributor .kartu-orang.laci-buka { scale: none; }
       .kontributor .kartu-orang:hover .avatar-orang,
       .kontributor .kartu-orang.nongol .avatar-orang {
         scale: none;

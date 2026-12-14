@@ -175,6 +175,7 @@ var WARNA_HOODIE = {
       root.querySelectorAll(".kartu-orang.nongol, .kartu-orang.laci-buka").forEach(function (k) {
         k.classList.remove("nongol", "laci-buka");
         k.setAttribute("aria-expanded", "false");
+        k.style.marginBottom = "";
       });
     }
     // Ketuk di luar kartu juga mengembalikan avatar
@@ -294,6 +295,8 @@ var WARNA_HOODIE = {
           if (!buka) return;
           li.classList.add("laci-buka");
           li.setAttribute("aria-expanded", "true");
+          // HP (satu kolom): beri ruang setinggi laci supaya kartu di bawahnya ikut turun
+          if (matchMedia("(max-width: 599px)").matches) li.style.marginBottom = (t.offsetHeight + 6) + "px";
           if (jenisSentuh !== "mouse") li.classList.add("nongol");
         }
         li.addEventListener("click", bukaTutup);
