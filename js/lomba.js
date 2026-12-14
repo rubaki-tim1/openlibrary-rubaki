@@ -255,6 +255,25 @@
     return `<g transform="translate(${x} ${y})"><path d="M0 0 V-12" stroke="#4E8F38" stroke-width="2"/><circle cx="0" cy="-14" r="4" fill="${w}"/><circle cx="0" cy="-14" r="1.6" fill="#FFF3C4"/></g>`;
   }
 
+  /* Permukaan gunung: satu rumus tinggi tanah untuk tiap x. Puncak di (700, 196), lereng kiri sampai tepi kiri,
+     lereng kanan lebih landai. Semua benda (batu, pohon, tiang, balon) ditanam di permukaan ini supaya tidak melayang. */
+  const PUNCAK_X = 700, PUNCAK_Y = 196;
+  function tanah(x) {
+    const d = x - PUNCAK_X, k = d < 0 ? 0.33 : 0.285;
+    return PUNCAK_Y + k * Math.pow(Math.sqrt(d * d + 900) - 30, 1.1);
+  }
+  function jalurGunung() {
+    let d = "M-20 900";
+    for (let x = -20; x <= 1620; x += 20) d += ` L${x} ${Math.min(900, tanah(x)).toFixed(1)}`;
+    return d + " L1620 900 Z";
+  }
+  /* sisi kiri gunung (membelakangi matahari) digelapkan; garis punggung turun dari puncak ke kaki depan */
+  function sisiGelap() {
+    let d = `M${PUNCAK_X} ${PUNCAK_Y}`;
+    for (let x = PUNCAK_X; x >= -20; x -= 20) d += ` L${x} ${tanah(x).toFixed(1)}`;
+    return d + ` L-20 900 L520 900 C560 760 620 560 ${PUNCAK_X - 6} ${PUNCAK_Y + 40} Z`;
+  }
+
   function gambarBukit() {
     const s = $("#latarBukit");
     const r = acakTetap(20261215);
@@ -272,13 +291,18 @@
 
     /* pemandangan: pohon, semak, batu, bunga di lereng, tidak menutupi jalur */
     const hiasan = [];
-    for (let i = 0; i < 260 && hiasan.length < 70; i++) {
-      const x = 40 + r() * 1150, y = 300 + r() * 580;
-      if (y < 860 - (x < 760 ? (x * 0.9) : (1500 - x) * 0.9) * 0.62) continue; /* di atas lereng gunung */
+    /* kelompok hutan: pohon berkumpul di beberapa titik lereng, sisanya tersebar */
+    const HUTAN = [[120, 640], [260, 560], [1180, 560], [1350, 640], [980, 470], [400, 700], [1450, 760], [880, 760]];
+    for (let i = 0; i < 520 && hiasan.length < 130; i++) {
+      let x, y;
+      if (r() < 0.6) { const [hx, hy] = HUTAN[r() * HUTAN.length | 0]; x = hx + (r() - 0.5) * 220; y = hy + (r() - 0.5) * 120; }
+      else { x = 20 + r() * 1560; y = 240 + r() * 640; }
+      if (y < tanah(x) + 26 || y > 890) continue; /* hanya di badan gunung, tidak di langit */
+      if (y < 330) continue; /* puncak dibiarkan lapang untuk pesta */
       if (!jauh(x, y, 70) || diSungai(x, y)) continue;
       const k = r();
-      hiasan.push({ y, svg: k < 0.45 ? pohon(x, y, 0.55 + (y / 900) * 0.6)
-        : k < 0.7 ? semak(x, y, 0.6 + (y / 900) * 0.6)
+      hiasan.push({ y, svg: k < 0.62 ? pohon(x, y, 0.45 + (y / 900) * 0.7)
+        : k < 0.8 ? semak(x, y, 0.6 + (y / 900) * 0.6)
         : k < 0.85 ? batuKecil(x, y, 0.6 + (y / 900) * 0.5)
         : bunga(x, y, ["#F2A7BF", "#FFD54F", "#B9A3E3", "#fff"][r() * 4 | 0]) });
     }
@@ -322,8 +346,9 @@
     const tanda = Object.entries(TANDA).map(([n, teks]) => {
       const [x, y] = BATU[n];
       const lebar = teks.length * 12 + 26;
-      const kiri = n === "11" ? x - 70 - lebar : x + 52;
-      return `<g transform="translate(${kiri} ${y - 78})"><path d="M${n === "11" ? lebar : 0} 0 V78" stroke="#6E3F1C" stroke-width="5"/>`
+      const kiri = n === "11" ? x - 196 - lebar : x + 52;
+      const tiangX = kiri + (n === "11" ? lebar : 0), dasar = tanah(tiangX) + 6, tinggi = dasar - (y - 78);
+      return `<g transform="translate(${kiri} ${y - 78})"><ellipse cx="${n === "11" ? lebar : 0}" cy="${tinggi}" rx="10" ry="3" fill="#000" opacity=".18"/><path d="M${n === "11" ? lebar : 0} 0 V${tinggi}" stroke="#6E3F1C" stroke-width="5"/>`
         + `<path d="M0 2 H${lebar} V32 H0 Z" fill="${n === "11" ? "#E9761A" : "#2F63A8"}" rx="4"/>`
         + `<text x="${lebar / 2}" y="24" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="700" fill="#fff">${teks}</text></g>`;
     }).join("");
@@ -348,7 +373,12 @@
       <path d="M1130 90 q8 -8 16 0 q8 -8 16 0 M1180 120 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#3B4A5A" stroke-width="3" stroke-linecap="round"/>
       <path d="M0 520 L180 330 L300 420 L430 300 L560 400 L700 170 L860 380 L980 300 L1120 430 L1260 330 L1600 560 V900 H0 Z" fill="#A9C7DE"/>
       <path d="M180 330 L214 366 L196 362 L180 374 L162 360 L150 362 Z M1260 330 L1296 358 L1276 356 L1262 368 L1246 356 Z" fill="#fff" opacity=".9"/>
-      <path d="M-20 900 L-20 700 C120 640 220 600 320 520 C420 440 520 360 620 300 C660 276 690 250 700 236 C716 250 750 280 800 320 C900 400 1040 520 1180 620 C1320 720 1460 760 1620 780 V900 Z" fill="url(#lbGunung)"/>
+      <path d="${jalurGunung()}" fill="#000" opacity=".10" transform="translate(14 10)"/>
+      <path d="${jalurGunung()}" fill="url(#lbGunung)"/>
+      <path d="${sisiGelap()}" fill="#2F6B2A" opacity=".22"/>
+      <path d="M${PUNCAK_X} ${PUNCAK_Y} C${PUNCAK_X + 40} ${PUNCAK_Y + 120} ${PUNCAK_X + 160} ${PUNCAK_Y + 260} ${PUNCAK_X + 330} ${PUNCAK_Y + 420}" fill="none" stroke="#B8E39A" stroke-width="10" stroke-linecap="round" opacity=".45"/>
+      <g fill="none" stroke="#4F8F3A" stroke-width="3" stroke-linecap="round" opacity=".25">
+        <path d="M230 600 q60 -18 120 -6 M840 430 q50 -10 100 4 M1100 600 q70 -16 140 -4 M420 760 q70 -14 140 0 M1300 720 q60 -12 120 2"/></g>
       <path d="M-20 900 V830 C200 800 500 830 760 812 C1000 796 1240 830 1620 820 V900 Z" fill="#5FA845"/>
       <path d="${SUNGAI}" fill="#5BA7D6"/>
       <path d="M1500 714 h40 M1180 744 h50 M880 736 h36 M668 820 v30" stroke="#CFEAF8" stroke-width="4" stroke-linecap="round" opacity=".8"/>
@@ -361,9 +391,10 @@
       ${depan}
       ${tanda}
       <g><path d="M${px - 150} ${py - 118} Q${px} ${py - 88} ${px + 150} ${py - 118}" fill="none" stroke="#6E3F1C" stroke-width="2"/>${bendera}
-        <path d="M${px - 150} ${py - 118} V${py + 4} M${px + 150} ${py - 118} V${py + 4}" stroke="#6E3F1C" stroke-width="5"/></g>
-      ${gambarAlas("kue", px + 100, py + 14, 92, 1)}
-      <g transform="translate(${px + 168} ${py - 20})"><path d="M0 0 V-62" stroke="#8E8A94" stroke-width="1.5"/><ellipse cx="0" cy="-76" rx="14" ry="17" fill="#C8436A"/><path d="M18 -6 V-74" stroke="#8E8A94" stroke-width="1.5"/><ellipse cx="18" cy="-88" rx="14" ry="17" fill="#3E9B5B"/></g>`;
+        <ellipse cx="${px - 150}" cy="${tanah(px - 150) + 6}" rx="10" ry="3" fill="#000" opacity=".18"/><ellipse cx="${px + 150}" cy="${tanah(px + 150) + 6}" rx="10" ry="3" fill="#000" opacity=".18"/>
+        <path d="M${px - 150} ${py - 118} V${tanah(px - 150) + 6} M${px + 150} ${py - 118} V${tanah(px + 150) + 6}" stroke="#6E3F1C" stroke-width="5"/></g>
+      ${gambarAlas("kue", px + 96, tanah(px + 96) + 10, 92, 1)}
+      <g transform="translate(${px + 168} ${tanah(px + 168) + 4})"><ellipse cx="9" cy="0" rx="12" ry="3" fill="#000" opacity=".18"/><path d="M0 0 V-62" stroke="#8E8A94" stroke-width="1.5"/><ellipse cx="0" cy="-76" rx="14" ry="17" fill="#C8436A"/><path d="M18 -6 V-74" stroke="#8E8A94" stroke-width="1.5"/><ellipse cx="18" cy="-88" rx="14" ry="17" fill="#3E9B5B"/></g>`;
   }
 
   function host(kodeAwal) {
