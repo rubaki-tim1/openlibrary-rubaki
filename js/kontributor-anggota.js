@@ -34,7 +34,7 @@ var WARNA_HOODIE = {
       jabatan: "Pimpinan", // tulisan di badge, menggantikan "Ketua"
       divisi: "Pimpinan Project",
       foto: "01-zahra.png",
-      tugas: "Memimpin project, mengoordinasi para ketua divisi, dan menilai kerja mereka."
+      tugas: "Memimpin project, menetapkan arah RUBAKI sebagai open library murni, memimpin kumpulan mingguan bareng dosen, dan menilai para ketua divisi."
     },
     {
       nama: "Rahmi Nur'arifah",
