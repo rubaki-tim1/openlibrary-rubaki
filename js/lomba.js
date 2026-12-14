@@ -23,11 +23,12 @@
   const tampil = (id) => ["layarDaftar", "layarTunggu", "layarPesan", "layarDepan"].forEach((x) => { $("#" + x).hidden = x !== id; });
 
   /* rubah pemain = RUBA asli (js/rubah-lomba.js), gambarnya disiapkan di kanvas lalu dipakai ulang */
-  const imgRubah = (p, kelas, tambahan) => {
+  /* outfit disimpan di kolom "aksen" supaya aturan Firestore tidak perlu diubah */
+  const imgRubah = (p, kelas, tambahan, tampak) => {
     const i = el("img", kelas);
     i.alt = "";
     i.draggable = false;
-    RubahLomba.gambar({ buku: p.warna, aksesori: (p.aksesori || []).concat(tambahan || []) }).then((src) => { i.src = src; }).catch(() => { i.src = "img/maskot.png"; });
+    RubahLomba.gambar({ outfit: p.aksen, warna: p.warna, tampak, aksesori: (p.aksesori || []).concat(tambahan || []) }).then((src) => { i.src = src; }).catch(() => { i.src = "img/maskot.png"; });
     return i;
   };
 
@@ -52,36 +53,47 @@
   }
 
   function daftar(kode) {
-    const W = Object.keys(RubahLomba.BUKU);
-    const A = RubahLomba.AKSESORI;
-    const tersimpan = simpan.ambil("lomba-rubah", null);
-    if (tersimpan) tersimpan.aksesori = (tersimpan.aksesori || []).filter((a) => A.includes(a));
-    const pilihan = tersimpan || {
-      warna: W[Math.random() * W.length | 0],
-      aksesori: [A[Math.random() * A.length | 0]],
-      aksen: "#2F63A8"
-    };
+    const W = Object.keys(RubahLomba.WARNA);
+    const A = RubahLomba.PILIHAN_AKSESORI;
+    const O = Object.keys(RubahLomba.OUTFIT);
+    const acak = (d) => d[Math.random() * d.length | 0];
+    const tersimpan = simpan.ambil("lomba-ruba", null);
+    if (tersimpan) {
+      tersimpan.aksesori = (tersimpan.aksesori || []).filter((a) => A.includes(a));
+      if (!O.includes(tersimpan.aksen)) tersimpan.aksen = "polos";
+      if (!W.includes(tersimpan.warna)) tersimpan.warna = "oranye";
+    }
+    const pilihan = tersimpan || { warna: "oranye", aksesori: [], aksen: acak(O) };
     $("#namaPemain").value = simpan.ambil("nama-main", "");
 
     const segar = () => {
       $("#pratinjau").textContent = "";
       $("#pratinjau").append(imgRubah(pilihan, "lp__rubah"));
+      [...$("#pilihOutfit").children].forEach((b) => b.setAttribute("aria-checked", String(b.dataset.v === pilihan.aksen)));
       [...$("#pilihWarna").children].forEach((b) => b.setAttribute("aria-checked", String(b.dataset.v === pilihan.warna)));
       [...$("#pilihAks").children].forEach((b) => b.setAttribute("aria-pressed", String(pilihan.aksesori.includes(b.dataset.v))));
     };
 
+    O.forEach((o) => {
+      const b = el("button", "lp__opsi", RubahLomba.OUTFIT[o]);
+      b.type = "button";
+      b.dataset.v = o;
+      b.setAttribute("role", "radio");
+      b.addEventListener("click", () => { pilihan.aksen = o; segar(); });
+      $("#pilihOutfit").append(b);
+    });
     W.forEach((w) => {
       const b = el("button", "lp__opsi lp__opsi--warna");
       b.type = "button";
       b.dataset.v = w;
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-label", "Buku " + w);
-      b.style.background = RubahLomba.BUKU[w];
+      b.setAttribute("aria-label", "Bulu " + RubahLomba.WARNA[w].nama);
+      b.style.background = RubahLomba.WARNA[w].contoh;
       b.addEventListener("click", () => { pilihan.warna = w; segar(); });
       $("#pilihWarna").append(b);
     });
     A.forEach((a) => {
-      const b = el("button", "lp__opsi", a);
+      const b = el("button", "lp__opsi", RubahLomba.AKSESORI[a]);
       b.type = "button";
       b.dataset.v = a;
       b.addEventListener("click", () => {
@@ -107,7 +119,7 @@
       try {
         await S.gabung(kode, data);
         simpan.taruh("nama-main", nama);
-        simpan.taruh("lomba-rubah", pilihan);
+        simpan.taruh("lomba-ruba", pilihan);
         tunggu(kode, data);
       } catch {
         err.textContent = "Belum bisa bergabung. Coba lagi sebentar, atau tanya kakak panitia.";
@@ -347,7 +359,7 @@
       let r = this.pemain.get(p.uid);
       if (!r) {
         const wadah = el("div", "ld__pemain");
-        const gambar = imgRubah(p, "ld__rubah-img");
+        const gambar = imgRubah(p, "ld__rubah-img", null, "serong");
         const nama = el("span", "ld__nama", p.nama);
         wadah.append(gambar, nama);
         this.lapis.append(wadah);
@@ -403,6 +415,8 @@
     this.sedangLompat = true;
     ada.forEach((r) => {
       r.batu = r.antre.shift();
+      /* RUBA menghadap ke batu berikutnya, karena jalurnya berkelok ke kiri dan ke kanan */
+      if (r.batu < 11) r.el.classList.toggle("is-kiri", BATU[r.batu + 1][0] < BATU[r.batu][0]);
       r.img.classList.remove("is-lompat");
       void r.img.offsetWidth;
       r.img.classList.add("is-lompat");
@@ -445,7 +459,7 @@
       const li = el("li", "ld__juara ld__juara--" + (i + 1));
       if (r) {
         const p = r.data;
-        li.append(imgRubah({ ...p, aksesori: (p.aksesori || []).filter((a) => a !== "topi") }, "ld__juara-rubah", i === 0 ? ["mahkota"] : []));
+        li.append(imgRubah({ ...p, aksesori: (p.aksesori || []).filter((a) => !["topi-cap", "peci", "bandana"].includes(a)) }, "ld__juara-rubah", i === 0 ? ["mahkota"] : []));
         li.append(el("b", "", p.nama));
         li.append(el("small", "", `${p.skor} poin${p.selesai && this.mulai ? " · " + waktuTeks(p.selesai - this.mulai) : ""}`));
       }

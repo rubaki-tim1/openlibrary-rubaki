@@ -44,6 +44,7 @@ body.lomba:has(.ld:not([hidden])) { background: #74B552; display: grid; place-it
 .ld__pemain { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center;
   transition: left .32s ease-out, top .32s ease-out; --t: 50; }
 .ld__rubah-img { height: calc(min(100vh, 56.25vw) * var(--t) / 900); width: auto; display: block; filter: drop-shadow(0 3px 0 rgba(0,0,0,.15)); }
+.ld__pemain.is-kiri .ld__rubah-img { scale: -1 1; }
 .ld__rubah-img.is-lompat { animation: ld-lompat .34s ease-out; }
 @keyframes ld-lompat { 0% { transform: translateY(0) scaleY(.92); } 45% { transform: translateY(-55%); } 100% { transform: translateY(0); } }
 .ld__pemain.is-baru .ld__rubah-img { animation: ld-muncul .5s ease-out; }
