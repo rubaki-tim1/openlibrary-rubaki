@@ -35,6 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=19">
   <link rel="stylesheet" href="css/event.css?v=4">
+  <link rel="stylesheet" href="css/event-hbn.css?v=1">
 </head>
 <body data-halaman="event">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -131,6 +132,19 @@
             <a class="btn btn--primary event-hero__arena" href="arena.html">Masuk Arena Ruba, ayo lomba dan bermain</a>
           </div>
         </div>
+        <!-- Sorotan event yang bisa diikuti dan Rak Lencana (versi mentah, lihat event-hbn.html) -->
+        <section class="ev-sorot" aria-labelledby="sorot-judul">
+          <div>
+            <p class="chip">Event dengan misi</p>
+            <h2 id="sorot-judul">Pekan Hari Buku Nasional</h2>
+            <p>10 sampai 24 Mei. Tamatkan buku, jawab kuis, main huruf berserakan, dapatkan Lencana Sahabat Buku.</p>
+          </div>
+          <a class="btn btn--primary" href="event-hbn.html">Ikut event</a>
+        </section>
+        <section class="ev-rak" aria-labelledby="rak-judul">
+          <h2 class="plank" id="rak-judul"><svg aria-hidden="true"><use href="#i-star"/></svg>Rak Lencanaku</h2>
+          <ul class="ev-rak__daftar" id="evRak"></ul>
+        </section>
         <ol class="event-list" id="daftarEvent"></ol>
       </div>
     </section>
@@ -189,8 +203,8 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=5" defer></script>
   <script src="js/navigasi.js?v=6" defer></script>
-  <script src="data/event.js?v=4" defer></script>
-  <script src="js/event.js?v=4" defer></script>
+  <script src="data/event.js?v=5" defer></script>
+  <script src="js/event.js?v=5" defer></script>
   <script src="js/rubah-hidup.js?v=11" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>

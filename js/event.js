@@ -4,6 +4,19 @@
 /* Seluruh isi dibungkus fungsi supaya aman dijalankan ulang saat pindah halaman (js/navigasi.js). */
 (function () {
 document.addEventListener("DOMContentLoaded", function () {
+  /* Rak Lencanaku: lencana yang sudah didapat dari event bermisi (lihat js/event-hbn.js) */
+  var rak = document.getElementById("evRak");
+  if (rak) {
+    var LENCANA = [{ id: "sahabat-buku", nama: "Sahabat Buku", event: "Pekan Hari Buku Nasional", ikon: "#i-book", tautan: "event-hbn.html" }];
+    var punya = [];
+    try { punya = JSON.parse(localStorage.getItem("rubaki-lencana")) || []; } catch (e) { /* kosong */ }
+    LENCANA.forEach(function (l) {
+      var dapat = punya.indexOf(l.id) >= 0;
+      var li = document.createElement("li");
+      li.innerHTML = '<a href="' + l.tautan + '" class="lencana' + (dapat ? " is-dapat" : "") + '" aria-label="' + l.nama + (dapat ? ", sudah didapat" : ", belum didapat") + '"><svg aria-hidden="true"><use href="' + l.ikon + '"/></svg></a><span>' + l.nama + '</span><small>' + (dapat ? "Didapat" : "Belum") + "</small>";
+      rak.appendChild(li);
+    });
+  }
   var wadah = document.getElementById("daftarEvent");
   if (!wadah) return;
 

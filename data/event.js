@@ -34,7 +34,9 @@ var EVENT = [
     nama: "Hari Buku Nasional & HUT Perpusnas RI",
     ringkas: "Ulang tahun Perpustakaan Nasional sekaligus hari untuk merayakan buku.",
     isi: "Hari Buku Nasional dicetuskan pada 2002 oleh Menteri Pendidikan Nasional Abdul Malik Fadjar. Tanggal 17 Mei dipilih karena Perpustakaan Nasional RI berdiri pada 17 Mei 1980 dan IKAPI berdiri pada 17 Mei 1950.",
-    dasar: "Gagasan Menteri Pendidikan Nasional Abdul Malik Fadjar, 2002"
+    dasar: "Gagasan Menteri Pendidikan Nasional Abdul Malik Fadjar, 2002",
+    tautan: "event-hbn.html",
+    tombol: "Ikut Pekan Hari Buku"
   },
   {
     id: "gerakan-pemberdayaan-perpustakaan",

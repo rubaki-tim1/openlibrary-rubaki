@@ -1,0 +1,63 @@
+/* RUBAKI · css/event-hbn.css (versi mentah) · Pekan Hari Buku Nasional dan Rak Lencana */
+.hbn-band { background: var(--blue); color: #fff; padding: 6.5rem 0 2.5rem; }
+.hbn-band__isi { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.hbn-band h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: .3rem 0; }
+.hbn-kembali { display: inline-flex; align-items: center; gap: .4rem; color: #fff; font-weight: 700; text-decoration: none; }
+.hbn-kembali svg { width: 1.1em; height: 1.1em; }
+.hbn-status { display: inline-block; margin: .8rem 0 0; padding: .2rem .8rem; border-radius: 999px; background: #FFB705; color: #3B2A1A; font-weight: 800; font-size: .85rem; }
+.hbn-status[data-status="selesai"] { background: #E9E3D6; }
+.hbn-tanggal { font-weight: 700; margin: 0 0 .5rem; }
+.hbn-fakta { max-width: 52ch; margin: 0; opacity: .95; }
+.hbn-fox { width: clamp(120px, 22vw, 200px); aspect-ratio: 1; flex: none; border: 0; background: none; }
+.hbn-pengumuman { background: var(--orange-soft); color: #7A3606; border-radius: 14px; padding: .8rem 1rem; font-weight: 700; margin: 1.5rem 0 1rem; }
+.hbn-misi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.hbn-misi__kiri { flex: 1 1 260px; }
+.hbn-misi__kiri p { margin: .2rem 0 .6rem; }
+.hbn-bar { height: 12px; border-radius: 999px; background: rgba(0, 0, 0, .08); overflow: hidden; }
+.hbn-bar span { display: block; height: 100%; width: 0; background: var(--orange); border-radius: inherit; transition: width .6s ease; }
+.hbn-misi__lencana { display: flex; align-items: center; gap: .8rem; }
+.hbn-misi__lencana p { margin: 0; display: flex; flex-direction: column; }
+.lencana { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #E9E3D6; color: #A39A88; flex: none; }
+.lencana svg { width: 55%; height: 55%; }
+.lencana.is-dapat { background: #FFB705; color: #fff; box-shadow: 0 0 0 4px #FFE6A3; animation: lencana-pop .6s ease; }
+.lencana--besar { width: 110px; height: 110px; margin: 0 auto; background: #FFB705; color: #fff; }
+@keyframes lencana-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.hbn-akt { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.akt__kepala { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+.akt__kepala h2 { font-size: 1.2rem; }
+.akt__no { margin: 0; font-size: .8rem; font-weight: 800; color: var(--ink-soft); }
+.akt__ikon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; flex: none; }
+.akt__ikon svg { width: 60%; height: 60%; }
+.akt__ikon--hijau { background: #0EAC49; } .akt__ikon--biru { background: var(--blue); } .akt__ikon--oranye { background: var(--orange); }
+.akt__cek { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #CFC6B5; }
+.akt__cek.is-beres { border: 0; background: #0EAC49; }
+.akt__cek.is-beres::after { content: "✓"; display: grid; place-items: center; height: 100%; color: #fff; font-weight: 800; }
+.akt-buku { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; }
+.akt-buku__item { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .5rem .7rem; border-radius: 12px; background: rgba(0, 0, 0, .04); }
+.akt-buku__item.is-tamat { background: #E2F6E9; }
+.akt-buku__judul { font-weight: 700; }
+.akt-beres { font-weight: 800; color: #0A7D35; }
+.hbn-kuis__no { margin: 0; font-size: .85rem; color: var(--ink-soft); font-weight: 700; }
+.hbn-kuis__tanya { font-weight: 800; margin: .3rem 0 .7rem; }
+.hbn-kuis__pilihan { display: grid; gap: .5rem; }
+.hbn-kuis__pilihan .btn { justify-content: flex-start; }
+.hbn-kuis__pilihan .is-benar { background: #0EAC49; color: #fff; }
+.hbn-kuis__pilihan .is-salah { background: #ED1A26; color: #fff; }
+.hbn-game__hasil { font: 700 1.8rem var(--font-head); letter-spacing: .1em; margin: .4rem 0; }
+.hbn-game__hasil.is-benar { color: #0A7D35; } .hbn-game__hasil.is-salah { color: #ED1A26; }
+.hbn-game__huruf { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+.hbn-game__btn { width: 52px; height: 52px; border-radius: 14px; border: 0; background: var(--orange-soft); color: #7A3606; font: 700 1.5rem var(--font-head); cursor: pointer; }
+.hbn-game__btn:disabled { opacity: .35; }
+.hbn-ulang { text-align: center; }
+.hbn-dlg { border: 0; border-radius: 24px; padding: 2rem; max-width: 380px; text-align: center; }
+.hbn-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+/* Rak Lencanaku di halaman Event */
+.ev-sorot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; background: var(--blue); color: #fff; border-radius: 20px; padding: 1.2rem 1.4rem; margin: 0 0 1.5rem; }
+.ev-sorot h2 { font-size: 1.4rem; margin: .2rem 0; }
+.ev-sorot p { margin: 0; }
+.ev-rak { margin: 0 0 2rem; }
+.ev-rak__daftar { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: 1rem; }
+.ev-rak__daftar li { display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 110px; text-align: center; font-weight: 700; font-size: .85rem; }
+[data-tema="gelap"] .akt-buku__item { background: rgba(255, 255, 255, .06); }
+[data-tema="gelap"] .akt-buku__item.is-tamat { background: rgba(14, 172, 73, .2); }
+@media (max-width: 640px) { .hbn-band__isi { flex-direction: column-reverse; align-items: flex-start; } .hbn-fox { width: 110px; } }
