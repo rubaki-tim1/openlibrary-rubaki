@@ -93,6 +93,8 @@ body.lomba:has(.ld:not([hidden])) { background: #74B552; display: grid; place-it
 .ld__juara small { font: 600 clamp(10px, 1.7vmin, 22px) var(--font-head); color: var(--ink-soft); }
 .ld__blok { margin-top: 1vmin; width: 100%; display: grid; place-items: center; font: 700 clamp(18px, 5vmin, 64px) var(--font-head); color: #fff;
   border-radius: 1.2vmin 1.2vmin 0 0; background: #2F63A8; height: 10vmin; }
+.ld__blok { position: relative; }
+.ld__piala { position: absolute; right: -3vmin; top: -6vmin; height: 8vmin; width: auto; }
 .ld__juara--1 .ld__blok { background: #E9761A; height: 16vmin; }
 .ld__juara--3 .ld__blok { background: #7A9E3F; height: 7vmin; }
 .ld__lanjut { list-style: none; margin: 1.6vmin 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .8vmin 2.4vmin;

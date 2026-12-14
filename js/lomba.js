@@ -161,19 +161,11 @@
     return d;
   }
 
-  function pohon(x, y, s, warna) {
-    return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="22" ry="6" fill="#000" opacity=".12"/>`
-      + `<rect x="-4" y="-16" width="8" height="18" fill="#7A4A26"/>`
-      + `<path d="M0 -92 L26 -48 L14 -48 L32 -16 L-32 -16 L-14 -48 L-26 -48 Z" fill="${warna}"/>`
-      + `<path d="M0 -92 L26 -48 L14 -48 L22 -34 L0 -40 Z" fill="#fff" opacity=".12"/></g>`;
-  }
-  function semak(x, y, s) {
-    return `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-14" cy="-8" r="13" fill="#5FA845"/><circle cx="6" cy="-14" r="16" fill="#6DB651"/><circle cx="20" cy="-6" r="11" fill="#5FA845"/>`
-      + `<circle cx="-4" cy="-18" r="2.5" fill="#F2A7BF"/><circle cx="12" cy="-6" r="2.5" fill="#FFD54F"/></g>`;
-  }
-  function batuKecil(x, y, s) {
-    return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-18 0 Q-16 -18 0 -20 Q18 -18 20 0 Z" fill="#A7A29A"/><path d="M-6 -16 Q4 -20 12 -12" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/></g>`;
-  }
+  /* pemandangan memakai aset Gemini (img/ruba/jalur), digambar dengan titik pijak di bawah tengah */
+  const gambarAlas = (nama, x, y, lebar, rasio) => `<image href="img/ruba/jalur/${nama}.png" x="${x - lebar / 2}" y="${y - lebar * rasio}" width="${lebar}" height="${lebar * rasio}"/>`;
+  const pohon = (x, y, s) => `<ellipse cx="${x}" cy="${y}" rx="${26 * s}" ry="${7 * s}" fill="#000" opacity=".12"/>` + gambarAlas("pohon-pinus", x, y + 4 * s, 84 * s, 220 / 168);
+  const semak = (x, y, s) => gambarAlas("semak", x, y + 3 * s, 70 * s, 183 / 220);
+  const batuKecil = (x, y, s) => gambarAlas("batu", x, y + 2 * s, 46 * s, 178 / 220);
   function bunga(x, y, w) {
     return `<g transform="translate(${x} ${y})"><path d="M0 0 V-12" stroke="#4E8F38" stroke-width="2"/><circle cx="0" cy="-14" r="4" fill="${w}"/><circle cx="0" cy="-14" r="1.6" fill="#FFF3C4"/></g>`;
   }
@@ -197,7 +189,7 @@
       if (y < 860 - (x < 760 ? (x * 0.9) : (1500 - x) * 0.9) * 0.62) continue; /* di atas lereng gunung */
       if (!jauh(x, y, 70)) continue;
       const k = r();
-      hiasan.push({ y, svg: k < 0.45 ? pohon(x, y, 0.55 + (y / 900) * 0.6, r() < 0.5 ? "#3F8F4E" : "#4FA35C")
+      hiasan.push({ y, svg: k < 0.45 ? pohon(x, y, 0.55 + (y / 900) * 0.6)
         : k < 0.7 ? semak(x, y, 0.6 + (y / 900) * 0.6)
         : k < 0.85 ? batuKecil(x, y, 0.6 + (y / 900) * 0.5)
         : bunga(x, y, ["#F2A7BF", "#FFD54F", "#B9A3E3", "#fff"][r() * 4 | 0]) });
@@ -249,13 +241,13 @@
       <path d="${jalur}" fill="none" stroke="#E2C99E" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${jalur}" fill="none" stroke="#F3E4C3" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round"/>
       ${hiasan.map((h) => h.svg).join("")}
-      <g transform="translate(66 790)"><path d="M0 40 L42 -18 L84 40 Z" fill="#E9761A"/><path d="M42 -18 L52 40 H32 Z" fill="#B8540A"/><path d="M42 -18 V-40" stroke="#6E3F1C" stroke-width="3"/><path d="M42 -40 l18 6 l-18 6 Z" fill="#2F63A8"/></g>
+      ${gambarAlas("tenda", 100, 836, 150, 139 / 220)}
       <g transform="translate(232 836)"><path d="M-14 0 l14 -14 l14 14 Z" fill="#7A4A26"/><path d="M-10 0 l10 -22 l10 22 Z" fill="#F28C28" opacity=".9"/><path d="M-5 0 l5 -12 l5 12 Z" fill="#FFD54F"/></g>
       ${batu}
       ${tanda}
       <g><path d="M${px - 150} ${py - 118} Q${px} ${py - 88} ${px + 150} ${py - 118}" fill="none" stroke="#6E3F1C" stroke-width="2"/>${bendera}
         <path d="M${px - 150} ${py - 118} V${py + 4} M${px + 150} ${py - 118} V${py + 4}" stroke="#6E3F1C" stroke-width="5"/></g>
-      <g transform="translate(${px + 96} ${py - 14})"><rect x="-30" y="-4" width="60" height="30" rx="6" fill="#FFF3E2" stroke="#E9761A" stroke-width="3"/><rect x="-22" y="-22" width="44" height="20" rx="5" fill="#F7B7C8"/><path d="M-10 -22 V-38 M0 -22 V-42 M10 -22 V-38" stroke="#2F63A8" stroke-width="4"/><circle cx="-10" cy="-42" r="4" fill="#FFB300"/><circle cx="0" cy="-46" r="4" fill="#FFB300"/><circle cx="10" cy="-42" r="4" fill="#FFB300"/></g>
+      ${gambarAlas("kue", px + 100, py + 14, 92, 1)}
       <g transform="translate(${px + 168} ${py - 20})"><path d="M0 0 V-62" stroke="#8E8A94" stroke-width="1.5"/><ellipse cx="0" cy="-76" rx="14" ry="17" fill="#C8436A"/><path d="M18 -6 V-74" stroke="#8E8A94" stroke-width="1.5"/><ellipse cx="18" cy="-88" rx="14" ry="17" fill="#3E9B5B"/></g>`;
   }
 
@@ -463,7 +455,12 @@
         li.append(el("b", "", p.nama));
         li.append(el("small", "", `${p.skor} poin${p.selesai && this.mulai ? " · " + waktuTeks(p.selesai - this.mulai) : ""}`));
       }
-      li.append(el("span", "ld__blok", String(i + 1)));
+      const blok = el("span", "ld__blok", String(i + 1));
+      const piala = el("img", "ld__piala");
+      piala.src = `img/ruba/piala/${["emas", "perak", "perunggu"][i]}.png`;
+      piala.alt = "";
+      blok.prepend(piala);
+      li.append(blok);
       tiga.append(li);
     });
     const lain = $("#peringkatLain");
