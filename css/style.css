@@ -648,17 +648,11 @@ svg.rh-bagian { overflow: visible; }
 .rh-mata .rh-bola, .rh-kelopak { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .rh-mata .rh-kilau { position: absolute; display: block; max-width: none; }
 .rh-kelopak-baca { transform: translateY(-5px); }
+/* Mulut bicara digambar js/rubah-hidup.js (satu bukaan yang bentuknya berubah halus tiap frame).
+   Saat bicara, potongan gambar mulut terbuka disembunyikan; garis senyum dan bibir atas tetap dari gambar dasar. */
 .rh-vokal { opacity: 0; }
-.rh-vokal .rh-v { display: none; }
-.rh-vokal[data-v="A"] .rh-v--A, .rh-vokal[data-v="E"] .rh-v--E, .rh-vokal[data-v="I"] .rh-v--I,
-.rh-vokal[data-v="O"] .rh-v--O, .rh-vokal[data-v="U"] .rh-v--U, .rh-vokal[data-v="M"] .rh-v--M { display: inline; }
-/* Saat bicara, mulut bergantian antara gambar mulut terbuka (potongan .rh-mulut) dan mulut tertutup
-   (sudah ada di gambar dasar). Dua-duanya gambar asli, jadi garis bibir atas selalu pas. */
-.rh-bicara .rh-vokal { opacity: 0 !important; }
-.rh-bicara .rh-mulut { opacity: 1 !important; animation: none !important; transform: none !important; }
-.rh-bicara:has(.rh-vokal[data-v="M"]) .rh-mulut,
-.rh-bicara:has(.rh-vokal[data-v="I"]) .rh-mulut,
-.rh-bicara:has(.rh-vokal:not([data-v])) .rh-mulut { opacity: 0 !important; }
+.rh-bicara .rh-vokal { opacity: 1 !important; }
+.rh-bicara .rh-mulut { opacity: 0 !important; animation: none !important; }
 .rh-halaman { translate: 0 32%; }   /* halaman bersembunyi di balik sampul sampai dibalik */
 
 @media (prefers-reduced-motion: no-preference) {

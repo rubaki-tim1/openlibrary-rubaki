@@ -8,7 +8,8 @@
    - telinga berkedut seperti telinga kucing, sesekali merebah ke belakang
    - ekor bergoyang, kaki depan mengetuk sampul, kaki kanan mengangkat saat membalik halaman
    - halaman buku terbalik dari kanan ke kiri
-   - mulut membentuk vokal A, I, U, E, O mengikuti suara sapaan, dan mingkem sebentar saat serius membaca
+   - mulut membentuk vokal A, I, U, E, O (dengan gigi dan lidah) mengikuti suara sapaan, berpindah bentuk dengan halus,
+     dan mingkem sebentar saat serius membaca
 
    Dipakai oleh js/rubah.js (maskot yang menyapa) dan untuk maskot tanpa sapaan:
    <span class="..." data-maskot></span>  (Panduan, Pojok Orang Tua & Guru di Beranda) */
@@ -58,24 +59,40 @@
     }
     return GARIS_W[GARIS_W.length - 1][1];
   }
+  /* Satu bukaan mulut yang bentuknya dihitung ulang tiap frame (lihat bicara), jadi perpindahan vokal dan
+     mingkem terlihat halus seperti kelopak mata. Tepi atas bukaan selalu garis W dari gambar, dan saat dalam = 0
+     tepi bawahnya tepat di garis itu, jadi mulut menutup pas di bibir atas. */
+  function bukaan(lebar, dalam) {
+    var l = CX - lebar, r = CX + lebar, atas = "", x, langkah = Math.max(1, lebar / 12);
+    for (x = l; x < r; x += langkah) atas += (x === l ? "M" : " L") + x.toFixed(1) + " " + yW(x).toFixed(2);
+    atas += " L" + r.toFixed(1) + " " + yW(r).toFixed(2);
+    var yl = yW(l), yr = yW(r), bawah = Math.max(yl, yr) + dalam * 1.33;
+    return atas + " C" + r.toFixed(1) + " " + bawah.toFixed(1) + " " + l.toFixed(1) + " " + bawah.toFixed(1) + " " + l.toFixed(1) + " " + yl.toFixed(2) + "Z";
+  }
   function mulutSvg() {
-    var isi = "";
-    Object.keys(VOKAL).forEach(function (k) {
-      var v = VOKAL[k];
-      if (!v) { isi += '<g class="rh-v rh-v--' + k + '"></g>'; return; }
-      var l = CX - v.lebar, r = CX + v.lebar, atas = "", x;
-      for (x = l; x <= r + 0.01; x += 2) atas += (x === l ? "M" : " L") + x.toFixed(1) + " " + yW(x).toFixed(2);
-      var yl = yW(l), yr = yW(r), b = Math.max(yl, yr) + v.dalam * 1.33;
-      var buka = atas + " C" + r + " " + b.toFixed(1) + " " + l + " " + b.toFixed(1) + " " + l + " " + yl.toFixed(2) + "Z";
-      isi += '<g class="rh-v rh-v--' + k + '">' +
-        '<clipPath id="rhk-' + k + '"><path d="' + buka + '"/></clipPath>' +
-        '<path d="' + buka + '" fill="' + TUA + '" stroke="' + TUA + '" stroke-width="' + TEBAL + '" stroke-linejoin="round"/>' +
-        '<g clip-path="url(#rhk-' + k + ')">' +
-          (v.lidah ? '<ellipse cx="' + CX + '" cy="' + (yW(CX) + v.dalam * 0.9) + '" rx="' + (v.lebar * 0.62) + '" ry="' + Math.max(3, v.dalam * 0.36) + '" fill="#E67950"/>' : "") +
-          (v.gigi ? '<rect x="' + (CX - v.lebar * 0.7) + '" y="' + (yW(CX) + TEBAL / 2 - 0.5) + '" width="' + (v.lebar * 1.4) + '" height="' + Math.min(5.5, v.dalam * 0.4 + 1.5) + '" rx="1.5" fill="#FFFDF6"/>' : "") +
-        '</g></g>';
-    });
-    return '<svg class="rh-bagian rh-vokal" viewBox="228 300 100 66" style="left:47.303%;top:48.780%;width:20.747%;height:10.732%" aria-hidden="true">' + isi + '</svg>';
+    var id = "rhk-" + (++nomor);
+    return '<svg class="rh-bagian rh-vokal" viewBox="228 300 100 66" style="left:47.303%;top:48.780%;width:20.747%;height:10.732%" aria-hidden="true">' +
+      '<clipPath id="' + id + '"><path class="rh-buka-klip" d=""/></clipPath>' +
+      '<path class="rh-buka" d="" fill="' + TUA + '" stroke="' + TUA + '" stroke-width="' + TEBAL + '" stroke-linejoin="round"/>' +
+      '<g clip-path="url(#' + id + ')">' +
+        '<ellipse class="rh-lidah" cx="' + CX + '" cy="330" rx="10" ry="4" fill="#E67950" opacity="0"/>' +
+        '<rect class="rh-gigi" x="' + (CX - 18) + '" y="' + (yW(CX) + TEBAL / 2 - 0.5) + '" width="36" height="5" rx="1.5" fill="#FFFDF6" opacity="0"/>' +
+      '</g></svg>';
+  }
+  /* menggambar bukaan dari keadaan st = { lebar, dalam, gigi (0-1), lidah (0-1) } */
+  function gambarMulut(svg, st) {
+    var d = st.dalam > 0.15 ? bukaan(st.lebar, st.dalam) : "";
+    svg.querySelector(".rh-buka").setAttribute("d", d);
+    svg.querySelector(".rh-buka-klip").setAttribute("d", d);
+    var lidah = svg.querySelector(".rh-lidah"), gigi = svg.querySelector(".rh-gigi");
+    lidah.setAttribute("cy", (yW(CX) + st.dalam * 0.9).toFixed(1));
+    lidah.setAttribute("rx", (st.lebar * 0.62).toFixed(1));
+    lidah.setAttribute("ry", Math.max(2, st.dalam * 0.36).toFixed(1));
+    lidah.setAttribute("opacity", st.lidah.toFixed(2));
+    gigi.setAttribute("x", (CX - st.lebar * 0.7).toFixed(1));
+    gigi.setAttribute("width", (st.lebar * 1.4).toFixed(1));
+    gigi.setAttribute("height", Math.min(5.5, st.dalam * 0.4 + 1.5).toFixed(1));
+    gigi.setAttribute("opacity", st.gigi.toFixed(2));
   }
 
   /* Halaman: lembar tipis yang muncul di atas tepi sampul kanan, terbalik ke kiri, lalu turun lagi.
@@ -147,17 +164,34 @@
   function bicara(kanvas, garis, audio) {
     if (!kanvas || kurangiGerak) return;
     var svg = kanvas.querySelector(".rh-vokal");
-    var awal = performance.now();
+    if (!svg || !svg.querySelector(".rh-buka")) return;
+    var awal = performance.now(), lalu = awal;
     kanvas._bicara = (kanvas._bicara || 0) + 1;
     var giliran = kanvas._bicara;
+    /* keadaan mulut sekarang; mulai dari tertutup, atau lanjut dari ucapan sebelumnya */
+    var st = kanvas._mulut || (kanvas._mulut = { lebar: 20, dalam: 0, gigi: 0, lidah: 0 });
     kanvas.classList.add("rh-bicara");
-    (function langkah() {
+    (function langkah(kini) {
       if (giliran !== kanvas._bicara) return;           // sudah diganti ucapan baru
-      var t = audio && !audio.paused && audio.currentTime > 0 ? audio.currentTime : (performance.now() - awal) / 1000;
+      kini = kini || performance.now();
+      var dt = Math.min(0.05, Math.max(0, (kini - lalu) / 1000)); lalu = kini;
+      var t = audio && !audio.paused && audio.currentTime > 0 ? audio.currentTime : (kini - awal) / 1000;
       var v = "M";
       for (var i = 0; i < garis.length; i++) { if (t >= garis[i][0]) v = garis[i][1]; }
-      if (v === null || t > (audio && audio.duration ? audio.duration + 0.3 : 4)) { kanvas.classList.remove("rh-bicara"); svg.removeAttribute("data-v"); return; }
-      if (svg.getAttribute("data-v") !== v) svg.setAttribute("data-v", v);
+      var habis = v === null || t > (audio && audio.duration ? audio.duration + 0.3 : 4);
+      var tuju = !habis && VOKAL[v] ? VOKAL[v] : null;
+      /* mendekati bentuk tujuan dengan cepat tapi tidak melompat (sekitar 60 ms), menutup sedikit lebih pelan */
+      var k = 1 - Math.exp(-dt * (tuju ? 30 : 22));
+      st.lebar += ((tuju ? tuju.lebar : st.lebar) - st.lebar) * k;
+      st.dalam += ((tuju ? tuju.dalam : 0) - st.dalam) * k;
+      st.gigi += ((tuju && tuju.gigi ? 1 : 0) - st.gigi) * k;
+      st.lidah += ((tuju && tuju.lidah ? 1 : 0) - st.lidah) * k;
+      gambarMulut(svg, st);
+      if (habis && st.dalam < 0.2) {
+        st.dalam = 0; gambarMulut(svg, st);
+        kanvas.classList.remove("rh-bicara");
+        return;
+      }
       requestAnimationFrame(langkah);
     })();
   }
