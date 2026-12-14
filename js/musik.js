@@ -1,6 +1,6 @@
 /* RUBAKI · js/musik.js
    Musik latar "Playful Hop". Menyala otomatis saat masuk Beranda, lalu berlanjut di halaman lain,
-   KECUALI halaman baca buku (detail.html),
+   KECUALI halaman baca buku (detail.html) dan halaman pembuka (pembuka.html, musik dijeda lalu dilanjutkan saat keluar),
    karena di sana suasananya mengikuti cerita.
 
    Cara kerjanya
@@ -95,6 +95,7 @@
 
   function pemicu(e) {
     if (e.target && e.target.closest && e.target.closest(".musik-btn")) return;
+    if (diPembuka()) return; /* di pembuka musik tidak dimulai oleh ketukan */
     lepasPemicu();
     if (audio.paused) putar().catch(function () {});
   }
@@ -116,14 +117,24 @@
 
   /* Musik menyala otomatis hanya saat masuk Beranda. Di halaman lain musik cuma melanjutkan
      kalau sebelumnya sedang diputar, atau kalau pengunjung menekan tombol musik. */
+  /* Halaman pembuka (preview) selalu tanpa musik: musik dijeda saat masuk dan dilanjutkan saat keluar. */
+  var diPembuka = function () { return document.body.getAttribute("data-halaman") === "pembuka"; };
+  var jedaPembuka = false;
   function bolehMulai() {
-    if (ambil(localStorage, KUNCI_PILIHAN) === "mati") return false;
+    if (ambil(localStorage, KUNCI_PILIHAN) === "mati" || diPembuka()) return false;
     return document.body.getAttribute("data-halaman") === "beranda" || sedangMain;
   }
+  if (diPembuka() && sedangMain) jedaPembuka = true;
   if (bolehMulai()) putar().catch(pasangPemicu);
-  /* pindah halaman tanpa muat ulang (navigasi.js): mulai juga saat tiba di Beranda */
+  /* pindah halaman tanpa muat ulang (navigasi.js): jeda di pembuka, mulai di Beranda, lanjut setelah keluar pembuka */
   new MutationObserver(function () {
-    if (audio.paused && document.body.getAttribute("data-halaman") === "beranda" && ambil(localStorage, KUNCI_PILIHAN) !== "mati") putar().catch(pasangPemicu);
+    var hal = document.body.getAttribute("data-halaman"), boleh = ambil(localStorage, KUNCI_PILIHAN) !== "mati";
+    if (hal === "pembuka") {
+      if (!audio.paused) { jedaPembuka = true; henti(); }
+      lepasPemicu();
+      return;
+    }
+    if (audio.paused && boleh && (hal === "beranda" || jedaPembuka)) { jedaPembuka = false; putar().catch(pasangPemicu); }
   }).observe(document.body, { attributes: true, attributeFilter: ["data-halaman"] });
 
 

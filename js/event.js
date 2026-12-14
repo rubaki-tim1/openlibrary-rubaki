@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
     rak.appendChild(lain);
   }
   var wadah = document.getElementById("daftarEvent");
+  var sudahBuka = false;
   if (!wadah) return;
 
   /* data/event.js gagal dimuat atau isinya kosong: beri tahu, jangan biarkan halaman kosong */
@@ -86,7 +87,12 @@ document.addEventListener("DOMContentLoaded", function () {
     li.tabIndex = -1;
 
     var det = document.createElement("details");
-    if (adaAktivitas) det.open = true;
+    /* hanya satu baris terbuka: awalnya acara beraktivitas yang paling dekat */
+    if (adaAktivitas && !wadah.querySelector("details[open]") && !sudahBuka) { det.open = true; sudahBuka = true; }
+    det.addEventListener("toggle", function () {
+      if (!det.open) return;
+      wadah.querySelectorAll("details[open]").forEach(function (x) { if (x !== det) x.open = false; });
+    });
     var ring = el("summary", "kal__ring");
     var tgl = el("span", "kal__tgl");
     tgl.appendChild(el("b", "", String(ev.hari)));

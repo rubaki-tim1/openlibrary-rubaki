@@ -440,8 +440,12 @@ $("#pagarKepala").addEventListener("click", (e) => {
   const [nama, dv] = ORANG[b.dataset.foto], el = $("#pagarNama");
   $$(".ava.pilih").forEach((x) => x.classList.remove("pilih"));
   b.classList.add("pilih");
-  el.className = `pagar__nama dv-${dv}`;
+  /* pindah dari avatar satu ke avatar lain: balon tidak hilang dulu, tapi bergeser halus ke avatar baru
+     sambil warnanya berganti, dan isinya berganti dengan pudar singkat */
+  const sudahTampil = el.classList.contains("on");
+  el.className = `pagar__nama dv-${dv}` + (sudahTampil ? " on geser" : "");
   el.innerHTML = `<b>${esc(nama)}</b><span>${esc(PERAN(b.dataset.foto, dv))}</span>`;
+  if (sudahTampil) { el.classList.remove("ganti"); void el.offsetWidth; el.classList.add("ganti"); }
   /* balon muncul di pagar, di bawah badan avatar yang diketuk, tetap di dalam lebar pagar */
   const pagarKotak = $(".pagar").getBoundingClientRect(), r = b.getBoundingClientRect();
   const tengah = r.left + r.width / 2 - pagarKotak.left, separuh = el.offsetWidth / 2;
@@ -449,12 +453,12 @@ $("#pagarKepala").addEventListener("click", (e) => {
   el.style.left = x + "px";
   el.style.top = ($(".pagar__kayu").getBoundingClientRect().top - pagarKotak.top + 14) + "px";
   el.style.setProperty("--ekor", (tengah - x + separuh) + "px");
-  void el.offsetWidth; el.classList.add("on");
+  if (!sudahTampil) { void el.offsetWidth; el.classList.add("on"); }
   bunyi("balas", .7);
   clearTimeout(jedaNama);
-  jedaNama = setTimeout(() => { el.classList.remove("on"); b.classList.remove("pilih"); }, 3500);
+  jedaNama = setTimeout(() => { el.classList.remove("on", "geser"); b.classList.remove("pilih"); }, 3500);
 });
-$("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><button type="button" class="divisi__kartu" data-dv="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span><em class="divisi__lihat">Siapa saja?</em></button></li>`).join("");
+$("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><button type="button" class="divisi__kartu" data-dv="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span></button></li>`).join("");
 
 /* ketuk kartu divisi: anggota divisi itu berdiri dari balik pagar ("ini aku!"), yang lain meredup.
    Avatarnya tetap bisa diketuk untuk melihat nama. Ketuk kartu yang sama lagi untuk duduk kembali. */

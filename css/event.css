@@ -120,7 +120,7 @@ details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bott
 .kal__isi { padding: 0 16px 14px 86px; }
 .kal__isi p { margin: 0; max-width: 72ch; }
 .kal__dasar { margin-top: 8px !important; font-size: .9rem; color: var(--ink-soft); }
-.kal__ajak { margin: 0 16px 14px 86px; }
+.kal__ajak { margin: 0 16px 14px 86px; min-height: 40px; padding: 0 18px; font-size: .95rem; width: auto; align-self: flex-start; }
 .kal.is-sorot { border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft); }
 @media (max-width: 599px) {
   .kal__ring { gap: 10px; padding: 8px 10px; }
@@ -128,7 +128,7 @@ details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bott
   .kal__tgl b { font-size: 1.25rem; }
   .kal__nama { font-size: 1rem; }
   .kal__isi { padding: 0 12px 12px 12px; font-size: .92rem; }
-  .kal__ajak { margin: 0 12px 12px; width: calc(100% - 24px); justify-content: center; }
+  .kal__ajak { margin: 0 12px 12px 72px; width: auto; }
 }
 [data-tema="gelap"] .kal__tgl b { color: #F7A04B; }
 [data-tema="gelap"] .kal__chip-dekat { background: #24401A; color: #CDEBBE; }
