@@ -83,3 +83,6 @@
 
 /* tombol ajakan di kartu event (misalnya masuk ke lomba) */
 .event-card__ajak { margin-top: 14px; align-self: flex-start; }
+
+/* tombol ke Arena Ruba di bawah teks pembuka */
+.event-hero__arena { margin-top: 14px; }
