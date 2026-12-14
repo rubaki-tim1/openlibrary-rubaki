@@ -251,6 +251,6 @@
   }
   if (window.KunciHost && KunciHost.sudah()) bukaHost();
   document.getElementById("masukHost").addEventListener("click", () => {
-    KunciHost.minta().then(bukaHost);
+    KunciHost.minta().then((boleh) => { if (boleh) bukaHost(); });
   });
 })();

@@ -36,11 +36,18 @@
       document.body.append(latar);
       const input = latar.querySelector("input"), err = latar.querySelector(".kunci-host__err");
       input.focus();
+      /* "Bukan host?": di Arena cukup tutup kotaknya; di layar depan pindah ke Arena. Kotak selalu dibuang,
+         karena pindah halaman lewat js/navigasi.js tidak mengganti isi <body> di luar <main>. */
+      const diArena = document.body.dataset.halaman === "arena";
+      const tutup = (e) => { latar.remove(); document.removeEventListener("keydown", esc); if (diArena) { if (e) e.preventDefault(); ok(false); } };
+      const esc = (e) => { if (e.key === "Escape" && diArena) tutup(e); };
+      latar.querySelector(".kunci-host__balik").addEventListener("click", tutup);
+      document.addEventListener("keydown", esc);
       latar.querySelector("form").addEventListener("submit", async (e) => {
         e.preventDefault();
         if ((await sidik(input.value.trim())) === SIDIK) {
           try { sessionStorage.setItem(KUNCI, SIDIK); } catch { /* mode privat: tetap lanjut */ }
-          latar.remove(); ok(true);
+          latar.remove(); document.removeEventListener("keydown", esc); ok(true);
         } else { err.textContent = "PIN salah. Tanya ketua tim, ya."; input.select(); }
       });
     });

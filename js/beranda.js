@@ -700,7 +700,8 @@ function renderSorotanFavorit() {
       kenal.appendChild(p);
     });
     var tujuan = kenal.href;
-    setTimeout(function () { location.href = tujuan; }, 560);
+    /* pindah lewat tautan biasa supaya js/navigasi.js mengambil alih dan musik tidak terputus */
+    setTimeout(function () { var a = document.createElement("a"); a.href = tujuan; document.body.appendChild(a); a.click(); a.remove(); }, 560);
   }, true);
 })();
 })();
