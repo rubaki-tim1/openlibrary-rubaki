@@ -160,6 +160,70 @@
     return (m && GARIS[m[1]]) || BAWAAN;
   }
 
+  /* ---------- Membaca suara langsung (Web Audio) ----------
+     Saat ada rekaman, mulut tidak lagi mengikuti garis waktu tangan, tapi dibaca dari suaranya tiap frame:
+     - keras pelan suara menentukan seberapa lebar mulut terbuka;
+     - dua puncak resonansi mulut (forman F1 dan F2, dicari dengan LPC orde 10) menentukan bentuk vokal.
+     F2 tinggi berarti I atau E, F1 tinggi berarti A, F2 rendah berarti O atau U.
+     Kalau Web Audio belum boleh jalan (belum ada ketukan pengguna), dipakai garis waktu sebagai cadangan. */
+  var dengar = { ctx: null };
+  function konteks() {
+    if (!dengar.ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { dengar.ctx = new C(); } catch (e) { return null; } }
+    if (dengar.ctx.state !== "running") dengar.ctx.resume().catch(function () {});
+    return dengar.ctx.state === "running" ? dengar.ctx : null;
+  }
+  function penganalisis(audio) {
+    if (!audio) return null;
+    if (audio._rhAnal) return audio._rhAnal;
+    var c = konteks(); if (!c) return null;
+    try {
+      var sumber = c.createMediaElementSource(audio), an = c.createAnalyser();
+      an.fftSize = 2048; sumber.connect(an); an.connect(c.destination);
+      audio._rhAnal = { an: an, buf: new Float32Array(an.fftSize), puncak: 1e-4, sr: c.sampleRate };
+      return audio._rhAnal;
+    } catch (e) { return null; }
+  }
+  var FRK = []; for (var fq = 150; fq <= 3600; fq += 50) FRK.push(fq);
+  function lpc(x, p) {
+    var r = [], i, j, k, e, a = [1], baru;
+    for (k = 0; k <= p; k++) { var t = 0; for (i = 0; i < x.length - k; i++) t += x[i] * x[i + k]; r.push(t); }
+    r[0] *= 1.0001; e = r[0];
+    if (e <= 0) return null;
+    for (i = 1; i <= p; i++) {
+      var acc = r[i]; for (j = 1; j < i; j++) acc += a[j] * r[i - j];
+      k = -acc / e; baru = a.slice();
+      for (j = 1; j < i; j++) baru[j] = a[j] + k * a[i - j];
+      baru[i] = k; a = baru; e *= (1 - k * k);
+      if (e <= 0) return null;
+    }
+    return a;
+  }
+  /* satu frame suara: { keras 0-1, v: "A" | "I" | "U" | "E" | "O" | "M" } */
+  function bacaSuara(d) {
+    d.an.getFloatTimeDomainData(d.buf);
+    var langkah = Math.max(1, Math.round(d.sr / 11025)), sr = d.sr / langkah, n = Math.floor(d.buf.length / langkah);
+    var x = new Float32Array(n), rms = 0, i, j;
+    for (i = 0; i < n; i++) { var t = 0; for (j = 0; j < langkah; j++) t += d.buf[i * langkah + j]; x[i] = t / langkah; rms += x[i] * x[i]; }
+    rms = Math.sqrt(rms / n);
+    d.puncak = Math.max(d.puncak * 0.995, rms);
+    var keras = rms / d.puncak;
+    if (rms < 0.004 || keras < 0.22) return { keras: 0, v: "M" };
+    for (i = n - 1; i > 0; i--) x[i] = (x[i] - 0.95 * x[i - 1]) * (0.54 - 0.46 * Math.cos(2 * Math.PI * i / (n - 1)));
+    var a = lpc(x, 10); if (!a) return { keras: keras, v: "A" };
+    var env = FRK.map(function (f) {
+      var w = 2 * Math.PI * f / sr, re = 0, im = 0;
+      for (var m = 0; m < a.length; m++) { re += a[m] * Math.cos(w * m); im -= a[m] * Math.sin(w * m); }
+      return -Math.log(re * re + im * im + 1e-12);
+    });
+    var pk = [];
+    for (i = 1; i < env.length - 1; i++) if (env[i] > env[i - 1] && env[i] >= env[i + 1]) pk.push(FRK[i]);
+    if (pk.length < 2) return { keras: keras, v: "A" };
+    var f1 = pk[0], f2 = pk[1];
+    if (f1 < 250 && pk.length > 2) { f1 = pk[1]; f2 = pk[2]; }
+    var v = f2 > 2100 ? (f1 < 480 ? "I" : "E") : f1 >= 750 ? "A" : f2 < 1350 ? (f1 < 480 ? "U" : "O") : f2 > 1800 ? "E" : "A";
+    return { keras: keras, v: v };
+  }
+
   var kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function bicara(kanvas, garis, audio) {
     if (!kanvas || kurangiGerak) return;
@@ -170,16 +234,27 @@
     var giliran = kanvas._bicara;
     /* keadaan mulut sekarang; mulai dari tertutup, atau lanjut dari ucapan sebelumnya */
     var st = kanvas._mulut || (kanvas._mulut = { lebar: 20, dalam: 0, gigi: 0, lidah: 0 });
+    var anal = penganalisis(audio), vLalu = "M", kembar = 0;
     kanvas.classList.add("rh-bicara");
     (function langkah(kini) {
       if (giliran !== kanvas._bicara) return;           // sudah diganti ucapan baru
       kini = kini || performance.now();
       var dt = Math.min(0.05, Math.max(0, (kini - lalu) / 1000)); lalu = kini;
       var t = audio && !audio.paused && audio.currentTime > 0 ? audio.currentTime : (kini - awal) / 1000;
-      var v = "M";
-      for (var i = 0; i < garis.length; i++) { if (t >= garis[i][0]) v = garis[i][1]; }
-      var habis = v === null || t > (audio && audio.duration ? audio.duration + 0.3 : 4);
-      var tuju = !habis && VOKAL[v] ? VOKAL[v] : null;
+      var v = "M", buka = 1, habis;
+      if (anal) {
+        /* dibaca langsung dari suara; vokal baru dipakai setelah muncul dua frame berturut-turut supaya tidak bergetar */
+        var s = audio.paused || audio.ended ? { keras: 0, v: "M" } : bacaSuara(anal);
+        if (s.v === vLalu) kembar++; else { kembar = 0; vLalu = s.v; }
+        v = kembar >= 1 || s.v === "M" ? s.v : (st.v || s.v);
+        st.v = v;
+        buka = Math.max(0.35, Math.min(1, (s.keras - 0.15) / 0.6));
+        habis = audio.ended || (audio.paused && audio.currentTime > 0) || (kini - awal) / 1000 > (audio.duration ? audio.duration + 1.5 : 10);
+      } else {
+        for (var i = 0; i < garis.length; i++) { if (t >= garis[i][0]) v = garis[i][1]; }
+        habis = v === null || t > (audio && audio.duration ? audio.duration + 0.3 : 4);
+      }
+      var tuju = !habis && VOKAL[v] ? { lebar: VOKAL[v].lebar, dalam: VOKAL[v].dalam * buka, gigi: VOKAL[v].gigi, lidah: VOKAL[v].lidah } : null;
       /* mendekati bentuk tujuan dengan cepat tapi tidak melompat (sekitar 60 ms), menutup sedikit lebih pelan */
       var k = 1 - Math.exp(-dt * (tuju ? 30 : 22));
       st.lebar += ((tuju ? tuju.lebar : st.lebar) - st.lebar) * k;
