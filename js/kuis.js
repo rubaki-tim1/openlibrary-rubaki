@@ -57,7 +57,11 @@
   /* =================== PEMAIN =================== */
   async function pemain(kode) {
     tampil("pMain"); $("#pTunggu").hidden = false; $("#pTungguJudul").textContent = "Menyambung…"; $("#pTungguTeks").textContent = "";
-    try { await S.siap(); } catch { return pesan("Belum tersambung", "Cek internet HP-mu, lalu muat ulang halaman."); }
+    try { await S.siap(); } catch (e) {
+      /* Firebase hanya menerima 100 pemain baru per jam dari satu alamat internet (misalnya satu Wi-Fi) */
+      if (String(e && (e.code || e.message)).includes("too-many-requests")) return pesan("Wi-Fi ini sedang penuh", "Terlalu banyak pemain baru dari jaringan yang sama. Matikan Wi-Fi dan pakai data seluler, lalu muat ulang halaman ini.");
+      return pesan("Belum tersambung", "Cek internet HP-mu, lalu muat ulang halaman ini.");
+    }
     const sesi = await S.ambil(kode).catch(() => null);
     if (!sesi) return pesan("Lomba belum dibuka", "Tunggu kakak panitia membuka lombanya, lalu coba lagi.");
     const paket = rangkai(sesi.paket);

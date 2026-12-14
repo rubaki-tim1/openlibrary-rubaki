@@ -43,7 +43,11 @@
   /* ============================== PEMAIN ============================== */
   async function pemain(kode) {
     pesan("Sebentar…", "Menyambungkan ke lomba.");
-    try { await S.siap(); } catch { return pesan("Belum tersambung", "Cek internet HP-mu, lalu muat ulang halaman ini."); }
+    try { await S.siap(); } catch (e) {
+      /* Firebase hanya menerima 100 pemain baru per jam dari satu alamat internet (misalnya satu Wi-Fi) */
+      if (String(e && (e.code || e.message)).includes("too-many-requests")) return pesan("Wi-Fi ini sedang penuh", "Terlalu banyak pemain baru dari jaringan yang sama. Matikan Wi-Fi dan pakai data seluler, lalu muat ulang halaman ini.");
+      return pesan("Belum tersambung", "Cek internet HP-mu, lalu muat ulang halaman ini.");
+    }
     const sesi = await S.ambilSesi(kode).catch(() => null);
     if (!sesi) return pesan("Lomba tidak ditemukan", "Kodenya belum dibuka. Pindai lagi QR di layar depan.");
     if (sesi.status === "selesai") return pesan("Lombanya sudah selesai", "Terima kasih sudah mampir. Kamu tetap bisa membaca semua buku di RUBAKI.");
