@@ -86,3 +86,55 @@
 
 /* tombol ke Arena Ruba di bawah teks pembuka */
 .event-hero__arena { margin-top: 14px; }
+
+/* ===== Cara ikut event (3 langkah) ===== */
+.ev-cara { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ev-cara li { display: flex; gap: 12px; align-items: flex-start; background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-md); padding: 14px 16px; }
+.ev-cara b { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--orange-deep); color: #fff; font: 700 1.1rem var(--font-head); }
+.ev-cara strong { display: block; font: 600 1.05rem/1.25 var(--font-head); margin-bottom: 2px; }
+.ev-cara span { color: var(--ink-soft); font-size: .95rem; }
+@media (max-width: 760px) { .ev-cara { grid-template-columns: 1fr; gap: 8px; } .ev-cara li { padding: 10px 12px; } }
+
+/* ===== Kalender hari peringatan: baris ringkas yang bisa dibuka ===== */
+.ev-kal { margin-top: 40px; margin-bottom: 64px; }
+.ev-kal__lead { margin: 8px 0 0; color: var(--ink-soft); max-width: 70ch; }
+.ev-kal__daftar { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.kal { background: var(--paper); border: 2px solid var(--sand-line); border-radius: var(--r-md); scroll-margin-top: calc(var(--header-h, 80px) + 16px); }
+.kal--aktif { border-color: var(--orange); box-shadow: 0 4px 0 var(--orange-soft); }
+.kal:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.kal__ring { display: flex; align-items: center; gap: 14px; padding: 10px 14px; cursor: pointer; list-style: none; min-height: 64px; }
+.kal__ring::-webkit-details-marker { display: none; }
+.kal__ring:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--r-md); }
+.kal__tgl { flex: none; width: 58px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 12px; background: var(--orange-soft); }
+.kal__tgl b { font: 700 1.5rem/1 var(--font-head); color: var(--orange-deep); }
+.kal__tgl span { font-weight: 800; font-size: .8rem; text-transform: uppercase; color: var(--ink-soft); }
+.kal__judul { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kal__nama { font: 600 1.1rem/1.25 var(--font-head); overflow-wrap: anywhere; }
+.kal__tanda { display: flex; flex-wrap: wrap; gap: 6px; }
+.kal__tanda .chip { font-size: .78rem; padding: 2px 9px; }
+.kal__kategori { background: var(--sky); color: var(--blue-deep); }
+.kal__chip-aktif { background: var(--orange-deep); color: #fff; }
+.kal__chip-dekat { background: #DDF0D2; color: #2B6119; }
+.kal__panah { flex: none; width: 12px; height: 12px; border-right: 3px solid var(--ink-soft); border-bottom: 3px solid var(--ink-soft); transform: rotate(45deg); margin: 0 6px 6px; transition: transform .2s ease; }
+details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bottom: 0; margin-top: 6px; }
+.kal__isi { padding: 0 16px 14px 86px; }
+.kal__isi p { margin: 0; max-width: 72ch; }
+.kal__dasar { margin-top: 8px !important; font-size: .9rem; color: var(--ink-soft); }
+.kal__ajak { margin: 0 16px 14px 86px; }
+.kal.is-sorot { border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft); }
+@media (max-width: 599px) {
+  .kal__ring { gap: 10px; padding: 8px 10px; }
+  .kal__tgl { width: 50px; }
+  .kal__tgl b { font-size: 1.25rem; }
+  .kal__nama { font-size: 1rem; }
+  .kal__isi { padding: 0 12px 12px 12px; font-size: .92rem; }
+  .kal__ajak { margin: 0 12px 12px; width: calc(100% - 24px); justify-content: center; }
+}
+[data-tema="gelap"] .kal__tgl b { color: #F7A04B; }
+[data-tema="gelap"] .kal__chip-dekat { background: #24401A; color: #CDEBBE; }
+/* event beraktivitas yang tinggal beberapa hari lagi, dipasang di atas langkah ikut event */
+.ev-sorot.ev-sorot--segera { margin: 24px 0 0; background: var(--orange-deep); box-shadow: 0 5px 0 #7A3606; }
+.ev-sorot.ev-sorot--segera .chip { background: #FFF1DE; color: #7A3606; }
+.ev-sorot.ev-sorot--segera .btn--primary { background: #fff; color: var(--orange-deep); box-shadow: 0 4px 0 #E5C9A2; }
+.ev-sorot--segera > div { flex: 1; min-width: 220px; }
+@media (max-width: 599px) { .ev-sorot--segera .btn { width: 100%; justify-content: center; } }

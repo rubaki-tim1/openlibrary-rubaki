@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20">
-  <link rel="stylesheet" href="css/event.css?v=4">
+  <link rel="stylesheet" href="css/event.css?v=7">
   <link rel="stylesheet" href="css/event-hbn.css?v=1">
 </head>
 <body data-halaman="event">
@@ -133,6 +133,12 @@
           </div>
         </div>
         <!-- Sorotan event yang bisa diikuti dan Rak Lencana (versi mentah, lihat event-hbn.html) -->
+        <ol class="ev-cara" aria-label="Cara ikut event">
+          <li><b>1</b><span><strong>Datang saat event buka</strong>Tiap event berlangsung beberapa hari di sekitar hari peringatannya.</span></li>
+          <li><b>2</b><span><strong>Selesaikan misinya</strong>Baca buku pilihan, jawab kuis, dan main permainan kata.</span></li>
+          <li><b>3</b><span><strong>Dapat lencana</strong>Lencananya tersimpan di Rak Lencanaku di browser ini.</span></li>
+        </ol>
+
         <section class="ev-sorot" aria-labelledby="sorot-judul">
           <div>
             <p class="chip">Event dengan misi</p>
@@ -145,7 +151,11 @@
           <h2 class="plank" id="rak-judul"><svg aria-hidden="true"><use href="#i-star"/></svg>Rak Lencanaku</h2>
           <ul class="ev-rak__daftar" id="evRak"></ul>
         </section>
-        <ol class="event-list" id="daftarEvent"></ol>
+        <section class="ev-kal" aria-labelledby="kal-judul">
+          <h2 class="plank" id="kal-judul"><svg aria-hidden="true"><use href="#i-cal"/></svg>Kalender hari peringatan</h2>
+          <p class="ev-kal__lead">Hari yang punya aktivitas diberi tanda oranye. Hari lainnya cukup diketuk untuk membaca ceritanya.</p>
+          <ol class="ev-kal__daftar" id="daftarEvent"></ol>
+        </section>
       </div>
     </section>
   </main>
@@ -204,7 +214,7 @@
   <script src="js/main.js?v=5" defer></script>
   <script src="js/navigasi.js?v=6" defer></script>
   <script src="data/event.js?v=5" defer></script>
-  <script src="js/event.js?v=6" defer></script>
+  <script src="js/event.js?v=8" defer></script>
   <script src="js/rubah-hidup.js?v=11" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>

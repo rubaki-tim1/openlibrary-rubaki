@@ -54,37 +54,66 @@ document.addEventListener("DOMContentLoaded", function () {
   /* urut dari yang paling dekat, supaya event yang sebentar lagi (misalnya lomba saat demo) ada di paling atas */
   var urutKalender = EVENT.slice().sort(function (a, b) { return berikutnya(a) - berikutnya(b) || (b.tautan ? 1 : 0) - (a.tautan ? 1 : 0); });
 
+  /* Kalau ada event beraktivitas dalam 7 hari ke depan (misalnya lomba saat demo), tampilkan di paling atas */
+  var segera = urutKalender.find(function (ev) { return ev.tautan && berikutnya(ev) - hariIni <= 7 * 864e5; });
+  var cara = document.querySelector(".ev-cara");
+  if (segera && cara) {
+    var kotak = el("section", "ev-sorot ev-sorot--segera");
+    kotak.setAttribute("aria-label", "Event terdekat");
+    var teks = el("div");
+    teks.appendChild(el("p", "chip", "Segera · " + segera.hari + " " + BULAN[segera.bulan - 1]));
+    teks.appendChild(el("h2", "", segera.nama));
+    teks.appendChild(el("p", "", segera.ringkas || segera.isi));
+    var tombol = el("a", "btn btn--primary", segera.tombol || "Ikut");
+    tombol.href = segera.tautan;
+    kotak.appendChild(teks);
+    kotak.appendChild(tombol);
+    cara.parentNode.insertBefore(kotak, cara);
+  }
+
+  /* Kalender hari peringatan (seperti preview konsep): satu baris ringkas per hari.
+     Hari yang punya aktivitas (ada tombol ikut) diberi tanda dan tombolnya selalu terlihat.
+     Penjelasan dan dasar penetapan disimpan di dalam baris yang bisa dibuka. */
   urutKalender.forEach(function (ev) {
-    var li = el("li", "event-card" + (ev === terdekat ? " event-card--dekat" : ""));
+    var adaAktivitas = !!ev.tautan;
+    var li = el("li", "kal" + (adaAktivitas ? " kal--aktif" : "") + (ev === terdekat ? " kal--dekat" : ""));
     li.id = ev.id;
     li.tabIndex = -1;
 
-    var tgl = el("div", "event-card__tgl");
+    var det = document.createElement("details");
+    if (adaAktivitas) det.open = true;
+    var ring = el("summary", "kal__ring");
+    var tgl = el("span", "kal__tgl");
     tgl.appendChild(el("b", "", String(ev.hari)));
-    tgl.appendChild(el("span", "", BULAN[ev.bulan - 1]));
+    tgl.appendChild(el("span", "", BULAN[ev.bulan - 1].slice(0, 3)));
+    var judul = el("span", "kal__judul");
+    judul.appendChild(el("span", "kal__nama", ev.nama));
+    var tanda = el("span", "kal__tanda");
+    tanda.appendChild(el("span", "chip kal__kategori", ev.kategori));
+    if (adaAktivitas) tanda.appendChild(el("span", "chip kal__chip-aktif", "Ada aktivitas"));
+    if (ev === terdekat) tanda.appendChild(el("span", "chip kal__chip-dekat", "Berikutnya"));
+    judul.appendChild(tanda);
+    ring.appendChild(tgl);
+    ring.appendChild(judul);
+    ring.appendChild(el("span", "kal__panah"));
+    det.appendChild(ring);
 
-    var badan = el("div", "event-card__badan");
-    var atas = el("div", "event-card__atas");
-    atas.appendChild(el("span", "chip event-card__kategori", ev.kategori));
-    if (ev === terdekat) atas.appendChild(el("span", "chip event-card__dekat", "Berikutnya"));
-    badan.appendChild(atas);
-    badan.appendChild(el("h2", "event-card__nama", ev.nama));
-    badan.appendChild(el("p", "event-card__isi", ev.isi));
+    var isi = el("div", "kal__isi");
+    isi.appendChild(el("p", "", ev.isi));
     if (ev.dasar) {
-      var dasar = el("p", "event-card__dasar");
+      var dasar = el("p", "kal__dasar");
       dasar.appendChild(el("strong", "", "Dasar penetapan "));
       dasar.appendChild(document.createTextNode(ev.dasar));
-      badan.appendChild(dasar);
+      isi.appendChild(dasar);
     }
+    det.appendChild(isi);
+    li.appendChild(det);
 
-    if (ev.tautan) {
-      var ajak = el("a", "btn btn--primary event-card__ajak", ev.tombol || "Ikut");
+    if (adaAktivitas) {
+      var ajak = el("a", "btn btn--primary kal__ajak", ev.tombol || "Ikut");
       ajak.href = ev.tautan;
-      badan.appendChild(ajak);
+      li.appendChild(ajak);
     }
-
-    li.appendChild(tgl);
-    li.appendChild(badan);
     wadah.appendChild(li);
   });
 
@@ -95,29 +124,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!target || !wadah.contains(target)) return;
     wadah.querySelectorAll(".is-sorot").forEach(function (x) { x.classList.remove("is-sorot"); });
     target.classList.add("is-sorot");
+    var d = target.querySelector("details"); if (d) d.open = true;
     var gerakHalus = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({ behavior: gerakHalus ? "smooth" : "auto", block: "center" });
     target.focus({ preventScroll: true });
   }
-  /* kisi bertumpuk: setiap kartu memakai baris setinggi isinya (baris kisi = 1px) */
-  function tataKisi() {
-    var gaya = getComputedStyle(wadah);
-    var satuKolom = gaya.gridTemplateColumns.split(" ").length < 2;
-    wadah.querySelectorAll(".event-card").forEach(function (kartu) {
-      if (satuKolom) { kartu.style.gridRowEnd = ""; return; }
-      var jarak = parseFloat(getComputedStyle(kartu).marginBottom) || 0;
-      kartu.style.gridRowEnd = "span " + Math.ceil(kartu.getBoundingClientRect().height + jarak);
-    });
-  }
-  tataKisi();
-  if (window.ResizeObserver) {
-    var pengamat = new ResizeObserver(function () { tataKisi(); });
-    wadah.querySelectorAll(".event-card").forEach(function (k) { pengamat.observe(k); });
-  } else {
-    window.addEventListener("resize", tataKisi);
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(tataKisi);
-
   sorot();
   window.addEventListener("hashchange", sorot);
 });
