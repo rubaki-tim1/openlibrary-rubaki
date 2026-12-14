@@ -1,5 +1,6 @@
 /* RUBAKI · js/musik.js
-   Musik latar "Playful Hop" untuk semua halaman, KECUALI halaman baca buku (detail.html),
+   Musik latar "Playful Hop". Menyala otomatis saat masuk Beranda, lalu berlanjut di halaman lain,
+   KECUALI halaman baca buku (detail.html),
    karena di sana suasananya mengikuti cerita.
 
    Cara kerjanya
@@ -113,9 +114,17 @@
     else { simpan(localStorage, KUNCI_PILIHAN, "mati"); henti(); }
   });
 
-  if (ambil(localStorage, KUNCI_PILIHAN) !== "mati") {
-    putar().catch(pasangPemicu);
+  /* Musik menyala otomatis hanya saat masuk Beranda. Di halaman lain musik cuma melanjutkan
+     kalau sebelumnya sedang diputar, atau kalau pengunjung menekan tombol musik. */
+  function bolehMulai() {
+    if (ambil(localStorage, KUNCI_PILIHAN) === "mati") return false;
+    return document.body.getAttribute("data-halaman") === "beranda" || sedangMain;
   }
+  if (bolehMulai()) putar().catch(pasangPemicu);
+  /* pindah halaman tanpa muat ulang (navigasi.js): mulai juga saat tiba di Beranda */
+  new MutationObserver(function () {
+    if (audio.paused && document.body.getAttribute("data-halaman") === "beranda" && ambil(localStorage, KUNCI_PILIHAN) !== "mati") putar().catch(pasangPemicu);
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-halaman"] });
 
 
   audio.addEventListener("error", function () {

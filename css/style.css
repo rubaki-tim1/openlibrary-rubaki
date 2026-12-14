@@ -792,3 +792,9 @@ body[data-halaman="pembuka"] .theme-btn { margin-left: auto; }
 .kunci-host .btn { width: 100%; justify-content: center; }
 .kunci-host__balik { font-weight: 600; color: var(--blue-deep); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Beranda: tombol kedua di slide pertama menuju halaman pembuka (pembuka.html) */
+.slide__aksi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.slide__kenal { background: rgba(255, 255, 255, .7); }
+[data-tema="gelap"] .slide__kenal { background: rgba(20, 30, 45, .6); }
+@media (max-width: 760px) { .slide__aksi { justify-content: center; } }

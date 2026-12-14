@@ -39,7 +39,6 @@
   </script>
   <meta name="color-scheme" content="light dark">
   <!-- Pasang tema sebelum halaman tampil supaya tidak berkedip terang lalu gelap -->
-  <script src="js/pembuka.js?v=1"></script>
   <script src="js/tema.js"></script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="img/favicon-192.png" type="image/png">
@@ -47,7 +46,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <link rel="stylesheet" href="css/beranda.css?v=14">
 </head>
 <body data-halaman="beranda">
@@ -241,7 +240,10 @@
               <p class="slide__pre">Selamat Datang di</p>
               <h1 class="slide__title" id="hero-title"><span class="wordmark">RUBA<span class="wordmark__ki">KI</span>!</span></h1>
               <p class="slide__lead">Tempat membaca, belajar, dan berimajinasi bersama.</p>
-              <a class="btn btn--primary" href="koleksi.html">Mulai Membaca <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <div class="slide__aksi">
+                <a class="btn btn--primary" href="koleksi.html">Mulai Membaca <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="btn btn--ghost slide__kenal" href="pembuka.html">Kenalan dengan RUBAKI</a>
+              </div>
             </div>
             <!-- Maskot menyapa, digambar dan dianimasikan oleh js/rubah.js -->
             <button type="button" class="slide__art slide__art--fox rubah-sapa" data-rubah="lambai" data-balon="kiri" data-ucapan="Halo!" data-suara="audio/rubah-halo.mp3" aria-label="Sapa Ruba"></button>
@@ -397,7 +399,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/musik.js?v=6" defer></script>
+  <script src="js/musik.js?v=7" defer></script>
   <script src="data/buku.js?v=2" defer></script>
   <script src="data/pengumuman.js?v=2" defer></script>
   <script src="data/event.js?v=5" defer></script>
