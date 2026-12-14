@@ -478,7 +478,7 @@
   };
 
   /* ============================== MULAI ============================== */
-  if (q.has("layar")) host((q.get("layar") || "").toUpperCase());
+  if (q.has("layar")) (window.KunciHost ? KunciHost.minta() : Promise.resolve(true)).then(() => host((q.get("layar") || "").toUpperCase()));
   else if (q.get("kode")) pemain(q.get("kode").toUpperCase());
   else pesan("Kode lomba belum ada", "Pindai QR di layar depan untuk bergabung ke lomba.");
 })();

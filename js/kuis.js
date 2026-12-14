@@ -55,7 +55,7 @@
 
   const kodeLayar = (q.get("layar") || "").toUpperCase();
   const kodePemain = (q.get("kode") || "").toUpperCase();
-  if (kodeLayar) layarDepan(kodeLayar, q.get("paket") || "kuis-kilat");
+  if (kodeLayar) (window.KunciHost ? KunciHost.minta() : Promise.resolve(true)).then(() => layarDepan(kodeLayar, q.get("paket") || "kuis-kilat"));
   else if (KODE_OK.test(kodePemain)) pemain(kodePemain);
   else pesan("Kode lomba tidak ada", "Buka lomba dari halaman Arena atau Event, ya.");
 

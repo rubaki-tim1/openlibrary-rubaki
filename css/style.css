@@ -777,3 +777,18 @@ body[data-halaman="pembuka"] .theme-btn { margin-left: auto; }
   body[data-halaman="pembuka"] { padding-bottom: 0; }
   body[data-halaman="pembuka"] .to-top, body[data-halaman="pembuka"] .musik-btn { bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
+
+/* Kotak PIN host di layar depan lomba (js/kunci-host.js) */
+.kunci-host { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+  background: linear-gradient(#BFE3F7, #E8F5FD 60%, #CDEBB8); }
+.kunci-host__kotak { width: min(380px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  background: var(--paper); border-radius: var(--r-lg); padding: 26px 22px; box-shadow: 0 10px 30px rgba(73, 53, 31, .18); }
+.kunci-host__judul { font: 700 1.6rem var(--font-head); }
+.kunci-host__teks { margin: 0; color: var(--ink-soft); }
+.kunci-host input { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--sand-line);
+  background: var(--paper); color: var(--ink); font: 700 1.4rem var(--font-head); letter-spacing: .2em; text-align: center; }
+.kunci-host input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.kunci-host__err { margin: 0; min-height: 1.2em; color: #A3261B; font-weight: 700; }
+.kunci-host .btn { width: 100%; justify-content: center; }
+.kunci-host__balik { font-weight: 600; color: var(--blue-deep); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
