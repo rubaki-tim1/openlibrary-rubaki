@@ -61,3 +61,21 @@
 [data-tema="gelap"] .akt-buku__item { background: rgba(255, 255, 255, .06); }
 [data-tema="gelap"] .akt-buku__item.is-tamat { background: rgba(14, 172, 73, .2); }
 @media (max-width: 640px) { .hbn-band__isi { flex-direction: column-reverse; align-items: flex-start; } .hbn-fox { width: 110px; } }
+/* ===== perbaikan mode gelap dan bentuk kartu misi ===== */
+.hbn-band { background: linear-gradient(135deg, #2F63A8, #24456F); }
+[data-tema="gelap"] .hbn-band { background: linear-gradient(135deg, #24456F, #16304F); border-bottom: 2px solid rgba(255, 255, 255, .12); }
+[data-tema="gelap"] .hbn-pengumuman { background: #4A2E12; color: #FFD9B0; }
+[data-tema="gelap"] .hbn-game__hasil.is-salah, [data-tema="gelap"] .akt-beres { color: #FF8A80; }
+[data-tema="gelap"] .akt-beres { color: #7FE0A0; }
+[data-tema="gelap"] .hbn-kuis__pilihan .is-salah { background: #B3261E; }
+[data-tema="gelap"] .lencana { background: #3A352C; color: #8C8473; }
+[data-tema="gelap"] .hbn-bar { background: rgba(255, 255, 255, .12); }
+/* kartu misi berbentuk sama dengan banner: pita warna di atas dan sudut membulat */
+.akt { position: relative; overflow: hidden; border-radius: 20px; padding-top: 1.4rem; transition: transform .25s ease, box-shadow .25s ease; }
+.akt::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: var(--akt-warna, var(--orange)); }
+#aktBaca { --akt-warna: #0EAC49; } #aktKuis { --akt-warna: #2F63A8; } #aktGame { --akt-warna: #F28C28; }
+.akt:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(73, 53, 31, .14); }
+@media (prefers-reduced-motion: reduce) { .akt, .akt:hover { transform: none; transition: none; } }
+.akt { background: var(--paper); border: 2px solid var(--sand-line); padding: 1.4rem 1.2rem 1.2rem; }
+[data-tema="gelap"] .hbn-game__btn { background: #5A3A1C; color: #FFD9B0; }
+[data-tema="gelap"] .hbn-kuis__pilihan .btn { color: #FFE9D2; }

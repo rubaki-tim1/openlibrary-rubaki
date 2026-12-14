@@ -8,12 +8,20 @@ document.addEventListener("DOMContentLoaded", function () {
   var rak = document.getElementById("evRak");
   if (rak) {
     var LENCANA = [{ id: "sahabat-buku", nama: "Sahabat Buku", event: "Pekan Hari Buku Nasional", ikon: "#i-book", tautan: "event-hbn.html" }];
+    /* lencana event berikutnya: belum bisa didapat, tampil sebagai lingkaran titik-titik */
+    var RAHASIA = ["Anak Hebat", "Pembaca Dunia", "Penjelajah Rak", "Pemuda Pembaca", "Gemar Membaca", "Pendongeng Cilik", "Ruba Petualang"];
     var punya = [];
     try { punya = JSON.parse(localStorage.getItem("rubaki-lencana")) || []; } catch (e) { /* kosong */ }
     LENCANA.forEach(function (l) {
       var dapat = punya.indexOf(l.id) >= 0;
       var li = document.createElement("li");
       li.innerHTML = '<a href="' + l.tautan + '" class="lencana' + (dapat ? " is-dapat" : "") + '" aria-label="' + l.nama + (dapat ? ", sudah didapat" : ", belum didapat") + '"><svg aria-hidden="true"><use href="' + l.ikon + '"/></svg></a><span>' + l.nama + '</span><small>' + (dapat ? "Didapat" : "Belum") + "</small>";
+      rak.appendChild(li);
+    });
+    RAHASIA.forEach(function (nama) {
+      var li = document.createElement("li");
+      li.className = "ev-rak__rahasia";
+      li.innerHTML = '<span class="lencana lencana--rahasia" aria-hidden="true"></span><span>' + nama + "</span><small>Segera hadir</small>";
       rak.appendChild(li);
     });
   }
