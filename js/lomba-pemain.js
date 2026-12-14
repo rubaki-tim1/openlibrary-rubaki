@@ -4,11 +4,14 @@
    Menghitung langkah pemain lalu mengirimnya ke layar depan lewat LombaServer:
      4 langkah membaca (tiap seperempat buku) + 1 langkah per soal kuis yang dijawab.
    Pembaca biasa tidak memuat Firebase sama sekali.
+   detail.html?id=...&lomba=SOLO: Puncak Petualangan main sendiri, tanpa server. Skor akhirnya dibawa ke
+   papan peringkat di permainan.html?game=puncak.
    ========================================================= */
 (function () {
   const kode = (new URLSearchParams(location.search).get("lomba") || "").toUpperCase();
   if (!/^[A-Z0-9]{4,12}$/.test(kode) || !window.LombaServer) { window.LombaPemain = { aktif: false }; return; }
   const S = window.LombaServer;
+  const solo = kode === "SOLO";
   let nama = "";
   try { nama = JSON.parse(localStorage.getItem("rubaki:nama-main")) || ""; } catch { /* kosong */ }
   window.LombaPemain = { aktif: true, kode, nama };
@@ -26,15 +29,23 @@
     const n = langkah();
     strip.innerHTML = "";
     const b = document.createElement("b");
-    b.textContent = "Lomba Peluncuran RUBAKI";
+    b.textContent = solo ? "Puncak Petualangan" : "Lomba Peluncuran RUBAKI";
     const t = document.createElement("span");
     t.textContent = st.selesai ? `Sampai di puncak! ${st.skor} poin` : `Batu ${Math.round((n / st.total) * 11)} dari 11 · ${st.skor} poin`;
     const bar = document.createElement("i");
     bar.style.width = (n / st.total) * 100 + "%";
     strip.append(b, t, bar);
+    if (solo && st.selesai) {
+      const a = document.createElement("a");
+      a.className = "btn btn--primary lomba-strip__papan";
+      a.href = "permainan.html?game=puncak";
+      a.textContent = "Kirim ke papan peringkat";
+      strip.append(a);
+    }
   }
 
   function kirim() {
+    if (solo) { if (st.selesai) try { sessionStorage.setItem("rubaki:puncak-solo", String(st.skor)); } catch { /* kosong */ } return; }
     clearTimeout(st.jeda);
     st.jeda = setTimeout(async () => {
       const data = { langkah: langkah(), total: st.total, skor: st.skor };
@@ -66,6 +77,7 @@
   });
 
   segar();
+  if (solo) return;
   S.siap().then(async () => {
     const aku = await S.ambilAku(kode).catch(() => null);
     if (!aku) {

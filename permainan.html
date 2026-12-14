@@ -8,7 +8,7 @@
        Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
        new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Main bareng Ruba · RUBAKI</title>
   <meta name="description" content="Permainan seru bersama Ruba dari buku-buku RUBAKI: eja kata, susun cerita, labirin, dan lainnya.">
@@ -34,7 +34,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=18">
-  <link rel="stylesheet" href="css/permainan.css?v=1">
+  <link rel="stylesheet" href="css/kuis.css?v=2">
+  <link rel="stylesheet" href="css/permainan.css?v=2">
 </head>
 <body data-halaman="permainan">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -135,6 +136,7 @@
         <div class="game__selesai" id="gameSelesai" hidden>
           <p class="game__selesai-judul" id="selesaiJudul">Hebat!</p>
           <p id="selesaiTeks"></p>
+          <div class="papan" id="gamePapanSkor" hidden></div>
           <div class="game__selesai-tombol">
             <button class="btn btn--primary" type="button" id="mainLagi">Main lagi</button>
             <a class="btn btn--ghost" href="arena.html">Pilih permainan lain</a>
@@ -197,9 +199,12 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=5" defer></script>
   <script src="js/navigasi.js?v=5" defer></script>
+  <script src="js/firebase-config.js" defer></script>
+  <script src="js/kuis-server.js?v=2" defer></script>
+  <script src="js/papan-skor.js?v=1" defer></script>
   <script src="js/rubah-lomba.js?v=1" defer></script>
   <script src="data/lomba-kuis.js?v=1" defer></script>
-  <script src="js/permainan.js?v=1" defer></script>
+  <script src="js/permainan.js?v=2" defer></script>
   <script src="js/rubah-hidup.js?v=10" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>

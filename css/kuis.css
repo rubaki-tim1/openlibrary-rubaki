@@ -104,3 +104,23 @@ button.k-pil:active { transform: scale(.98); }
   .kd__lobi, .kd__tengah { grid-template-columns: 1fr; flex-direction: column; }
   .kd__pilihan--urut { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- ronde permainan saat Main Bareng ---------- */
+.kp__game { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.kp__ucap { margin: 0; background: var(--paper); border: 2px solid var(--sand-line); border-radius: 14px; padding: 8px 12px; font: 600 1rem var(--font-head); min-height: 1.3em; }
+.kp__ucap:empty { display: none; }
+.kp__papan { min-height: 200px; }
+.kp__papan .dandan { grid-template-columns: 1fr; margin-top: 0; }
+.kp__papan .dandan__lihat { position: static; }
+.kp__papan .dandan__ruba { max-width: 160px; }
+.kd__game { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vmin; }
+.kd__ronde { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vmin 3vmin; width: min(100%, 110vmin); }
+.kd__ronde li { display: flex; align-items: center; gap: 1.2vmin; background: var(--paper); border-radius: 999px; padding: .6vmin 2vmin .6vmin .8vmin; font: 700 2.4vmin var(--font-head); animation: kd-masuk .4s ease both; }
+.kd__ronde li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd__ronde li b { color: var(--orange-deep); }
+.kd__parade { flex-direction: row; flex-wrap: wrap; align-content: center; gap: 2vmin; }
+.kd__ruba-parade { margin: 0; width: 15vmin; text-align: center; font: 700 1.9vmin var(--font-head); animation: kd-masuk .5s ease var(--tunda, 0s) both; }
+.kd__ruba-parade img { width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .kd__ruba-parade img { animation: lp-lompat 1.8s ease-in-out var(--tunda, 0s) infinite; }
+}

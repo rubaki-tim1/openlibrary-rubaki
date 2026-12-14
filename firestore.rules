@@ -73,5 +73,15 @@ service cloud.firestore {
         allow delete: if masuk() && (request.auth.uid == uid || kuisIni().host == request.auth.uid);
       }
     }
+      // Papan peringkat Main Sendiri (permainan.html): satu dokumen per orang, hanya pemiliknya yang menulis.
+    match /papan/{game}/skor/{uid} {
+      allow read: if true;
+      allow create, update: if masuk() && request.auth.uid == uid
+        && game in ['puncak', 'tebak-ekor', 'kuis-kilat', 'benar-salah', 'susun-cerita', 'siapa-bilang', 'kata-hilang', 'tebak-sampul', 'eja', 'hari', 'beda', 'labirin', 'pasang']
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() >= 2 && request.resource.data.nama.size() <= 16
+        && request.resource.data.skor is int
+        && request.resource.data.skor >= 0 && request.resource.data.skor <= 5000;
+    }
   }
 }

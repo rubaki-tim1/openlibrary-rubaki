@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=18">
-  <link rel="stylesheet" href="css/arena.css?v=1">
+  <link rel="stylesheet" href="css/arena.css?v=2">
 </head>
 <body data-halaman="arena">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -126,7 +126,7 @@
           <button type="button" class="arena-hero__fox rubah-sapa" data-rubah="tunjuk" data-balon="atas" data-ucapan="Ayo main bareng aku!" aria-label="Sapa Ruba"></button>
           <div class="arena-hero__teks">
             <h1 class="plank plank--lg" id="arena-title">Arena Ruba</h1>
-            <p>Ikut lomba bareng teman di layar besar, atau main sendiri kapan saja. Semua permainannya dari buku-buku di rak RUBAKI.</p>
+            <p>Main sendiri kapan saja dan kejar papan peringkat, atau main bareng teman di layar besar saat event. Semua permainannya dari buku-buku di rak RUBAKI.</p>
             <form class="arena-kode" id="formKode" novalidate>
               <label for="isiKode">Punya kode lomba dari layar depan?</label>
               <div class="arena-kode__baris">
@@ -138,21 +138,37 @@
           </div>
         </div>
 
-        <section class="arena-blok" aria-labelledby="judulBuka" id="blokBuka" hidden>
-          <h2 class="arena-blok__judul" id="judulBuka">Sedang dibuka sekarang</h2>
-          <ul class="arena-buka" id="daftarBuka"></ul>
+        <div class="arena-tab" role="tablist" aria-label="Cara bermain">
+          <button type="button" role="tab" id="tabSendiri" aria-controls="panelSendiri" aria-selected="true">Main Sendiri</button>
+          <button type="button" role="tab" id="tabBareng" aria-controls="panelBareng" aria-selected="false" tabindex="-1">Main Bareng di Event</button>
+        </div>
+
+        <section class="arena-panel" id="panelSendiri" role="tabpanel" aria-labelledby="tabSendiri">
+          <p class="arena-blok__sub">Main kapan saja dari HP atau laptop. Skor terbaikmu bisa masuk papan peringkat tiap permainan.</p>
+          <ul class="arena-kartu arena-kartu--main" id="daftarSendiri"></ul>
         </section>
 
-        <section class="arena-blok" aria-labelledby="judulLomba">
-          <h2 class="arena-blok__judul" id="judulLomba">Lomba bareng di layar besar</h2>
-          <p class="arena-blok__sub">Kakak panitia membuka lomba di laptop yang tersambung ke proyektor. Penonton ikut dari HP dengan kode atau QR di layar.</p>
-          <ul class="arena-kartu" id="daftarLomba"></ul>
-        </section>
+        <section class="arena-panel" id="panelBareng" role="tabpanel" aria-labelledby="tabBareng" hidden>
+          <div class="arena-blok" id="blokBuka" hidden>
+            <h2 class="arena-blok__judul">Sedang dibuka sekarang</h2>
+            <ul class="arena-buka" id="daftarBuka"></ul>
+          </div>
 
-        <section class="arena-blok" aria-labelledby="judulMain">
-          <h2 class="arena-blok__judul" id="judulMain">Main sendiri</h2>
-          <p class="arena-blok__sub">Tidak perlu kode. Pilih permainan, lalu mainkan sampai bintangmu penuh.</p>
-          <ul class="arena-kartu arena-kartu--main" id="daftarMain"></ul>
+          <div class="arena-blok arena-host">
+            <h2 class="arena-blok__judul">Jadi host di layar depan</h2>
+            <p class="arena-blok__sub">Pilih permainan untuk satu rangkaian, urutannya sesuai urutan kamu mencentang. Penonton ikut dari HP lewat QR atau kode, dan juara rangkaian inilah yang dapat hadiah.</p>
+            <ol class="arena-pilih" id="daftarPilih"></ol>
+            <div class="arena-host__kaki">
+              <p class="arena-host__urut" id="urutanPilih" aria-live="polite">Belum ada permainan yang dipilih.</p>
+              <button class="btn btn--primary" type="button" id="bukaRangkaian" disabled>Buka layar depan</button>
+            </div>
+          </div>
+
+          <div class="arena-blok arena-host arena-host--puncak">
+            <h2 class="arena-blok__judul">Puncak Petualangan</h2>
+            <p class="arena-blok__sub">Lomba baca bareng dengan mesinnya sendiri. Semua pemain membaca buku yang sama, Ruba mereka naik batu demi batu menuju puncak.</p>
+            <a class="btn btn--ghost" href="lomba.html?layar=">Buka Puncak di layar depan</a>
+          </div>
         </section>
       </div>
     </section>
@@ -212,9 +228,11 @@
   <script src="js/main.js?v=5" defer></script>
   <script src="js/navigasi.js?v=5" defer></script>
   <script src="js/firebase-config.js" defer></script>
-  <script src="js/kuis-server.js?v=1" defer></script>
+  <script src="js/kuis-server.js?v=2" defer></script>
+  <script src="js/rubah-lomba.js?v=1" defer></script>
   <script src="data/lomba-kuis.js?v=1" defer></script>
-  <script src="js/arena.js?v=1" defer></script>
+  <script src="js/permainan.js?v=2" defer></script>
+  <script src="js/arena.js?v=2" defer></script>
   <script src="js/rubah-hidup.js?v=10" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>

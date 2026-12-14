@@ -1,19 +1,27 @@
 /* =========================================================
    RUBAKI · js/permainan.js
-   Enam permainan main sendiri di permainan.html?game=<id>
+   Permainan RUBAKI. Bisa dimainkan sendiri di permainan.html?game=<id>, atau ditanam di HP pemain
+   saat Main Bareng di event (kuis.html) lewat window.RubaMain.jalankan(id, wadah, opsi).
      eja      Eja Bareng Ruba         susun huruf jadi kata
      hari     Susun Hari Lucu         urutkan gambar cerita
      beda     Cari yang Beda          temukan Ruba yang berbeda
      labirin  Jalan Ruba ke Rak Buku  labirin acak, gerak dengan panah atau usap
      pasang   Pasangkan Sampul        kartu memori sampul buku
      dandan   Dandani Ruba            pilih baju, bulu, aksesori, lalu simpan gambar
+     <paket>  tujuh kuis dari data/lomba-kuis.js, dimainkan sendiri dengan penghitung waktu
+     puncak   hasil Puncak Petualangan main sendiri (dibaca di detail.html?lomba=SOLO)
+   Skor tiap permainan 100 sampai 1000, dihitung dari waktu dan jumlah salah (lihat hitungSkor).
    ========================================================= */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
   const acak = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const pilihSatu = (a) => a[Math.floor(Math.random() * a.length)];
-  const papan = $("#gamePapan");
+  /* K menunjuk elemen tempat permainan berjalan. Diisi ulang setiap jalankan(). */
+  const K = { papan: null, ucap: null, ruba: null, bintang: null, tertanam: false, selesai: null, target: 45 };
+  let papan = null;
+  const jejak = { mulai: 0, salah: 0 };
+  const keliru = () => { jejak.salah++; };
   const R = window.RubahLomba;
   const tunda = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const gerakPelan = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,26 +29,31 @@
   /* ---------- Ruba di atas papan: gambar dan ucapannya ---------- */
   const ruba = {
     ucap(teks, rasa) {
-      $("#gameUcap").textContent = teks;
-      const img = $("#gameRuba");
+      if (K.ucap) K.ucap.textContent = teks;
+      const img = K.ruba;
+      if (!img) return;
       img.classList.remove("senang", "sedih"); void img.offsetWidth;
       if (rasa) img.classList.add(rasa);
     },
-    baju(opsi) { R.gambar({ outfit: "polos", warna: "oranye", tampak: "depan", ...opsi }).then((s) => { $("#gameRuba").src = s; }).catch(() => {}); }
+    baju(opsi) { R.gambar({ outfit: "polos", warna: "oranye", tampak: "depan", ...opsi }).then((s) => { if (K.ruba) K.ruba.src = s; }).catch(() => {}); }
   };
   const PUJI = ["Hebat!", "Pintar!", "Keren sekali!", "Tepat!", "Wah, kamu jago!"];
   const SEMANGAT = ["Hampir! Coba lagi, ya.", "Eits, belum tepat.", "Ayo, kamu pasti bisa!"];
 
   function bintang(sudah, total) {
-    $("#gameBintang").textContent = total ? `${"★".repeat(sudah)}${"☆".repeat(total - sudah)}` : "";
-    $("#gameBintang").setAttribute("aria-label", total ? `${sudah} dari ${total} bintang` : "");
+    if (!K.bintang) return;
+    K.bintang.textContent = total ? `${"★".repeat(sudah)}${"☆".repeat(total - sudah)}` : "";
+    K.bintang.setAttribute("aria-label", total ? `${sudah} dari ${total} bintang` : "");
   }
-  function selesai(judul, teks) {
-    $("#gameSelesai").hidden = false;
-    $("#selesaiJudul").textContent = judul;
-    $("#selesaiTeks").textContent = teks;
+  /* skor 100 sampai 1000. Tiap salah -40, tiap detik lewat dari target -6. */
+  function hitungSkor() {
+    const detik = (Date.now() - jejak.mulai) / 1000;
+    return Math.max(100, Math.min(1000, Math.round(1000 - jejak.salah * 40 - Math.max(0, detik - K.target) * 6)));
+  }
+  function selesai(judul, teks, skor, data) {
+    const hasil = { judul, teks, skor: skor == null ? hitungSkor() : skor, detik: Math.round((Date.now() - jejak.mulai) / 1000), salah: jejak.salah, data: data || "" };
     ruba.ucap(judul, "senang");
-    $("#mainLagi").focus();
+    if (K.selesai) K.selesai(hasil);
   }
   const goyang = (n) => { n.classList.remove("goyang"); void n.offsetWidth; n.classList.add("goyang"); };
 
@@ -85,7 +98,7 @@
           if (h === s.kata[isi]) {
             slot[isi].textContent = h; slot[isi].classList.add("terisi"); b.disabled = true; b.classList.add("pakai"); isi++;
             if (isi === s.kata.length) { kotak.classList.add("benar"); beres(); }
-          } else { goyang(b); ruba.ucap(`Bukan ${h}. Huruf berikutnya apa, ya?`, "sedih"); }
+          } else { keliru(); goyang(b); ruba.ucap(`Bukan ${h}. Huruf berikutnya apa, ya?`, "sedih"); }
         });
         huruf.append(b);
       });
@@ -124,7 +137,7 @@
           if (it.i === berikut) {
             berikut++; no.textContent = berikut; b.classList.add("urut"); b.disabled = true;
             if (berikut === s.item.length) beres(); else ruba.ucap(`Betul! Lalu apa yang terjadi?`, "senang");
-          } else { goyang(b); ruba.ucap(pilihSatu(SEMANGAT), "sedih"); }
+          } else { keliru(); goyang(b); ruba.ucap(pilihSatu(SEMANGAT), "sedih"); }
         });
         kisi.append(b);
       });
@@ -165,7 +178,7 @@
         const img = el("img"); img.src = i === target ? b : a; img.alt = ""; t.append(img);
         t.addEventListener("click", () => {
           if (i === target) { t.classList.add("ketemu"); [...kisi.children].forEach((x) => { x.disabled = true; }); beres(); }
-          else { goyang(t); ruba.ucap(pilihSatu(SEMANGAT), "sedih"); }
+          else { keliru(); goyang(t); ruba.ucap(pilihSatu(SEMANGAT), "sedih"); }
         });
         kisi.append(t);
       }
@@ -274,7 +287,7 @@
             bintang(cocok, 6); ruba.ucap(pilihSatu(PUJI), "senang"); kunci = false;
             if (cocok === 6) { await tunda(600); beres(langkah); }
           } else {
-            ruba.ucap("Belum kembar. Ingat-ingat letaknya, ya!", "sedih");
+            keliru(); ruba.ucap("Belum kembar. Ingat-ingat letaknya, ya!", "sedih");
             await tunda(900); x.b.classList.remove("buka"); y.b.classList.remove("buka"); kunci = false;
           }
         });
@@ -287,7 +300,7 @@
   /* =================== 6. DANDANI RUBA =================== */
   function dandan() {
     papan.innerHTML = ""; bintang(0, 0);
-    $(".game__ruba").hidden = true;
+    if (K.ruba && K.ruba.closest(".game__ruba")) K.ruba.closest(".game__ruba").hidden = true;
     const pilih = { outfit: "polos", warna: "oranye", aksesori: [], tampak: "depan" };
     const wadah = el("div", "dandan");
     const pratinjau = el("div", "dandan__lihat");
@@ -327,6 +340,17 @@
     const simpanB = el("button", "btn btn--primary", "Simpan gambar"); simpanB.type = "button";
     simpanB.addEventListener("click", () => { const a = el("a"); a.href = img.src; a.download = `ruba-${pilih.outfit}-${pilih.warna}.png`; document.body.append(a); a.click(); a.remove(); ucap.textContent = "Gambarnya sudah tersimpan!"; });
     aksi.append(acakB, simpanB);
+    /* di event: dandanan dikirim ke layar depan untuk parade */
+    if (K.tertanam) {
+      simpanB.remove();
+      const kirimB = el("button", "btn btn--primary", "Kirim ke layar depan"); kirimB.type = "button";
+      kirimB.addEventListener("click", () => {
+        [...panel.querySelectorAll("button")].forEach((b) => { b.disabled = true; });
+        ucap.textContent = "Lihat layar depan, aku ikut parade!";
+        selesai("Dandananmu sudah dikirim!", "Lihat paradenya di layar depan.", 500, kodeDandan(pilih));
+      });
+      aksi.append(kirimB);
+    }
     panel.append(aksi);
     dandan.ulangPanel = () => {
       const grupList = panel.querySelectorAll(".dandan__grup");
@@ -340,23 +364,160 @@
     segar();
   }
 
-  /* =================== pemilih permainan =================== */
+  /* kode dandanan pendek (muat di 20 huruf) untuk dikirim lewat server: baju.bulu.aksesori.tampak */
+  function kodeDandan(p) {
+    const o = Object.keys(R.OUTFIT), w = Object.keys(R.WARNA), a = Object.keys(R.AKSESORI);
+    return [o.indexOf(p.outfit), w.indexOf(p.warna), p.aksesori.map((x) => a.indexOf(x)).join("-"), p.tampak === "serong" ? 1 : 0].join(".");
+  }
+  function bacaDandan(kode) {
+    const o = Object.keys(R.OUTFIT), w = Object.keys(R.WARNA), a = Object.keys(R.AKSESORI);
+    const [oi, wi, ai, ti] = String(kode || "").split(".");
+    return { outfit: o[+oi] || "polos", warna: w[+wi] || "oranye", aksesori: ai ? ai.split("-").map((x) => a[+x]).filter(Boolean) : [], tampak: ti === "1" ? "serong" : "depan" };
+  }
+
+  /* =================== 7. KUIS MAIN SENDIRI =================== */
+  /* Soal yang sama dengan lomba kuis live, tapi langsung di layar sendiri dengan penghitung waktu.
+     Poin per soal sama dengan lomba (500 + bonus cepat), lalu diubah ke skala 100 sampai 1000. */
+  function kuisSendiri(idPaket) {
+    const paket = PAKET_KUIS[idPaket];
+    const soal = paket.soal;
+    let total = 0, benar = 0;
+    const HURUF = ["A", "B", "C", "D"];
+    const satu = (s, n) => new Promise((lanjut) => {
+      papan.innerHTML = "";
+      bintang(n, soal.length);
+      const batas = s.waktu || (s.jenis === "urut" ? 35 : 20);
+      const mulai = Date.now();
+      const wadah = el("div", "ks");
+      const atas = el("div", "ks__atas");
+      atas.append(el("span", "ks__nomor", `Soal ${n + 1} dari ${soal.length}`), el("span", "ks__poin", `${total} poin`));
+      const waktu = el("div", "ks__waktu"); const isiWaktu = el("i"); waktu.append(isiWaktu);
+      wadah.append(atas, waktu, el("p", "ks__tanya", s.tanya));
+      if (s.gambar) { const f = el("figure", "ks__gambar" + (s.kabur ? " kabur" : "")); const i = el("img"); i.src = s.gambar; i.alt = ""; f.style.setProperty("--durasi", batas + "s"); f.append(i); wadah.append(f); }
+      const pilihan = el("div", "ks__pilihan");
+      let beres = false, jam = 0;
+      const tutup = (jawab) => {
+        if (beres) return; beres = true; clearInterval(jam);
+        const lama = (Date.now() - mulai) / 1000, bonus = Math.max(0, Math.round(500 * (1 - lama / batas)));
+        let poin = 0, ok = false;
+        if (s.jenis === "urut") {
+          const a = jawab ? jawab.split(",").map(Number) : [];
+          const tepat = a.filter((v, i) => v === i).length; ok = tepat === s.item.length;
+          poin = Math.round((tepat / s.item.length) * (500 + (ok ? bonus : 0)));
+        } else { ok = jawab != null && +jawab === s.benar; poin = ok ? 500 + bonus : 0; }
+        total += poin; if (ok) benar++; else keliru();
+        [...pilihan.querySelectorAll("button")].forEach((b) => { b.disabled = true; });
+        if (s.jenis !== "urut") [...pilihan.children].forEach((b, i) => b.classList.add(i === s.benar ? "k-pil--benar" : "k-pil--redup"));
+        ruba.ucap(ok ? `${pilihSatu(PUJI)} +${poin} poin` : (jawab == null ? "Waktunya habis! Lanjut, ya." : "Belum tepat. Lihat jawaban yang benar."), ok ? "senang" : "sedih");
+        setTimeout(lanjut, 1600);
+      };
+      if (s.jenis === "urut") {
+        pilihan.classList.add("ks__pilihan--urut");
+        const urutan = [];
+        const kirimB = el("button", "btn btn--primary ks__kirim", "Kirim urutan"); kirimB.type = "button"; kirimB.hidden = true;
+        acak(s.item.map((it, i) => ({ ...it, i }))).forEach((it) => {
+          const b = el("button", "k-pil k-pil--urut"); b.type = "button"; b.dataset.i = it.i;
+          if (it.gambar) { const im = el("img", "k-pil__gambar"); im.src = it.gambar; im.alt = ""; b.append(im); }
+          b.append(el("span", "k-pil__teks", it.teks), el("span", "k-pil__no"));
+          b.addEventListener("click", () => {
+            const ada = urutan.indexOf(it.i);
+            if (ada >= 0) urutan.splice(ada, 1); else urutan.push(it.i);
+            [...pilihan.children].forEach((x) => { const k = urutan.indexOf(+x.dataset.i); x.querySelector(".k-pil__no").textContent = k >= 0 ? k + 1 : ""; x.classList.toggle("dipilih", k >= 0); });
+            kirimB.hidden = urutan.length !== s.item.length;
+          });
+          pilihan.append(b);
+        });
+        kirimB.addEventListener("click", () => tutup(urutan.join(",")));
+        wadah.append(pilihan, kirimB);
+      } else {
+        if (s.pilihan.length === 2) pilihan.classList.add("ks__pilihan--dua");
+        s.pilihan.forEach((p, i) => {
+          const b = el("button", "k-pil k-pil--" + i); b.type = "button";
+          b.append(el("span", "k-pil__huruf", HURUF[i]));
+          if (p.warna) { const im = el("img", "k-pil__rubah"); im.alt = ""; R.gambar({ outfit: "polos", warna: p.warna, tampak: "depan" }).then((x) => { im.src = x; }).catch(() => {}); b.append(im); }
+          else if (p.gambar) { const im = el("img", "k-pil__gambar"); im.src = p.gambar; im.alt = p.teks ? "" : "Gambar pilihan"; b.append(im); }
+          if (p.teks) b.append(el("span", "k-pil__teks", p.teks));
+          b.addEventListener("click", () => tutup(i));
+          pilihan.append(b);
+        });
+        wadah.append(pilihan);
+      }
+      papan.append(wadah);
+      ruba.ucap(s.buku ? `Dari buku ${s.buku}.` : "Jawab secepatnya, ya!");
+      const detak = () => { const sisa = 1 - (Date.now() - mulai) / 1000 / batas; isiWaktu.style.transform = `scaleX(${Math.max(0, sisa)})`; waktu.classList.toggle("mepet", sisa < .25); if (sisa <= 0) tutup(null); };
+      detak(); jam = setInterval(detak, 200);
+    });
+    (async () => {
+      for (let n = 0; n < soal.length; n++) await satu(soal[n], n);
+      bintang(soal.length, soal.length);
+      papan.innerHTML = "";
+      const skor = Math.max(100, Math.round((total / soal.length / 1000) * 1000));
+      selesai(benar === soal.length ? "Sempurna, semua benar!" : `Kamu benar ${benar} dari ${soal.length} soal`, `Total ${total} poin dari ${paket.judul}.`, skor);
+    })();
+  }
+
+  /* =================== daftar permainan =================== */
   const GAME = {
-    eja: { judul: "Eja Bareng Ruba", jalan: eja, baju: { outfit: "anak-sekolah" } },
-    hari: { judul: "Susun Hari Lucu", jalan: hari, baju: { outfit: "santai" } },
-    beda: { judul: "Cari yang Beda", jalan: beda, baju: { outfit: "petualang", aksesori: ["kacamata"] } },
-    labirin: { judul: "Jalan Ruba ke Rak Buku", jalan: labirin, baju: { outfit: "pustakawan" } },
-    pasang: { judul: "Pasangkan Sampul", jalan: pasang, baju: { outfit: "pendongeng" } },
-    dandan: { judul: "Dandani Ruba", jalan: dandan }
+    eja: { judul: "Eja Bareng Ruba", jalan: eja, baju: { outfit: "anak-sekolah" }, target: 50, waktu: 120 },
+    hari: { judul: "Susun Hari Lucu", jalan: hari, baju: { outfit: "santai" }, target: 50, waktu: 120 },
+    beda: { judul: "Cari yang Beda", jalan: beda, baju: { outfit: "petualang", aksesori: ["kacamata"] }, target: 35, waktu: 90 },
+    labirin: { judul: "Jalan Ruba ke Rak Buku", jalan: labirin, baju: { outfit: "pustakawan" }, target: 60, waktu: 150 },
+    pasang: { judul: "Pasangkan Sampul", jalan: pasang, baju: { outfit: "pendongeng" }, target: 45, waktu: 120 },
+    dandan: { judul: "Dandani Ruba", jalan: dandan, waktu: 90, tanpaPapan: true }
   };
+  if (window.PAKET_KUIS) Object.entries(PAKET_KUIS).forEach(([id, p]) => {
+    GAME[id] = { judul: p.judul, jalan: () => kuisSendiri(id), baju: { outfit: "pendongeng" }, kuis: true };
+  });
+
+  /* Menjalankan satu permainan di wadah mana pun.
+     opsi: { ucap, ruba, bintang, tertanam, selesai(hasil) } */
+  function jalankan(id, wadah, opsi = {}) {
+    const g = GAME[id]; if (!g) return false;
+    Object.assign(K, { papan: wadah, ucap: opsi.ucap || null, ruba: opsi.ruba || null, bintang: opsi.bintang || null, tertanam: !!opsi.tertanam, selesai: opsi.selesai || null, target: g.target || 45 });
+    papan = wadah; jejak.mulai = Date.now(); jejak.salah = 0;
+    if (g.baju) ruba.baju(g.baju);
+    g.jalan();
+    return true;
+  }
+  window.RubaMain = { GAME, jalankan, bacaDandan };
+
+  /* =================== halaman permainan.html =================== */
+  if (document.body.dataset.halaman !== "permainan") return;
   const id = new URLSearchParams(location.search).get("game");
-  const g = GAME[id];
+  const g = GAME[id] || (id === "puncak" ? { judul: "Puncak Petualangan" } : null);
   if (!g) { location.replace("arena.html"); return; }
   document.title = `${g.judul} · RUBAKI`;
   $("#game-judul").textContent = g.judul;
-  if (g.baju) ruba.baju(g.baju);
-  const mulai = () => { $("#gameSelesai").hidden = true; g.jalan(); };
-  $("#mainLagi").addEventListener("click", mulai);
   if (gerakPelan) document.documentElement.classList.add("gerak-pelan");
+  const tampilSelesai = (hasil) => {
+    $("#gameSelesai").hidden = false;
+    $("#selesaiJudul").textContent = hasil.judul;
+    $("#selesaiTeks").textContent = hasil.teks;
+    $("#mainLagi").focus();
+    if (!g.tanpaPapan && window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), id, hasil.skor);
+  };
+  const opsi = { ucap: $("#gameUcap"), ruba: $("#gameRuba"), bintang: $("#gameBintang"), selesai: tampilSelesai };
+  const mulai = () => { $("#gameSelesai").hidden = true; $("#mainLagi").textContent = "Main lagi"; jalankan(id, $("#gamePapan"), opsi); };
+  $("#mainLagi").addEventListener("click", mulai);
+  if (id === "puncak") {
+    /* hasil membaca dari detail.html?lomba=SOLO disimpan sementara di sessionStorage */
+    let skor = 0; try { skor = +sessionStorage.getItem("rubaki:puncak-solo") || 0; } catch { /* kosong */ }
+    $("#mainLagi").hidden = true;
+    Object.assign(K, { ucap: $("#gameUcap"), ruba: $("#gameRuba") });
+    ruba.baju({ outfit: "pesta-peluncuran" });
+    if (skor) { try { sessionStorage.removeItem("rubaki:puncak-solo"); } catch { /* kosong */ } ruba.ucap("Kamu sampai di puncak!", "senang"); tampilSelesai({ judul: "Sampai di puncak!", teks: `Skormu ${skor} poin.`, skor }); }
+    else { ruba.ucap("Baca satu buku sampai tamat dulu, nanti skormu masuk ke sini."); $("#gameSelesai").hidden = false; $("#selesaiJudul").textContent = "Papan Puncak Petualangan"; $("#selesaiTeks").textContent = ""; if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), "puncak", 0); }
+    return;
+  }
+  if (new URLSearchParams(location.search).get("papan") === "1") {
+    /* dibuka dari tombol Papan peringkat di Arena: tampilkan papannya dulu, main kalau mau */
+    Object.assign(K, { ucap: $("#gameUcap"), ruba: $("#gameRuba") });
+    if (g.baju) ruba.baju(g.baju);
+    ruba.ucap("Ini papan peringkatnya. Siap mengejar puncak?");
+    $("#gameSelesai").hidden = false; $("#selesaiJudul").textContent = "Papan peringkat " + g.judul; $("#selesaiTeks").textContent = "";
+    $("#mainLagi").textContent = "Main sekarang";
+    if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), id, 0);
+    return;
+  }
   mulai();
 })();

@@ -3,6 +3,7 @@
    Penghubung lomba kuis live (kuis.html) dan daftar lomba yang sedang dibuka (arena.html) ke Firestore.
 
    Data
+     papan/{game}/skor/{uid}   { nama, skor, waktu }  papan peringkat main sendiri, skor terbaik per orang
      kuis/{kode}               { host, paket, status: lobi|soal|hasil|selesai, nomor, mulai, dibuat }
      kuis/{kode}/pemain/{uid}  { nama, warna, skor, benar, nomor, jawab, masuk }
    Pemain cuma bisa menulis dokumennya sendiri. Login tamu Firebase, tanpa layar login.
@@ -35,8 +36,26 @@
   const waktu = () => firebase.firestore.FieldValue.serverTimestamp();
   const ms = (t) => (t && t.toMillis ? t.toMillis() : t || null);
 
+  /* Papan peringkat main sendiri: papan/{game}/skor/{uid} { nama, skor, waktu }. Satu baris per orang,
+     yang disimpan hanya skor terbaiknya. */
+  const papanRef = (game) => db.collection("papan").doc(game).collection("skor");
+  async function kirimSkor(game, nama, skor) {
+    await siap();
+    const r = papanRef(game).doc(uid);
+    const lama = await r.get();
+    if (lama.exists && (lama.data().skor || 0) >= skor) { if (lama.data().nama !== nama) await r.update({ nama }); return lama.data().skor; }
+    await r.set({ nama, skor, waktu: waktu() });
+    return skor;
+  }
+  async function ambilPapan(game, n = 10) {
+    await siap();
+    const q = await papanRef(game).orderBy("skor", "desc").limit(n).get();
+    return q.docs.map((d) => ({ uid: d.id, ...d.data() }));
+  }
+
   window.KuisServer = {
     siap,
+    kirimSkor, ambilPapan,
     get uid() { return uid; },
     async buka(kode, paket) {
       await siap();
@@ -117,6 +136,8 @@
       async aku(k) { const d = baca(k); return d ? d.pemain[id] || null : null; },
       pantauAku(k, f) { const kirim = () => { const d = baca(k); if (d && d.pemain[id]) f(d.pemain[id]); }; kirim(); pasang((x) => x === k && kirim()); },
       async jawab(k, nomor, jawab, tambah, benar) { const d = baca(k); const p = d.pemain[id]; Object.assign(p, { nomor, jawab: String(jawab), skor: p.skor + tambah, benar: p.benar + (benar ? 1 : 0) }); tulis(k, d); },
+      async kirimSkor(game, nama, skor) { const k = "papan:" + game; const p = JSON.parse(localStorage.getItem(k) || "{}"); const lama = p[id]; if (!lama || lama.skor < skor) p[id] = { nama, skor }; else p[id].nama = nama; localStorage.setItem(k, JSON.stringify(p)); return p[id].skor; },
+      async ambilPapan(game, n = 10) { const p = JSON.parse(localStorage.getItem("papan:" + game) || "{}"); return Object.entries(p).map(([u, v]) => ({ uid: u, ...v })).sort((a, b) => b.skor - a.skor).slice(0, n); },
       async yangDibuka() { return Object.keys(localStorage).filter((x) => x.startsWith("kuis:")).map((x) => ({ kode: x.slice(5), jenis: "kuis", ...baca(x.slice(5)).sesi })).filter((x) => x.status !== "selesai"); }
     };
   }

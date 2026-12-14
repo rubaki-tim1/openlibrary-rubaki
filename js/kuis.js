@@ -2,6 +2,9 @@
    RUBAKI · js/kuis.js
    Lomba kuis live: satu mesin untuk banyak lomba (isi soal di data/lomba-kuis.js).
    - kuis.html?layar=KODE&paket=ID   layar depan (proyektor): lobi, soal, hasil per soal, juara
+     paket boleh berisi beberapa id dipisah koma (rangkaian Main Bareng di event), misalnya
+     paket=kuis-kilat,eja,labirin,dandan. Id kuis memakai soal di data/lomba-kuis.js, id permainan
+     (eja, hari, beda, labirin, pasang, dandan) dimainkan di HP lewat window.RubaMain dari js/permainan.js.
    - kuis.html?kode=KODE             pemain (HP): isi nama, jawab soal
    Poin: jawaban benar 500, ditambah bonus kecepatan sampai 500. Soal urut dinilai per posisi yang tepat.
    ========================================================= */
@@ -31,6 +34,20 @@
     if (p.teks) wadah.append(el("span", "k-pil__teks", p.teks));
   }
 
+  /* Rangkaian: gabungan soal dari beberapa kuis dan permainan. Satu permainan = satu "soal" berjenis game. */
+  function rangkai(idStr) {
+    const ids = String(idStr || "").split(",").filter((id) => PAKET_KUIS[id] || (window.RubaMain && RubaMain.GAME[id]));
+    if (!ids.length) return null;
+    const soal = [];
+    ids.forEach((id) => {
+      if (PAKET_KUIS[id]) PAKET_KUIS[id].soal.forEach((x) => soal.push({ ...x, bagian: PAKET_KUIS[id].judul }));
+      else { const g = RubaMain.GAME[id]; soal.push({ jenis: "game", game: id, bagian: g.judul, tanya: id === "dandan" ? "Dandani Ruba-mu, lalu kirim ke layar depan untuk parade!" : `Main ${g.judul} di HP-mu! Makin cepat dan sedikit salah, makin besar poinnya.`, waktu: g.waktu || 120 }); }
+    });
+    const tunggal = ids.length === 1;
+    const pertama = PAKET_KUIS[ids[0]] || RubaMain.GAME[ids[0]];
+    return { judul: tunggal ? pertama.judul : "Main Bareng RUBAKI", soal, ids };
+  }
+
   const kodeLayar = (q.get("layar") || "").toUpperCase();
   const kodePemain = (q.get("kode") || "").toUpperCase();
   if (kodeLayar) layarDepan(kodeLayar, q.get("paket") || "kuis-kilat");
@@ -43,7 +60,7 @@
     try { await S.siap(); } catch { return pesan("Belum tersambung", "Cek internet HP-mu, lalu muat ulang halaman."); }
     const sesi = await S.ambil(kode).catch(() => null);
     if (!sesi) return pesan("Lomba belum dibuka", "Tunggu kakak panitia membuka lombanya, lalu coba lagi.");
-    const paket = PAKET_KUIS[sesi.paket];
+    const paket = rangkai(sesi.paket);
     if (!paket) return pesan("Lomba tidak dikenal", "");
     if (sesi.status === "selesai") return pesan("Lomba sudah selesai", "Terima kasih sudah mampir!");
     const aku = await S.aku(kode).catch(() => null);
@@ -98,6 +115,7 @@
       const soal = paket.soal[s.nomor];
       if (!soal) return;
       if (s.status === "hasil") {
+        if (soal.jenis === "game") return tunggu(saya.nomor === s.nomor ? "Ronde selesai!" : "Waktu habis", saya.nomor === s.nomor ? (soal.game === "dandan" ? "Lihat Ruba-mu di parade layar depan!" : `Skor ronde ini ${saya.jawab}. Lihat peringkat di layar depan.`) : "Ronde berikutnya sebentar lagi.");
         if (saya.nomor === s.nomor) {
           const benar = cekBenar(soal, saya.jawab);
           return tunggu(benar ? "Benar! 🎉" : "Belum tepat", benar ? "Hebat! Lihat poinmu di atas." : "Tidak apa-apa, soal berikutnya pasti bisa.");
@@ -112,10 +130,24 @@
 
     function tampilSoal(soal, nomor) {
       $("#pTunggu").hidden = true; $("#pSoal").hidden = false;
-      $("#pNomor").textContent = `Soal ${nomor + 1} dari ${paket.soal.length}`;
+      $("#pNomor").textContent = (paket.ids.length > 1 ? soal.bagian + " · " : "") + `${nomor + 1} dari ${paket.soal.length}`;
       $("#pTanya").textContent = soal.tanya;
       const wadah = $("#pPilihan"); wadah.innerHTML = ""; wadah.className = "kp__pilihan";
       $("#pKirimUrut").hidden = true;
+      if (soal.jenis === "game") {
+        /* permainan mini dimainkan langsung di HP, hasilnya dikirim seperti jawaban */
+        wadah.className = "kp__game game";
+        const ucap = el("p", "kp__ucap"); ucap.setAttribute("aria-live", "polite");
+        const papanGame = el("div", "kp__papan");
+        wadah.append(ucap, papanGame);
+        RubaMain.jalankan(soal.game, papanGame, { tertanam: true, ucap, selesai: async (h) => {
+          if (statusKini !== "soal") return;
+          const jawab = soal.game === "dandan" ? h.data : String(h.skor);
+          try { await S.jawab(kode, nomor, jawab, h.skor, true); tunggu(soal.game === "dandan" ? "Dandananmu terkirim!" : `Skormu ${h.skor}!`, "Tunggu teman-teman yang lain, ya."); }
+          catch { ucap.textContent = "Belum terkirim. Periksa internetmu."; }
+        } });
+        return;
+      }
       const kirim = async (jawab) => {
         if (statusKini !== "soal") return;
         [...wadah.querySelectorAll("button")].forEach((b) => { b.disabled = true; });
@@ -154,6 +186,7 @@
   }
 
   function cekBenar(soal, jawab) {
+    if (soal.jenis === "game") return jawab != null && jawab !== "";
     if (soal.jenis === "urut") return String(jawab) === soal.item.map((_, i) => i).join(",");
     return String(jawab) === String(soal.benar);
   }
@@ -172,7 +205,7 @@
   /* =================== LAYAR DEPAN =================== */
   async function layarDepan(kode, idPaket) {
     tampil("dLayar");
-    const paket = PAKET_KUIS[idPaket];
+    const paket = rangkai(idPaket);
     if (!KODE_OK.test(kode) || !paket) { $("#dPesan").textContent = "Kode atau jenis lomba tidak dikenal."; return; }
     $("#dJudul").textContent = paket.judul;
     $("#dKode").textContent = "Kode " + kode;
@@ -192,9 +225,10 @@
       const ul = $("#dNama"); ul.innerHTML = "";
       daftar.slice().sort((a, b) => (a.nama > b.nama ? 1 : -1)).forEach((p) => { const li = el("li"); li.append(rubah(p.warna, "kd__mini"), el("span", "", p.nama)); ul.append(li); });
       $("#dMulai").disabled = daftar.length === 0;
+      if ((status === "soal" || status === "hasil") && paket.soal[nomor] && paket.soal[nomor].jenis === "game") gameHost(paket.soal[nomor], nomor, status === "hasil", $("#dPilihan"));
       if (status === "soal") {
         const sudah = daftar.filter((p) => p.nomor >= nomor).length;
-        $("#dSudah").textContent = `${sudah} dari ${daftar.length} sudah menjawab`;
+        $("#dSudah").textContent = `${sudah} dari ${daftar.length} sudah ${paket.soal[nomor] && paket.soal[nomor].jenis === "game" ? "selesai" : "menjawab"}`;
         if (daftar.length && sudah === daftar.length) { clearTimeout(tutupOtomatis); tutupOtomatis = setTimeout(tutupSoal, 900); }
       }
     });
@@ -225,7 +259,7 @@
 
     function tampilSoal(n, hasil) {
       const soal = paket.soal[n];
-      $("#dNomor").textContent = `Soal ${n + 1} dari ${paket.soal.length}`;
+      $("#dNomor").textContent = (paket.ids.length > 1 ? soal.bagian + " · " : "") + `${n + 1} dari ${paket.soal.length}`;
       $("#dBuku").textContent = soal.buku ? "Dari buku " + soal.buku : "";
       $("#dTanya").textContent = soal.tanya;
       const gw = $("#dGambarWadah"), img = $("#dGambar");
@@ -234,7 +268,10 @@
       if (soal.gambar) { img.src = soal.gambar; gw.style.setProperty("--durasi", waktuSoal(soal) + "s"); }
       const wadah = $("#dPilihan"); wadah.innerHTML = ""; wadah.className = "kd__pilihan";
       const jawaban = pemainKini.filter((p) => p.nomor === n);
-      if (soal.jenis === "urut") {
+      if (soal.jenis === "game") {
+        wadah.className = "kd__game";
+        gameHost(soal, n, hasil, wadah);
+      } else if (soal.jenis === "urut") {
         wadah.classList.add("kd__pilihan--urut");
         const tampilkan = hasil ? soal.item.map((it, i) => ({ ...it, i })) : acak(soal.item.map((it, i) => ({ ...it, i })));
         tampilkan.forEach((it, k) => {
@@ -260,13 +297,37 @@
         });
       }
       $("#dLanjut").hidden = !hasil;
-      $("#dLanjut").textContent = n + 1 < paket.soal.length ? "Soal berikutnya" : "Lihat juara";
+      $("#dLanjut").textContent = n + 1 < paket.soal.length ? (paket.soal[n + 1].jenis === "game" ? "Ronde berikutnya" : "Soal berikutnya") : "Lihat juara";
       clearInterval(jam);
       if (hasil) { $("#dWaktu").textContent = ""; $("#dSudah").textContent = papanSkor(); return; }
       let sisa = waktuSoal(soal);
       const detak = () => { $("#dWaktu").textContent = sisa + " detik"; $("#dWaktu").classList.toggle("mepet", sisa <= 5); if (sisa-- <= 0) tutupSoal(); };
       detak(); jam = setInterval(detak, 1000);
-      $("#dSudah").textContent = `0 dari ${pemainKini.length} sudah menjawab`;
+      $("#dSudah").textContent = `0 dari ${pemainKini.length} sudah ${soal.jenis === "game" ? "selesai" : "menjawab"}`;
+    }
+    /* Ronde permainan di layar depan: saat main tampil daftar yang sudah selesai, saat hasil tampil
+       peringkat ronde (skor ronde ada di jawab). Dandani Ruba berubah jadi parade semua Ruba pemain. */
+    function gameHost(soal, n, hasil, wadah) {
+      wadah.innerHTML = "";
+      const sudah = pemainKini.filter((p) => p.nomor === n && p.jawab !== "");
+      if (soal.game === "dandan") {
+        wadah.classList.add("kd__parade");
+        if (!sudah.length) { wadah.append(el("p", "kd__ringkas", hasil ? "Belum ada Ruba yang ikut parade." : "Menunggu Ruba pertama ikut parade…")); return; }
+        sudah.forEach((p, i) => {
+          const fig = el("figure", "kd__ruba-parade"); fig.style.setProperty("--tunda", (i % 12) * 0.12 + "s");
+          const img = el("img"); img.alt = ""; RubahLomba.gambar(RubaMain.bacaDandan(p.jawab)).then((x) => { img.src = x; }).catch(() => {});
+          fig.append(img, el("figcaption", "", p.nama)); wadah.append(fig);
+        });
+        return;
+      }
+      const urut = sudah.slice().sort((a, b) => Number(b.jawab) - Number(a.jawab));
+      if (!urut.length) { wadah.append(el("p", "kd__ringkas", hasil ? "Belum ada yang menyelesaikan ronde ini." : "Pemain sedang bermain di HP masing-masing…")); return; }
+      const ol = el("ol", "kd__ronde");
+      (hasil ? urut.slice(0, 8) : sudah.slice(-8).reverse()).forEach((p, i) => {
+        const li = el("li"); li.append(rubah(p.warna, "kd__mini"), el("span", "", (hasil ? i + 1 + ". " : "") + p.nama), el("b", "", p.jawab + " poin"));
+        ol.append(li);
+      });
+      wadah.append(el("p", "kd__ringkas", hasil ? "Peringkat ronde ini" : "Baru saja selesai"), ol);
     }
     function papanSkor() {
       const top = pemainKini.slice().sort((a, b) => b.skor - a.skor).slice(0, 3);
