@@ -200,7 +200,21 @@
       const li = el("li", "arena-buka__item");
       const teks = el("div");
       teks.append(el("b", "", judulSesi(x)), el("span", "", `Kode ${x.kode} · ${x.status === "lobi" ? "menunggu pemain" : "sedang berlangsung"}`));
-      li.append(el("span", "arena-buka__titik"), teks, tautan("Ikut", x.jenis === "puncak" ? `lomba.html?kode=${x.kode}` : `kuis.html?kode=${x.kode}`, "btn--primary"));
+      const aksi = el("div", "arena-buka__aksi");
+      aksi.append(tautan("Ikut", x.jenis === "puncak" ? `lomba.html?kode=${x.kode}` : `kuis.html?kode=${x.kode}`, "btn--primary"));
+      /* host dikenali dari perangkatnya: perangkat yang membuka layar depan tercatat sebagai host di sesi */
+      if (x.host && x.host === window.KuisServer.uid) {
+        teks.append(el("span", "arena-buka__host", "Kamu host lomba ini"));
+        const tutup = el("button", "btn btn--ghost arena-buka__tutup", "Tutup lomba"); tutup.type = "button";
+        tutup.addEventListener("click", async () => {
+          if (!confirm(`Tutup lomba ${x.kode}? Pemain tidak bisa ikut lagi dan lombanya hilang dari daftar ini.`)) return;
+          tutup.disabled = true; tutup.textContent = "Menutup…";
+          try { await window.KuisServer.tutup(x.kode); li.classList.add("is-tutup"); setTimeout(segarkan, 350); }
+          catch { tutup.disabled = false; tutup.textContent = "Tutup lomba"; alert("Belum bisa menutup. Cek internet, lalu coba lagi."); }
+        });
+        aksi.append(tutup);
+      }
+      li.append(el("span", "arena-buka__titik"), teks, aksi);
       ul.append(li);
     });
   }

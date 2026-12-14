@@ -219,3 +219,14 @@
 .adg__semak { position: absolute; left: 40%; bottom: -2cqh; font-size: 40cqh; letter-spacing: -12cqh; line-height: 1; }
 .adg__gelembung--ekor { left: auto; right: 4cqw; top: 8cqh; transform: none; font-size: 9cqh; padding: 2cqh 4cqw; }
 .adg__tanya--ekor { right: 12cqw; top: 36cqh; font-size: 30cqh; color: #BF5C0A; }
+
+/* tutup lomba dari daftar "Sedang dibuka", hanya di perangkat host */
+.arena-buka__aksi { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.arena-buka__host { display: inline-block; margin-top: 2px; font-size: .82rem; font-weight: 700; color: var(--orange-deep, #BF5C0A); }
+.arena-buka__tutup { min-height: 40px; }
+.arena-buka__tutup:hover { border-color: #C8436A; color: #C8436A; }
+.arena-buka__item { transition: opacity .3s ease, transform .3s ease; }
+.arena-buka__item.is-tutup { opacity: 0; transform: translateX(16px); }
+.arena-buka__aksi .btn { width: auto; flex: none; padding: 0 18px; }
+@media (max-width: 599px) { .arena-buka__item { flex-wrap: wrap; } .arena-buka__aksi { width: 100%; } .arena-buka__aksi .btn { flex: 1; } }
+.arena-buka__item > .arena-buka__aksi { flex: none; flex-direction: row; align-items: center; }

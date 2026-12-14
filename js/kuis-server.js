@@ -142,6 +142,11 @@
       await siap();
       await ref(kode).collection("pemain").doc(uid).update({ langkah, total });
     },
+    /* host menutup lomba dari Arena. Aturan Firestore hanya mengizinkan perangkat yang membuka sesi (host). */
+    async tutup(kode) {
+      await siap();
+      await ref(kode).update({ status: "selesai" });
+    },
     /* lomba yang sedang dibuka (6 jam terakhir), untuk halaman Arena */
     async yangDibuka() {
       await siap();
@@ -178,6 +183,7 @@
       async progres(k, langkah, total) { const d = baca(k); Object.assign(d.pemain[id], { langkah, total }); tulis(k, d); },
       async kirimSkor(game, nama, skor) { const k = "papan:" + game; const p = JSON.parse(localStorage.getItem(k) || "{}"); const lama = p[id]; if (!lama || lama.skor < skor) p[id] = { nama, skor }; else p[id].nama = nama; localStorage.setItem(k, JSON.stringify(p)); return p[id].skor; },
       async ambilPapan(game, n = 10) { const p = JSON.parse(localStorage.getItem("papan:" + game) || "{}"); return Object.entries(p).map(([u, v]) => ({ uid: u, ...v })).sort((a, b) => b.skor - a.skor).slice(0, n); },
+      async tutup(k) { const d = baca(k); if (d) { d.sesi.status = "selesai"; tulis(k, d); } },
       async yangDibuka() { return Object.keys(localStorage).filter((x) => x.startsWith("kuis:")).map((x) => ({ kode: x.slice(5), jenis: "kuis", ...baca(x.slice(5)).sesi })).filter((x) => x.status !== "selesai"); }
     };
   }
