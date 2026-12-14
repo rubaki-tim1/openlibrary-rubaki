@@ -32,10 +32,50 @@
   const GAME = Object.keys(IKON_GAME).map((id) => ({ id, judul: RubaMain.GAME[id].judul, ikon: `img/ruba/badan/${IKON_GAME[id]}-depan.png`, ringkas: RINGKAS_GAME[id], jenis: "Permainan" }));
   const PUNCAK = { id: "puncak", judul: "Puncak Petualangan", ikon: "img/ruba/badan/pesta-peluncuran-depan.png", ringkas: "Baca satu buku sampai tamat dan jawab kuisnya. Ruba-mu naik batu demi batu ke puncak.", jenis: "Baca" };
 
+  /* Thumbnail adegan: potongan isi permainan (huruf, buku jatuh, rak, labirin, dan seterusnya)
+     dengan gambar Ruba dari aset Gemini. Ukurannya ikut wadah (container query), jadi bisa kecil di daftar pilih. */
+  const R_IMG = (baju, kelas, siluet) => { const i = el("img", "adg__ruba " + (kelas || "")); i.src = `img/ruba/badan/${baju}-depan.png`; i.alt = ""; if (siluet) i.classList.add("adg__siluet"); return i; };
+  const potong = (kelas, isi, gaya) => { const e = el("span", kelas, isi); if (gaya) Object.entries(gaya).forEach(([k, v]) => e.style.setProperty(k, v)); return e; };
+  const ADEGAN = {
+    eja: (a) => { const b = el("div", "adg__baris"); ["K", "U", "B", "U"].forEach((h, i) => b.append(potong("adg__huruf", h, { "--r": (i % 2 ? 6 : -6) + "deg" }))); a.append(R_IMG("anak-sekolah", "adg__ruba--kiri"), b); },
+    hari: (a) => { const b = el("div", "adg__baris"); [["🌅", 2], ["🏫", 3], ["🌙", 1]].forEach(([e, n]) => { const k = potong("adg__kartu", e); k.append(potong("adg__no", String(n))); b.append(k); }); a.append(b); },
+    beda: (a) => { const g = el("div", "adg__kisi"); ["petualang", "petualang", "santai", "petualang"].forEach((o) => g.append(R_IMG(o))); a.append(g, potong("adg__lup", "🔍")); },
+    labirin: (a) => {
+      const m = el("div", "adg__labirin");
+      "1101 0001 0111 0100".split(" ").forEach((baris) => [...baris].forEach((c) => m.append(potong("adg__sel" + (c === "1" ? " adg__sel--dinding" : "")))));
+      a.append(m, R_IMG("pustakawan", "adg__ruba--pojok"), potong("adg__tujuan", "📚"));
+    },
+    pasang: (a) => { const b = el("div", "adg__baris"); ["📕", "", "📕", ""].forEach((e) => b.append(potong("adg__kartu" + (e ? "" : " adg__kartu--tutup"), e || "?"))); a.append(b); },
+    dandan: (a) => { const w = el("div", "adg__warna"); ["#E9761A", "#8E9AAF", "#B9763A", "#F2E6D0"].forEach((c) => w.append(potong("adg__bulat", "", { "--w": c }))); a.append(R_IMG("batik"), w, potong("adg__topi", "🎀")); },
+    tangkap: (a) => { a.classList.add("adg--langit"); [["📘", "18%", "12%"], ["📕", "52%", "34%"], ["🪨", "80%", "8%"]].forEach(([e, x, y]) => a.append(potong("adg__jatuh", e, { left: x, top: y }))); a.append(R_IMG("santai", "adg__ruba--bawah")); },
+    ingat: (a) => { const g = el("div", "adg__simon"); ["📚", "🌙", "⭐", "🍎"].forEach((e, i) => g.append(potong("adg__tombol adg__tombol--" + i + (i === 2 ? " nyala" : ""), e))); a.append(g); },
+    rapikan: (a) => { const r = el("div", "adg__rak"); [1, 2, 3, 4, 5].forEach((n, i) => r.append(potong("adg__punggung", String(n), { "--w": ["#2F63A8", "#D2691E", "#2E8B57", "#B03A48", "#7A5AA6"][i], "--t": 60 + ((n * 37) % 30) + "%" }))); a.append(r); },
+    bayangan: (a) => { a.append(R_IMG("petualang", "", true), potong("adg__tanya", "?")); },
+    misi: (a) => { const b = el("div", "adg__baris adg__baris--misi"); [["🌳", "1"], ["📚", "2"], ["🧒", "3"]].forEach(([e, n]) => { const k = potong("adg__langkah", e); k.append(potong("adg__no", n)); b.append(k); }); a.append(R_IMG("pramuka", "adg__ruba--kiri"), b); },
+    "kuis-kilat": (a) => { const g = el("div", "adg__abcd"); "ABCD".split("").forEach((h, i) => g.append(potong("adg__tombol adg__tombol--" + i, h))); a.append(potong("adg__gelembung", "?"), g, potong("adg__kilat", "⚡")); },
+    "benar-salah": (a) => { a.append(R_IMG("pendongeng", "adg__ruba--kiri"), potong("adg__gelembung adg__gelembung--kanan", "…")); const b = el("div", "adg__bs"); b.append(potong("adg__bs-k adg__bs-k--b", "✔"), potong("adg__bs-k adg__bs-k--s", "✘")); a.append(b); },
+    "susun-cerita": (a) => { const b = el("div", "adg__baris"); [["🐢", 2], ["🌱", 3], ["🏪", 1]].forEach(([e, n]) => { const k = potong("adg__kartu", e); k.append(potong("adg__no", String(n))); b.append(k); }); a.append(b); },
+    "siapa-bilang": (a) => { a.append(potong("adg__gelembung adg__gelembung--atas", "“…”")); const b = el("div", "adg__baris adg__baris--bawah"); ["🐢", "🐰", "🦆"].forEach((e) => b.append(potong("adg__tokoh", e))); a.append(b); },
+    "kata-hilang": (a) => { const k = el("div", "adg__kalimat"); k.append(potong("", "Kura-kura ke "), potong("adg__kosong", "____")); const c = el("div", "adg__baris"); ["pasar", "laut"].forEach((t) => c.append(potong("adg__chip", t))); a.append(k, c); a.classList.add("adg--kolom"); },
+    "tebak-sampul": (a) => { const b = potong("adg__sampul"); b.append(potong("adg__sampul-isi", "📕")); a.append(b, potong("adg__tanya", "?")); },
+    puncak: (a) => { a.classList.add("adg--langit"); a.append(potong("adg__gunung"), potong("adg__bendera", "🚩")); [[14, 82], [28, 70], [42, 60], [56, 48], [68, 36]].forEach(([x, y]) => a.append(potong("adg__batu", "", { left: x + "%", top: y + "%" }))); a.append(R_IMG("pesta-peluncuran", "adg__ruba--naik")); }
+  };
+  function adegan(id) {
+    if (!ADEGAN[id]) return null;
+    const a = el("div", "adg adg--" + id); a.setAttribute("aria-hidden", "true");
+    ADEGAN[id](a);
+    return a;
+  }
+
   function kartu(item, aksi) {
     const li = el("li", "arena-k");
-    const gbr = el("div", "arena-k__gambar"); const img = el("img"); img.src = item.ikon; img.alt = ""; img.loading = "lazy"; gbr.append(img);
-    if (item.id === "tebak-ekor") img.classList.add("arena-k__rahasia"); /* jawabannya ekor, jadi ikonnya disamarkan */
+    const gbr = el("div", "arena-k__gambar");
+    const adg = adegan(item.id);
+    if (adg) gbr.append(adg);
+    else {
+      const img = el("img"); img.src = item.ikon; img.alt = ""; img.loading = "lazy"; gbr.append(img);
+      if (item.id === "tebak-ekor") img.classList.add("arena-k__rahasia"); /* jawabannya ekor, jadi ikonnya disamarkan */
+    }
     const badan = el("div", "arena-k__badan");
     if (item.jenis) badan.append(el("span", "chip arena-k__chip", item.jenis));
     badan.append(el("h3", "arena-k__judul", item.judul), el("p", "arena-k__isi", item.ringkas));
@@ -64,7 +104,9 @@
     const label = el("label");
     const cek = el("input"); cek.type = "checkbox"; cek.value = x.id;
     const no = el("span", "arena-pilih__no");
-    const img = el("img"); img.src = x.ikon; img.alt = "";
+    let img = adegan(x.id);
+    if (img) { const w = el("span", "arena-pilih__adg"); w.append(img); img = w; }
+    else { img = el("img"); img.src = x.ikon; img.alt = ""; if (x.id === "tebak-ekor") img.classList.add("arena-k__rahasia"); }
     const teks = el("span", "arena-pilih__teks"); teks.append(el("b", "", x.judul), el("small", "", x.jenis));
     label.append(cek, no, img, teks); li.append(label);
     cek.addEventListener("change", () => {
