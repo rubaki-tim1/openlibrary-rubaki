@@ -156,14 +156,15 @@
     var s = el('section', 'hal');
     s.setAttribute('aria-label', 'Halaman ' + n);
     var kanan = n % 2 === 0;   // sisi teks berganti tiap halaman
-    var rasio = ukuran.w / ukuran.h;
+    var lp = lapisIni[n], dasar = 'paralaks/lapis/' + (bukuIni && bukuIni.id) + '/' + n;
+    // Latar berlapis sudah diperlebar jadi 16:9, jadi gambarnya bisa memenuhi layar.
+    var rasio = lp != null ? 16 / 9 : ukuran.w / ukuran.h;
     var tutup = rasio >= 1.35;   // gambar lebar menutup layar; gambar tegak/kotak dimuat utuh
     s.classList.add('plx', 'auto', tutup ? 'tutup' : 'muat');
     s.style.setProperty('--rasio', rasio.toFixed(4));
     var bingkai = el('div', 'bingkai');
     var panggung = el('div', 'panggung');
     var bel = el('div', 'lap belakang');
-    var lp = lapisIni[n], dasar = 'paralaks/lapis/' + (bukuIni && bukuIni.id) + '/' + n;
     // Latar yang sudah diperlebar juga dipakai untuk lapis buram, supaya tepinya menyambung.
     var kabur = el('img', 'isi kabur'); kabur.src = lp != null ? dasar + '-latar.webp' : src; kabur.alt = ''; kabur.draggable = false;
     bel.appendChild(kabur);
@@ -394,10 +395,12 @@
       if (!h._l) return;
       // Gerak kecil dari kursor dan angin, di atas gerak geser.
       // Dengan giroskop geraknya dibuat lebih terasa, sama seperti Mode Parallax buku lain.
-      var kuat = pakaiGiro ? 0.028 : 0.012;
+      // Giroskop dibuat lebih kuat supaya kemiringan HP benar-benar terasa.
+      var kuat = pakaiGiro ? 0.05 : 0.012;
       var Rx = kuat * h._pw, Ry = kuat * h._ph, r = h._ruang;
       var bx = -(tx * 0.8 + ayun * 0.4) * Rx, by = -(ty * 0.6 + ayun2 * 0.3) * Ry;
       bx = jepit(bx, -r.kanan, r.kiri);
+      by = jepit(by, -r.bawah, r.atas);
       miring(h._l.belakang, bx, by);
       if (h._auto) miring(h._l.tengah, (tx * 0.35 + ayun * 0.2) * Rx, (ty * 0.25 + ayun2 * 0.15) * Ry);
       if (h._lapis) {
@@ -528,8 +531,8 @@
     if (g0 === null) { g0 = x; b0 = y; }
     g0 += (x - g0) * 0.004; b0 += (y - b0) * 0.004;
     pakaiGiro = true;
-    px = jepit((x - g0) / 18, -1, 1);
-    py = jepit((y - b0) / 18, -1, 1);
+    px = jepit((x - g0) / 12, -1, 1);
+    py = jepit((y - b0) / 12, -1, 1);
   }
   // iPhone minta izin dulu untuk membaca kemiringan, dan izinnya harus diminta saat tombol diketuk.
   function mintaIzinGiro() {
@@ -587,11 +590,19 @@
     if (fungsi) fungsi(tamat ? total : hal, !!tamat);
   }
 
-  var tungguUkur;
+  // Di HP, bilah alamat browser muncul-hilang waktu digeser dan itu memicu resize.
+  // Halaman hanya dikembalikan ke posisinya kalau lebar layar berubah (HP diputar),
+  // supaya geseran tidak ditarik balik ke halaman yang sama.
+  var tungguUkur, lebarTadi = window.innerWidth;
   window.addEventListener('resize', function () {
     if (!terbuka) return;
     clearTimeout(tungguUkur);
-    tungguUkur = setTimeout(function () { tata(); ke(sekarang); }, 120);
+    tungguUkur = setTimeout(function () {
+      var diputar = window.innerWidth !== lebarTadi;
+      lebarTadi = window.innerWidth;
+      tata();
+      if (diputar) ke(sekarang);
+    }, 120);
   });
   tegak.addEventListener('change', function () { if (terbuka) { tata(); ke(sekarang); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (terbuka) tata(); });
