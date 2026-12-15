@@ -200,18 +200,29 @@ details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bott
 [data-tema="gelap"] .lc__chip { background: #3A352C; }
 @media (prefers-reduced-motion: reduce) { .lc__k { animation: none; } .lc__bar i { transition: none; } }
 
-/* event yang sedang berlangsung: garis tepi menyala berputar dua kali, jeda, lalu berputar lagi */
+/* event yang sedang berlangsung: cahaya halus menyusuri tepi kartu dua putaran, jeda, lalu berputar lagi.
+   Dua lapis: garis tipis yang terang, dan salinannya yang diburamkan sebagai pendar. Kecepatan putar tetap (linear). */
 @property --ev-sudut { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .ev-sorot--jalan { position: relative; isolation: isolate; }
-.ev-sorot--jalan::before {
-  content: ""; position: absolute; inset: -4px; border-radius: inherit; padding: 4px; z-index: -1; pointer-events: none;
-  background: conic-gradient(from var(--ev-sudut), transparent 0 70%, #FFE27A 82%, #fff 88%, #FFE27A 94%, transparent 100%);
+.ev-sorot--jalan::before, .ev-sorot--jalan::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; z-index: 1; pointer-events: none;
+  background: conic-gradient(from var(--ev-sudut), transparent 0deg, transparent 150deg, rgba(255, 226, 122, .45) 230deg, #FFE27A 300deg, #fff 340deg, rgba(255, 240, 190, .5) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: ev-putar 5s cubic-bezier(.45, 0, .3, 1) infinite;
+  animation: ev-putar 6s linear infinite;
 }
-@keyframes ev-putar { 0% { --ev-sudut: 0deg; opacity: 1; } 60% { --ev-sudut: 720deg; opacity: 1; } 68%, 100% { --ev-sudut: 720deg; opacity: 0; } }
-.ev-sorot__aksi { display: flex; flex-wrap: wrap; gap: 10px; }
-@media (prefers-reduced-motion: reduce) { .ev-sorot--jalan::before { animation: none; background: #FFE27A; } }
+.ev-sorot--jalan::after { inset: -4px; padding: 7px; filter: blur(6px); opacity: 1; z-index: 0; }
+@keyframes ev-putar {
+  0% { --ev-sudut: 0deg; opacity: 0; }
+  6% { opacity: 1; }
+  54% { --ev-sudut: 720deg; opacity: 1; }
+  62%, 100% { --ev-sudut: 720deg; opacity: 0; }
+}
+.ev-sorot.ev-sorot--segera > .ev-sorot__aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; flex: none; min-width: 0; }
+/* tombol kedua di kartu oranye: garis putih tipis, bukan cokelat gelap */
+.ev-sorot.ev-sorot--segera .ev-sorot__aksi .btn--soft { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .75); }
+@media (hover: hover) { .ev-sorot.ev-sorot--segera .ev-sorot__aksi .btn--soft:hover { background: rgba(255, 255, 255, .14); } }
+@media (max-width: 599px) { .ev-sorot__aksi { width: 100%; margin-left: 0; } .ev-sorot__aksi .btn { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .ev-sorot--jalan::before { animation: none; background: rgba(255, 226, 122, .7); } .ev-sorot--jalan::after { display: none; } }
 
 .kal__ikuti { flex: none; min-height: 36px; padding: 0 16px; font-size: .92rem; transition: transform .2s ease, box-shadow .2s ease; }
 @media (hover: hover) { .kal__ikuti:hover { transform: translateY(-2px); } }
