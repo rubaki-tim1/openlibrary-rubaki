@@ -93,3 +93,19 @@
 .akt-main { display: flex; flex-direction: column; gap: .6rem; margin-top: auto; padding-top: .6rem; }
 .akt-main p { margin: 0; }
 .akt-main .btn { align-self: flex-start; }
+
+/* Misi 1: sambil menunggu daftar buku, tampil kerangka yang berkilau pelan, lalu buku muncul halus satu per satu */
+.akt-buku__kerangka span, .akt-buku__kerangka i { display: block; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .06) 0%, rgba(0, 0, 0, .11) 50%, rgba(0, 0, 0, .06) 100%) 0 0 / 200% 100%; }
+.akt-buku__kerangka span { width: 58%; height: 1rem; }
+.akt-buku__kerangka i { width: 72px; height: 38px; border-radius: 12px; }
+.akt-buku__kerangka:nth-child(2) span { width: 46%; }
+.akt-buku__kerangka:nth-child(3) span { width: 64%; }
+[data-tema="gelap"] .akt-buku__kerangka span, [data-tema="gelap"] .akt-buku__kerangka i {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, .12) 50%, rgba(255, 255, 255, .06) 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .akt-buku__kerangka span, .akt-buku__kerangka i { animation: akt-kilau 1.4s ease-in-out infinite; }
+  .akt-buku__muncul { animation: akt-masuk .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+}
+@keyframes akt-kilau { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes akt-masuk { from { opacity: 0; transform: translateY(8px); } }

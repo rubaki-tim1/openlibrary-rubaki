@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=31">
   <link rel="stylesheet" href="css/event.css?v=14">
-  <link rel="stylesheet" href="css/event-hbn.css?v=4">
+  <link rel="stylesheet" href="css/event-hbn.css?v=5">
 </head>
 <body data-halaman="event">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -163,7 +163,7 @@
         <article class="akt card" id="aktBaca">
           <header class="akt__kepala"><span class="akt__ikon akt__ikon--hijau"><svg aria-hidden="true"><use href="#i-book"/></svg></span><div><p class="akt__no">Misi 1</p><h2>Tantangan baca</h2></div><span class="akt__cek" id="cekBaca"></span></header>
           <p>Tamatkan <b>2 dari 3</b> buku pilihan. Tanda tamat diambil otomatis dari progres bacamu.</p>
-          <ul class="akt-buku" id="aktBuku"><li class="hint">Memuat buku…</li></ul>
+          <ul class="akt-buku" id="aktBuku" aria-busy="true" aria-label="Daftar buku tantangan baca"><li class="akt-buku__item akt-buku__kerangka"><span></span><i></i></li><li class="akt-buku__item akt-buku__kerangka"><span></span><i></i></li><li class="akt-buku__item akt-buku__kerangka"><span></span><i></i></li></ul>
         </article>
         <article class="akt card" id="aktKuis">
           <header class="akt__kepala"><span class="akt__ikon akt__ikon--biru"><svg aria-hidden="true"><use href="#i-star"/></svg></span><div><p class="akt__no">Misi 2</p><h2>Kuis Kilat Cerita</h2></div><span class="akt__cek" id="cekKuis"></span></header>
@@ -238,7 +238,7 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=7" defer></script>
   <script src="js/navigasi.js?v=7" defer></script>
-  <script src="js/event-hbn.js?v=3" defer></script>
+  <script src="js/event-hbn.js?v=4" defer></script>
   <script src="js/rubah-hidup.js?v=17" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>

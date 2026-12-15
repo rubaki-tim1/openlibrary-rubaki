@@ -54,10 +54,12 @@
       return b.halaman && b.halaman.length && p != null && p >= b.halaman.length;
     }
     function gambarBuku() {
-      var ul = $("#aktBuku"); ul.innerHTML = "";
+      var ul = $("#aktBuku"); ul.innerHTML = ""; ul.removeAttribute("aria-busy");
       if (!bukuMisi.length) { ul.append(el("li", "hint", "Buku belum bisa dimuat. Coba muat ulang halaman.")); return; }
-      bukuMisi.forEach(function (b) {
-        var li = el("li", "akt-buku__item" + (tamat(b) ? " is-tamat" : ""));
+      /* kerangka abu-abu diganti daftar buku yang muncul halus satu per satu, tanpa tulisan memuat */
+      bukuMisi.forEach(function (b, i) {
+        var li = el("li", "akt-buku__item akt-buku__muncul" + (tamat(b) ? " is-tamat" : ""));
+        li.style.setProperty("--i", i);
         li.append(el("span", "akt-buku__judul", b.judul));
         var a = el("a", "btn " + (tamat(b) ? "btn--ghost" : "btn--soft"), tamat(b) ? "Tamat ✓" : "Baca");
         a.href = "detail.html?id=" + encodeURIComponent(b.id);
