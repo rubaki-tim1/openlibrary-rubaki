@@ -443,48 +443,39 @@ document.addEventListener("DOMContentLoaded", function () {
     return;
   }
 
+  /* Bentuk seperti papan event sebelumnya: kartu mini dengan kotak tanggal, di dalam papan yang bisa digeser atas-bawah.
+     Kartu tetap bisa diketuk untuk membuka isi lengkapnya. */
+  var BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var JENIS = { event: "Hari ini", baru: "Baru", segera: "Segera hadir" };
+  var daftarP = el("ol", "event-mini-list");
+  daftarP.setAttribute("aria-label", "Pengumuman terbaru");
   data.forEach(function (p, i) {
     var idIsi = "pengumuman-isi-" + i;
-    var idJudul = "pengumuman-judul-" + i;
+    var li = el("li", "pengumuman-mini");
+    var kartu = el("button", "event-mini" + (p.jenis === "event" ? " event-mini--dekat" : ""));
+    kartu.type = "button";
+    kartu.setAttribute("aria-expanded", "false");
+    kartu.setAttribute("aria-controls", idIsi);
 
-    var kartu = el("article", "pengumuman-kartu");
-    var atas = el("div", "pengumuman-kartu__atas");
-    var teks = el("div", "pengumuman-kartu__teks");
+    var tgl = el("span", "event-mini__tgl");
+    tgl.setAttribute("aria-hidden", "true");
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.tanggal || ""));
+    if (m) { tgl.appendChild(el("b", "", String(+m[3]))); tgl.appendChild(el("span", "", BLN[+m[2] - 1] || "")); }
+    else { tgl.appendChild(el("b", "", "!")); }
 
-    /* label jenis: Hari ini (event), Baru (fitur yang sudah ada), Segera (fitur yang sedang disiapkan) */
-    var JENIS = { event: "Hari ini", baru: "Baru", segera: "Segera hadir" };
-    if (p.jenis && JENIS[p.jenis]) { kartu.classList.add("pengumuman-kartu--" + p.jenis); teks.appendChild(el("span", "pengumuman-label pengumuman-label--" + p.jenis, JENIS[p.jenis])); }
-    var judul = el("h3", "pengumuman-kartu__judul", p.judul);
-    judul.id = idJudul;
-    teks.appendChild(judul);
+    var teks = el("span", "event-mini__teks");
+    if (p.jenis && JENIS[p.jenis]) teks.appendChild(el("span", "event-mini__label pengumuman-label--" + p.jenis, JENIS[p.jenis]));
+    teks.appendChild(el("span", "event-mini__nama", p.judul));
+    if (p.ringkas) teks.appendChild(el("span", "event-mini__ringkas", p.ringkas));
+    var fmt = formatTanggal(p.tanggal);
+    if (fmt) teks.appendChild(el("span", "sr", ", " + fmt));
 
-    if (p.tanggal) {
-      var tg = el("p", "pengumuman-kartu__tanggal");
-      var fmt = formatTanggal(p.tanggal);
-      if (fmt) {
-        var waktu = document.createElement("time");
-        waktu.dateTime = p.tanggal;
-        waktu.textContent = fmt;
-        tg.appendChild(waktu);
-      } else {
-        tg.textContent = p.tanggal;
-      }
-      teks.appendChild(tg);
-    }
-    if (p.ringkas) teks.appendChild(el("p", "pengumuman-kartu__ringkas", p.ringkas));
+    kartu.appendChild(tgl);
+    kartu.appendChild(teks);
+    kartu.insertAdjacentHTML("beforeend", '<svg class="event-mini__panah" aria-hidden="true"><use href="#i-arrow"/></svg>');
 
-    var tombol = el("button", "pengumuman-info");
-    tombol.type = "button";
-    tombol.setAttribute("aria-label", "Info: " + p.judul);
-    tombol.setAttribute("aria-expanded", "false");
-    tombol.setAttribute("aria-controls", idIsi);
-    tombol.innerHTML = '<svg aria-hidden="true"><use href="#i-info"/></svg>';
-
-    /* isi membuka dan menutup dengan tinggi yang bergeser halus (grid 0fr ke 1fr), seluruh kartu bisa diketuk */
     var isi = el("div", "pengumuman-isi");
     isi.id = idIsi;
-    isi.setAttribute("role", "region");
-    isi.setAttribute("aria-labelledby", idJudul);
     var dalam = el("div", "pengumuman-isi__dalam");
     String(p.isi || p.ringkas || "").split(/\n{2,}/).forEach(function (para) {
       if (para.trim()) dalam.appendChild(el("p", "", para.trim()));
@@ -492,20 +483,30 @@ document.addEventListener("DOMContentLoaded", function () {
     if (p.tautan) { var ke = el("a", "btn btn--primary pengumuman-isi__aksi", p.tombol || "Buka"); ke.href = p.tautan; dalam.appendChild(ke); }
     isi.appendChild(dalam);
 
-    function alih() {
-      var buka = tombol.getAttribute("aria-expanded") !== "true";
-      tombol.setAttribute("aria-expanded", String(buka));
-      kartu.classList.toggle("buka", buka);
-    }
-    tombol.addEventListener("click", function (e) { e.stopPropagation(); alih(); });
-    kartu.addEventListener("click", function (e) { if (!e.target.closest("a")) alih(); });
+    kartu.addEventListener("click", function () {
+      var buka = kartu.getAttribute("aria-expanded") !== "true";
+      kartu.setAttribute("aria-expanded", String(buka));
+      li.classList.toggle("buka", buka);
+      setTimeout(cekUjungP, 420);
+    });
 
-    atas.appendChild(teks);
-    atas.appendChild(tombol);
-    kartu.appendChild(atas);
-    kartu.appendChild(isi);
-    wadah.appendChild(kartu);
+    li.appendChild(kartu);
+    li.appendChild(isi);
+    daftarP.appendChild(li);
   });
+  var gulirP = el("div", "event-scroll");
+  gulirP.tabIndex = 0;
+  gulirP.setAttribute("role", "region");
+  gulirP.setAttribute("aria-label", "Daftar pengumuman, geser untuk melihat semuanya");
+  gulirP.appendChild(daftarP);
+  wadah.appendChild(gulirP);
+  function cekUjungP() {
+    gulirP.classList.toggle("ada-atas", gulirP.scrollTop > 4);
+    gulirP.classList.toggle("ada-bawah", gulirP.scrollTop + gulirP.clientHeight < gulirP.scrollHeight - 4);
+  }
+  gulirP.addEventListener("scroll", cekUjungP, { passive: true });
+  window.addEventListener("resize", cekUjungP);
+  cekUjungP();
 
   /* Daftar event tidak lagi ditampilkan di Pengumuman Beranda; cukup event hari ini dari data/pengumuman.js */
   if (true) return;

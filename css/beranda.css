@@ -491,3 +491,15 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
   .pojok__kartu { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .pojok__kartu a { transition: none; } .pojok__kartu a:hover { transform: none; } }
+
+/* ---------- Pengumuman berbentuk kartu mini seperti papan event sebelumnya ---------- */
+.panel--pengumuman .event-mini { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.panel--pengumuman .event-mini__label.pengumuman-label--event { background: var(--orange); color: #fff; }
+.panel--pengumuman .event-mini__label.pengumuman-label--baru { background: #22A45D; color: #fff; }
+.panel--pengumuman .event-mini__label.pengumuman-label--segera { background: #E3EEF9; color: #2F63A8; }
+.panel--pengumuman .event-mini__panah { transition: transform .3s ease; }
+.pengumuman-mini.buka .event-mini__panah { transform: rotate(90deg); }
+.pengumuman-mini.buka .event-mini { border-color: var(--orange); }
+.pengumuman-mini .pengumuman-isi__dalam { padding: 0 6px; }
+@media (prefers-reduced-motion: reduce) { .panel--pengumuman .event-mini__panah { transition: none; } }
+.pengumuman-mini.buka .pengumuman-isi { grid-template-rows: 1fr; opacity: 1; }
