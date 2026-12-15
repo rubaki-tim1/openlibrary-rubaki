@@ -807,6 +807,8 @@
   $("#game-judul").textContent = g.judul;
   if (gerakPelan) document.documentElement.classList.add("gerak-pelan");
   const tampilSelesai = (hasil) => {
+    /* dicatat untuk misi event (js/event-hbn.js) */
+    try { localStorage.setItem("rubaki:selesai-" + id, String(Date.now())); } catch (e) { /* mode privat */ }
     $("#gameSelesai").hidden = false;
     /* area main disembunyikan, hasil muncul di tempat yang sama supaya tidak ada ruang kosong */
     $("#gamePapan").closest(".game").classList.add("game--beres");

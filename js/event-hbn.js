@@ -46,7 +46,6 @@
     /* misi hanya bisa dimainkan saat event berlangsung */
     var terkunci = status !== "jalan";
     document.querySelector(".hbn-akt").classList.toggle("is-kunci", terkunci);
-    $("#hbnUlang").hidden = terkunci;
 
     /* ---------- Misi 1: tantangan baca ---------- */
     var bukuMisi = [];
@@ -76,79 +75,29 @@
       }).catch(function () { gambarBuku(); });
     }
 
-    /* ---------- Misi 2: kuis ---------- */
-    var SOAL = idEv === "peluncuran" ? [
-      { t: "Apa kepanjangan RUBAKI?", p: ["Ruang Baca Kita", "Rumah Buku Kita", "Rak Buku Kita"], b: 0 },
-      { t: "Siapa nama maskot RUBAKI?", p: ["Rubah", "Ruba", "Kiki"], b: 1 },
-    ] : [
-      { t: "Tanggal berapa Hari Buku Nasional diperingati?", p: ["17 Mei", "2 Mei", "17 Agustus"], b: 0 },
-      { t: "Perpustakaan Nasional RI berdiri pada tahun…", p: ["1945", "1980", "2002"], b: 1 },
-    ];
-    SOAL = SOAL.concat([
-      { t: "Kalau membagikan cerita, apa yang perlu disebut?", p: ["Nama penulis dan sumbernya", "Harga bukunya", "Warna sampulnya"], b: 0 },
-      { t: "Jenjang A di RUBAKI cocok untuk…", p: ["Pembaca dini", "Pembaca semenjana", "Orang dewasa"], b: 0 },
-      { t: "Apa yang sebaiknya dilakukan setelah selesai membaca satu buku di layar?", p: ["Langsung baca 5 buku lagi", "Istirahatkan mata sebentar", "Mematikan lampu"], b: 1 }
-    ]);
-    function gambarKuis() {
-      var w = $("#kuis"); w.innerHTML = "";
-      if (data.kuis) { w.append(el("p", "akt-beres", "Kuis selesai! Kamu lolos.")); return; }
-      var i = 0, benar = 0;
-      (function soal() {
-        w.innerHTML = "";
-        if (i >= SOAL.length) {
-          if (benar >= 4) { data.kuis = true; simpan(); gambarKuis(); segar(); return; }
-          w.append(el("p", "", "Benar " + benar + " dari " + SOAL.length + ". Butuh minimal 4 benar."));
-          var u = el("button", "btn btn--primary", "Coba lagi"); u.type = "button";
-          u.addEventListener("click", function () { i = 0; benar = 0; soal(); }); w.append(u); return;
-        }
-        var s = SOAL[i];
-        w.append(el("p", "hbn-kuis__no", "Soal " + (i + 1) + " dari " + SOAL.length), el("p", "hbn-kuis__tanya", s.t));
-        var box = el("div", "hbn-kuis__pilihan");
-        s.p.forEach(function (teks, k) {
-          var b = el("button", "btn btn--soft", teks); b.type = "button";
-          b.addEventListener("click", function () {
-            [].forEach.call(box.children, function (x) { x.disabled = true; });
-            b.classList.add(k === s.b ? "is-benar" : "is-salah");
-            box.children[s.b].classList.add("is-benar");
-            if (k === s.b) benar++;
-            setTimeout(function () { i++; soal(); }, 900);
-          });
-          box.append(b);
-        });
-        w.append(box);
-      })();
+    /* ---------- Misi 2 dan 3: main game Arena yang terkait ----------
+       Selesai kalau game itu sudah dimainkan sampai akhir sejak event dibuka
+       (js/permainan.js mencatat waktu selesai di localStorage "rubaki:selesai-<game>"). */
+    var GAME_MISI = {
+      kuis: { id: "kuis-kilat", ajak: "Jawab kuis cepat tentang buku-buku di rak RUBAKI." },
+      game: { id: "eja", ajak: "Susun huruf jadi nama benda dari cerita bareng Ruba." }
+    };
+    function selesaiGame(id) {
+      var t = 0; try { t = +localStorage.getItem("rubaki:selesai-" + id) || 0; } catch (e) { /* kosong */ }
+      return t >= buka.getTime();
     }
-
-    /* ---------- Misi 3: huruf berserakan ---------- */
-    var KATA = ["BUKU", "BACA", "CERITA", "RAK"];
-    function acak(k) { var a = k.split(""); do { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } } while (a.join("") === k); return a; }
-    function gambarGame() {
-      var w = $("#game"); w.innerHTML = "";
-      if (data.game) { w.append(el("p", "akt-beres", "Semua kata tersusun. Hebat!")); return; }
-      var n = 0;
-      (function kata() {
-        w.innerHTML = "";
-        if (n >= KATA.length) { data.game = true; simpan(); gambarGame(); segar(); return; }
-        var target = KATA[n], jawab = "";
-        w.append(el("p", "hbn-kuis__no", "Kata " + (n + 1) + " dari " + KATA.length + " · ketuk hurufnya berurutan"));
-        var hasil = el("p", "hbn-game__hasil", "_ ".repeat(target.length).trim());
-        var box = el("div", "hbn-game__huruf");
-        acak(target).forEach(function (h) {
-          var b = el("button", "hbn-game__btn", h); b.type = "button";
-          b.addEventListener("click", function () {
-            jawab += h; b.disabled = true;
-            hasil.textContent = (jawab + "_".repeat(target.length - jawab.length)).split("").join(" ");
-            if (jawab.length === target.length) {
-              if (jawab === target) { hasil.classList.add("is-benar"); setTimeout(function () { n++; kata(); }, 700); }
-              else { hasil.classList.add("is-salah"); setTimeout(kata, 800); }
-            }
-          });
-          box.append(b);
-        });
-        var ulang = el("button", "btn btn--ghost", "Ulang kata ini"); ulang.type = "button"; ulang.addEventListener("click", kata);
-        w.append(hasil, box, ulang);
-      })();
+    data.kuis = selesaiGame(GAME_MISI.kuis.id);
+    data.game = selesaiGame(GAME_MISI.game.id);
+    function gambarMisiGame(wadah, m, beres) {
+      var w = $(wadah); w.innerHTML = "";
+      var isi = el("div", "akt-main");
+      isi.append(el("p", beres ? "akt-beres" : "", beres ? "Misi selesai! Mau main lagi?" : m.ajak));
+      var a = el("a", "btn " + (beres ? "btn--soft" : "btn--primary"), beres ? "Main lagi" : "Main sekarang");
+      a.href = "permainan.html?game=" + m.id;
+      isi.append(a); w.append(isi);
     }
+    function gambarKuis() { gambarMisiGame("#kuis", GAME_MISI.kuis, data.kuis); }
+    function gambarGame() { gambarMisiGame("#game", GAME_MISI.game, data.game); }
 
     /* ---------- progres misi dan lencana ---------- */
     function segar() {
@@ -168,11 +117,6 @@
       $("#hbnLencana").classList.toggle("is-dapat", punya);
       $("#hbnLencanaKet").textContent = punya ? "Sudah kamu dapatkan!" : "Selesaikan 3 misi untuk mendapatkannya.";
     }
-    $("#hbnUlang").addEventListener("click", function () {
-      data = { kuis: false, game: false }; simpan();
-      taruh(KUNCI_LENCANA, ambil(KUNCI_LENCANA, []).filter(function (x) { return x !== E.lencana; }));
-      gambarKuis(); gambarGame(); segar();
-    });
 
     gambarBuku(); segar();
     if (terkunci) {
