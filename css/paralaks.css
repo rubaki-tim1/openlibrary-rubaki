@@ -7,7 +7,7 @@
 
 /* Layar penuh mode Parallax (elemen <dialog>) */
 html.plx-buka { overflow: hidden; }
-.plx-layar { --bar: 56px; --tinta: #2b2118; --aksen: #f0a23b; --garis: #3b2512;
+.plx-layar { --bar: 60px; --tinta: #2b2118; --aksen: #f0a23b; --garis: #3b2512;
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
   background: #17130f; color: #f6eee2; font-family: var(--font-body); overflow: hidden; }
 .plx-layar::backdrop { background: #17130f; }
@@ -20,17 +20,17 @@ html.plx-buka { overflow: hidden; }
 .plx-pil { border: 1px solid rgba(255,255,255,.28); background: transparent; color: #f6eee2; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; white-space: nowrap; }
 .plx-pil[aria-pressed="true"] { background: var(--aksen); border-color: var(--aksen); color: #2b1a05; }
 .plx-pil--utama { background: #f6eee2; color: var(--tinta); border-color: #f6eee2; font-weight: 700; }
-.plx-pil:focus-visible, .plx-nav button:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+.plx-pil:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
 .plx-buku { position: absolute; top: var(--bar); left: 0; right: 0; bottom: 0; outline: none; }
-.plx-nav { position: absolute; z-index: 20; right: 16px; bottom: 16px; display: flex; gap: 8px; }
-.plx-nav button { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,248,236,.92); color: var(--tinta); font-size: 26px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-.plx-nav button:disabled { opacity: .35; cursor: default; }
 .plx-memuat { position: absolute; inset: var(--bar) 0 0 0; display: grid; place-items: center; color: #c9bba7; font-size: 15px; }
 .plx-layar .kredit { gap: 14px; flex-direction: column; justify-content: center; align-items: flex-start; }
 .plx-layar .kredit p { margin: 0; }
 .plx-layar .kredit .plx-pil { margin-top: 6px; font-size: 14px; }
-@media (orientation: landscape) { .plx-buku { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; } .plx-buku::-webkit-scrollbar { display: none; } }
-@media (orientation: portrait) { .plx-buku { overflow-y: auto; overflow-x: hidden; scroll-snap-type: y proximity; padding-bottom: 84px; } .plx-layar .kredit { display: flex; } }
+/* Halaman digulir ke atas dan ke bawah, di layar mendatar maupun HP tegak. */
+.plx-buku { overflow-y: auto; overflow-x: hidden; }
+.plx-layar .kredit { display: flex; }
+@media (orientation: landscape) { .plx-buku { scroll-snap-type: y mandatory; scrollbar-width: none; } .plx-buku::-webkit-scrollbar { display: none; } }
+@media (orientation: portrait) { .plx-buku { scroll-snap-type: y proximity; padding-bottom: 24px; } }
 @media (max-width: 520px) { .plx-bar { gap: 8px; padding: 0 8px 0 12px; } .plx-pil { padding: 6px 10px; font-size: 12.5px; } }
 
 /* ---------- Isi halaman parallax ---------- */
@@ -107,13 +107,13 @@ html.plx-buka { overflow: hidden; }
 .plx-layar.lihat-asli .teks{visibility:hidden}
 .plx-layar .kredit{font-size:12px;line-height:1.5;color:#a8998a}
 @media (orientation:landscape){
-.plx-layar .hal{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.plx-layar .hal{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
 .plx-layar .bingkai{position:absolute;inset:0}
 .plx-layar .teks{position:absolute;font-size:clamp(20px,2.4vw,34px)}
 .plx-layar .kiri-bawah{left:3.5vw;bottom:5vh}
 .plx-layar .atas-kiri{left:21vw;top:8vh}
 .plx-layar .atas-tengah{left:33vw;top:21vh}
-.plx-layar .kredit{flex:0 0 min(42vw,420px);display:flex;align-items:center;padding:0 32px;scroll-snap-align:end}
+.plx-layar .kredit{min-height:55%;padding:32px 6vw;scroll-snap-align:end}
 }
 @media (orientation:portrait){
 .plx-layar .hal{padding:0 0 30px;scroll-snap-align:start}
@@ -126,9 +126,9 @@ html.plx-buka { overflow: hidden; }
 @keyframes px-plx-y{from{translate:0 calc(var(--H) * var(--k))}to{translate:0 calc(var(--h) * var(--k) * -1)}}
 @keyframes px-pudar{0%,16%{opacity:0}47.5%,52.5%{opacity:1}84%,100%{opacity:0}}
 @media (orientation:landscape){
-.sd .plx-layar .hal{view-timeline:--hal x}
-.sd .plx-layar .lap{animation:px-plx-x linear both;animation-timeline:--hal}
-.sd .plx-layar .teks{animation:px-plx-x linear both,px-pudar linear both;animation-timeline:--hal,--hal}
+.sd .plx-layar .hal{view-timeline:--hal y}
+.sd .plx-layar .lap{animation:px-plx-y linear both;animation-timeline:--hal}
+.sd .plx-layar .teks{animation:px-plx-y linear both,px-pudar linear both;animation-timeline:--hal,--hal}
 }
 @media (orientation:portrait){
 .plx-layar .belakang{--k:-.3}
@@ -221,4 +221,17 @@ html.plx-buka { overflow: hidden; }
 }
 @media (prefers-reduced-motion:reduce){
 .plx-layar .auto.berlapis.tutup .depan{--k:-.1}.plx-layar .auto.berlapis.muat .depan{--k:-.03}
+}
+
+/* Layar mendatar ikut digulir ke bawah, jadi laju lapisannya memakai laju HP tegak. */
+@media (orientation:landscape) and (prefers-reduced-motion:no-preference){
+.plx-layar .belakang{--k:-.3}
+.plx-layar .tengah{--k:-.03}
+.plx-layar .depan{--k:.18}
+.plx-layar .teks{--k:.12}
+.plx-layar .auto.tutup .tengah,.plx-layar .auto.muat .tengah{--k:-.06}
+.plx-layar .auto.tutup .belakang,.plx-layar .auto.muat .belakang{--k:-.22}
+.plx-layar .auto .depan{--k:.1}
+.plx-layar .auto.berlapis.tutup .depan,.plx-layar .auto.berlapis.muat .depan{--k:.12}
+.plx-layar .auto.berlapis.lapis-besar.tutup .depan,.plx-layar .auto.berlapis.lapis-besar.muat .depan{--k:.03}
 }

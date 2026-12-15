@@ -1,8 +1,9 @@
 /* =========================================================
    RUBAKI · js/paralaks.js (mode baca Parallax)
    Dipanggil js/detail.js. Membuka buku dalam layar penuh: gambar dan
-   teks bergeser dengan laju berbeda saat halaman digeser (layar mendatar)
-   atau digulir ke bawah (HP tegak).
+   teks bergeser dengan laju berbeda saat halaman digulir ke atas dan ke bawah,
+   di layar mendatar maupun HP tegak. Gambar juga ikut kursor, atau giroskop
+   saat HP dimiringkan.
 
    - Paralaks.boleh(buku): true kalau lisensi buku membolehkan karya turunan
      (bukan ND) dan ada halaman bergambar.
@@ -23,7 +24,7 @@
     daun: 'audio/paralaks/daun.mp3', kain: 'audio/paralaks/kain.mp3'
   };
 
-  var layar, buku, judulEl, hitung, tombolAsli, mundur, maju, memuat;
+  var layar, buku, judulEl, hitung, tombolAsli, memuat;
   var bukuIni = null, saatTutup = null, giliran = 0;
   // Halaman yang tokohnya sudah dipisah dari latar (berkas di paralaks/lapis/).
   var INDEKS_LAPIS = null, lapisIni = {};
@@ -67,19 +68,16 @@
     tombolAsli = el('button', 'plx-pil', 'Gambar asli');
     tombolAsli.type = 'button';
     tombolAsli.setAttribute('aria-pressed', 'false');
-    var tombolBiasa = el('button', 'plx-pil plx-pil--utama', 'Mode biasa');
+    var tombolBiasa = el('button', 'mp-keluar');
     tombolBiasa.type = 'button';
-    bar.appendChild(judul); bar.appendChild(tombolAsli); bar.appendChild(tombolBiasa);
+    tombolBiasa.innerHTML = '<svg aria-hidden="true"><use href="#i-back"/></svg><span>Mode biasa</span>';
+    bar.appendChild(tombolBiasa); bar.appendChild(judul); bar.appendChild(tombolAsli);
     buku = el('main', 'plx-buku');
     buku.tabIndex = 0;
     buku.setAttribute('aria-label', 'Halaman buku');
     memuat = el('div', 'plx-memuat', 'Memuat gambar…');
-    var nav = el('nav', 'plx-nav');
-    nav.setAttribute('aria-label', 'Pindah halaman');
-    mundur = el('button', null, '‹'); mundur.type = 'button'; mundur.setAttribute('aria-label', 'Halaman sebelumnya');
-    maju = el('button', null, '›'); maju.type = 'button'; maju.setAttribute('aria-label', 'Halaman berikutnya');
-    nav.appendChild(mundur); nav.appendChild(maju);
-    layar.appendChild(bar); layar.appendChild(buku); layar.appendChild(memuat); layar.appendChild(nav);
+    // Tombol panah tidak ditampilkan: halaman cukup digulir ke atas dan ke bawah.
+    layar.appendChild(bar); layar.appendChild(buku); layar.appendChild(memuat);
     document.body.appendChild(layar);
 
     tombolBiasa.addEventListener('click', function () { tutup(false); });
@@ -89,22 +87,11 @@
       layar.classList.toggle('lihat-asli', on);
       tombolAsli.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    mundur.addEventListener('click', function () { ke(sekarang - 1); });
-    maju.addEventListener('click', function () { ke(sekarang + 1); });
     layar.addEventListener('keydown', function (e) {
       if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === 'ArrowDown' && !tegak.matches)) { e.preventDefault(); ke(sekarang + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.key === 'ArrowUp' && !tegak.matches)) { e.preventDefault(); ke(sekarang - 1); }
     });
-    var jedaRoda = 0;
-    buku.addEventListener('wheel', function (e) {
-      if (tegak.matches || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      e.preventDefault();
-      var kini = Date.now();
-      if (kini - jedaRoda < 650 || Math.abs(e.deltaY) < 4) return;
-      jedaRoda = kini;
-      ke(sekarang + (e.deltaY > 0 ? 1 : -1));
-    }, { passive: false });
     buku.addEventListener('click', ketukBenda);
     layar.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
@@ -274,7 +261,7 @@
     tata();
     awal = jepit(awal || 0, 0, hals.length - 1);
     var h = hals[awal];
-    if (tegak.matches) buku.scrollTop = h.offsetTop; else buku.scrollLeft = h.offsetLeft;
+    buku.scrollTop = h.offsetTop;
     setAktif(awal);
     Array.prototype.forEach.call(buku.querySelectorAll('img.utama, .panggung img.isi'), function (im) {
       if (!im.complete) im.addEventListener('load', jadwalTata, { once: true });
@@ -295,7 +282,7 @@
         h._ruang = { kiri: 0.05 * bw, kanan: 0.05 * bw, atas: 0.05 * bh, bawah: 0.05 * bh };
         return;
       }
-      var s = Math.max(bw / LEBAR, bh / TINGGI) * (tegak.matches ? 1.3 : 1);
+      var s = Math.max(bw / LEBAR, bh / TINGGI) * (tegak.matches ? 1.3 : 1.15);
       var pw = LEBAR * s, ph = TINGGI * s;
       var kiri = jepit(bw / 2 - h._fx * pw, bw - pw, 0);
       var atas = jepit(bh / 2 - h._fy * ph, bh - ph, 0);
@@ -369,28 +356,28 @@
     var gerak = tenang.matches ? 0 : 1;
     var ayun = Math.sin(t / 2600) * gerak, ayun2 = Math.cos(t / 3300) * gerak;
     var tg = tegak.matches;
-    var W = buku.clientWidth, H = buku.clientHeight;
-    var sx = buku.scrollLeft, sy = buku.scrollTop;
+    var H = buku.clientHeight, sy = buku.scrollTop;
 
     hals.forEach(function (h) {
-      var d = tg ? (h._y - sy) : (h._x - sx);
-      if (Math.abs(d) >= (tg ? H + h._tinggi : W) * 1.2) return;
+      var d = h._y - sy;
+      if (Math.abs(d) >= (H + h._tinggi) * 1.2) return;
       if (!lewatCss) {
         if (h._t) {
-          h._t.style.translate = tg ? ('0 ' + (d * h._kt).toFixed(1) + 'px') : ((d * h._kt).toFixed(1) + 'px 0');
-          if (!tg) h._t.style.opacity = jepit(1 - Math.max(0, Math.abs(d / W) - 0.05) * 1.6, 0, 1).toFixed(3);
+          h._t.style.translate = '0 ' + (d * h._kt).toFixed(1) + 'px';
+          if (!tg) h._t.style.opacity = jepit(1 - Math.max(0, Math.abs(d / H) - 0.05) * 1.6, 0, 1).toFixed(3);
         }
         if (h._l) ['belakang', 'tengah', 'depan'].forEach(function (n) {
           if (!h._l[n]) return;
-          var v = (d * h._k[n]).toFixed(1) + 'px';
-          h._l[n].style.translate = tg ? ('0 ' + v) : (v + ' 0');
+          h._l[n].style.translate = '0 ' + (d * h._k[n]).toFixed(1) + 'px';
         });
       }
       if (!h._l) return;
       // Gerak kecil dari kursor dan angin, di atas gerak geser.
-      var Rx = 0.012 * h._pw, Ry = 0.012 * h._ph, r = h._ruang;
+      // Dengan giroskop geraknya dibuat lebih terasa, sama seperti Mode Parallax buku lain.
+      var kuat = pakaiGiro ? 0.028 : 0.012;
+      var Rx = kuat * h._pw, Ry = kuat * h._ph, r = h._ruang;
       var bx = -(tx * 0.8 + ayun * 0.4) * Rx, by = -(ty * 0.6 + ayun2 * 0.3) * Ry;
-      if (tg) bx = jepit(bx, -r.kanan, r.kiri); else by = jepit(by, -r.bawah, r.atas);
+      bx = jepit(bx, -r.kanan, r.kiri);
       miring(h._l.belakang, bx, by);
       if (h._auto) miring(h._l.tengah, (tx * 0.35 + ayun * 0.2) * Rx, (ty * 0.25 + ayun2 * 0.15) * Ry);
       if (h._lapis) {
@@ -407,8 +394,6 @@
     sekarang = i;
     hals.forEach(function (h, j) { h.classList.toggle('aktif', j === i); });
     hitung.textContent = 'Halaman ' + (i + 1) + ' dari ' + hals.length;
-    mundur.disabled = i === 0;
-    maju.disabled = false;
   }
 
   function ke(i) {
@@ -416,8 +401,7 @@
     // Sesudah halaman terakhir ada catatan sumber dan tombol selesai.
     var tujuan = i >= hals.length ? buku.querySelector('.kredit') : hals[jepit(i, 0, hals.length - 1)];
     if (!tujuan) return;
-    if (tegak.matches) buku.scrollTo({ top: tujuan.offsetTop, behavior: 'smooth' });
-    else buku.scrollTo({ left: tujuan.offsetLeft, behavior: 'smooth' });
+    buku.scrollTo({ top: tujuan.offsetTop, behavior: 'smooth' });
   }
 
   // ---------- Benda yang bisa diketuk (halaman buatan tangan) ----------
@@ -504,9 +488,33 @@
     }
   }
 
+  // ---------- Giroskop (sama seperti js/mode-parallax.js) ----------
+  // Posisi HP saat mode dibuka jadi titik tengah, lalu ikut pelan kalau HP lama dipegang di sudut lain.
+  var g0 = null, b0 = null, pakaiGiro = false;
+  function miringHP(e) {
+    if (!terbuka || e.gamma == null || e.beta == null) return;
+    var sudut = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    var x = e.gamma, y = e.beta;
+    if (sudut === 90) { x = e.beta; y = -e.gamma; }
+    else if (sudut === -90 || sudut === 270) { x = -e.beta; y = e.gamma; }
+    if (g0 === null) { g0 = x; b0 = y; }
+    g0 += (x - g0) * 0.004; b0 += (y - b0) * 0.004;
+    pakaiGiro = true;
+    px = jepit((x - g0) / 18, -1, 1);
+    py = jepit((y - b0) / 18, -1, 1);
+  }
+  // iPhone minta izin dulu untuk membaca kemiringan, dan izinnya harus diminta saat tombol diketuk.
+  function mintaIzinGiro() {
+    var D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(function () {});
+  }
+
   // ---------- Buka dan tutup ----------
   function buka(b, halamanAwal, kembali) {
     if (!boleh(b)) return;
+    mintaIzinGiro();
+    g0 = null; b0 = null; pakaiGiro = false; px = 0; py = 0;
+    window.addEventListener('deviceorientation', miringHP, { passive: true });
     siapkanLayar();
     var no = ++giliran;
     bukuIni = b; saatTutup = kembali;
@@ -541,6 +549,7 @@
     giliran++;
     var hal = sekarang, total = bukuIni ? bukuIni.halaman.length : 0;
     if (pengamat) pengamat.disconnect();
+    window.removeEventListener('deviceorientation', miringHP);
     if (layar.open && layar.close) layar.close(); else layar.removeAttribute('open');
     document.documentElement.classList.remove('plx-buka');
     buku.textContent = '';
