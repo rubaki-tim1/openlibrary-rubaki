@@ -212,3 +212,6 @@ details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bott
 @keyframes ev-putar { 0% { --ev-sudut: 0deg; opacity: 1; } 60% { --ev-sudut: 720deg; opacity: 1; } 68%, 100% { --ev-sudut: 720deg; opacity: 0; } }
 .ev-sorot__aksi { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .ev-sorot--jalan::before { animation: none; background: #FFE27A; } }
+
+.kal__ikuti { flex: none; min-height: 36px; padding: 0 16px; font-size: .92rem; transition: transform .2s ease, box-shadow .2s ease; }
+@media (hover: hover) { .kal__ikuti:hover { transform: translateY(-2px); } }

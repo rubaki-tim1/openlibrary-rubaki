@@ -111,6 +111,14 @@ document.addEventListener("DOMContentLoaded", function () {
     judul.appendChild(tanda);
     ring.appendChild(tgl);
     ring.appendChild(judul);
+    /* tombol Ikuti kecil di sebelah panah, supaya baris tetap ringkas */
+    if (adaAktivitas) {
+      var ikuti = el("a", "btn btn--primary kal__ikuti", "Ikuti");
+      ikuti.href = ev.tautan;
+      ikuti.setAttribute("aria-label", (ev.tombol || "Ikuti") + ": " + ev.nama);
+      ikuti.addEventListener("click", function (e) { e.stopPropagation(); });
+      ring.appendChild(ikuti);
+    }
     ring.appendChild(el("span", "kal__panah"));
     det.appendChild(ring);
 
@@ -125,11 +133,6 @@ document.addEventListener("DOMContentLoaded", function () {
     det.appendChild(isi);
     li.appendChild(det);
 
-    if (adaAktivitas) {
-      var ajak = el("a", "btn btn--primary kal__ajak", ev.tombol || "Ikut");
-      ajak.href = ev.tautan;
-      li.appendChild(ajak);
-    }
     wadah.appendChild(li);
   });
 

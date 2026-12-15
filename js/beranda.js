@@ -120,10 +120,11 @@ function kartuBeranda(b) {
 function renderBeranda() {
   const wadah = $("#homeBooks");
   wadah.innerHTML = bukuSheet === undefined
-    ? `<p class="muat-buku" role="status">Memuat koleksi buku…</p>`
+    ? `<div class="ruba-status" role="status"><img class="ruba-status__img ruba-status__img--lari" src="img/ruba/pose/lari.png" alt=""><p class="empty__text">Ruba sedang mengambil buku dari rak…</p></div>`
     : bukuSheet === null
-      ? `<div class="empty" style="grid-column:1/-1">
-           <p class="empty__title">Koleksi belum bisa dimuat</p>
+      ? `<div class="empty ruba-status" style="grid-column:1/-1">
+           <img class="ruba-status__img ruba-status__img--tidur" src="img/ruba/pose/tidur.png" alt="">
+           <p class="empty__title">Ruba ketiduran, koleksinya belum bisa dimuat</p>
            <p class="empty__text">Periksa koneksi internet, lalu coba muat lagi.</p>
            <button type="button" class="btn btn--primary" id="muatUlangBeranda">Muat ulang</button>
          </div>`

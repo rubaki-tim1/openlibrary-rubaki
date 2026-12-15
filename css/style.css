@@ -830,3 +830,17 @@ html { scrollbar-gutter: stable; }
 @keyframes muat-buku { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
 @keyframes muat-kedip { 50% { opacity: .55; } }
 [data-tema="gelap"] .muat-ruba__debu { background: #6B6458; }
+
+/* ---------- Ruba di keadaan muat, kosong, dan gagal (gambar pose dari Gemini) ---------- */
+.ruba-status { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.ruba-status__img { width: auto; height: 130px; object-fit: contain; }
+.ruba-status__img--tidur { height: 110px; }
+.ruba-status .btn { margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ruba-status__img--lari { animation: ruba-lari .34s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .ruba-status__img--tidur { animation: ruba-napas 3s ease-in-out infinite; transform-origin: 50% 100%; }
+  .ruba-status__img--pikir { animation: ruba-pikir 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+}
+@keyframes ruba-lari { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
+@keyframes ruba-napas { 50% { transform: scale(1.04, .97); } }
+@keyframes ruba-pikir { 50% { transform: rotate(-4deg); } }

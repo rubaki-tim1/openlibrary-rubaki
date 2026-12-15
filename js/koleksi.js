@@ -204,7 +204,7 @@ function renderKoleksi() {
       <div class="muat-ruba" role="status">
         <div class="muat-ruba__jalur" aria-hidden="true">
           <span class="muat-ruba__debu"></span><span class="muat-ruba__debu"></span><span class="muat-ruba__debu"></span>
-          <img class="muat-ruba__img" src="img/ruba/badan/santai-serong.png" alt="">
+          <img class="muat-ruba__img" src="img/ruba/pose/lari.png" alt="">
           <span class="muat-ruba__buku">📚</span>
         </div>
         <p class="muat-ruba__teks">Ruba sedang berlari mengambil buku dari rak…</p>
@@ -215,10 +215,11 @@ function renderKoleksi() {
   if (kol.status === "error") {
     $("#kolCount").textContent = "";
     $("#kolGrid").innerHTML = `
-      <div class="empty" style="grid-column:1/-1">
-        <p class="empty__title">Gagal memuat koleksi buku</p>
+      <div class="empty ruba-status" style="grid-column:1/-1">
+        <img class="ruba-status__img ruba-status__img--tidur" src="img/ruba/pose/tidur.png" alt="">
+        <p class="empty__title">Ruba ketiduran, koleksinya belum bisa dimuat</p>
         <p class="empty__text">${esc(kol.pesanError || "Periksa koneksi internet lalu coba muat ulang.")}</p>
-        <button type="button" class="btn btn--soft" data-reload>Coba Lagi</button>
+        <button type="button" class="btn btn--soft" data-reload>Muat ulang</button>
       </div>`;
     return;
   }
@@ -264,7 +265,8 @@ function renderKoleksi() {
     : "";
   $("#kolGrid").innerHTML = hasil.length
     ? hasil.map(kartuKoleksi).join("")
-    : `<div class="empty" style="grid-column:1/-1">
+    : `<div class="empty ruba-status" style="grid-column:1/-1">
+         <img class="ruba-status__img ruba-status__img--pikir" src="img/ruba/pose/pikir.png" alt="">
          <p class="empty__title">Belum ada buku untuk pilihan ini~</p>
          <p class="empty__text">${
            kol.filter === "favorit" && kol.usia === "semua" && !q
