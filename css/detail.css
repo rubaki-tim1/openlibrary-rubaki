@@ -124,19 +124,3 @@
   .reader__page { order: -1; width: 100%; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .flip__daun { display: none; } }
-
-/* Mode baca Parallax: tiga lapis bergeser beda jarak mengikuti kursor (variabel --px dan --py, -1 sampai 1) */
-.flip__parallax { --px: 0; --py: 0; isolation: isolate; }
-.flip__parallax .plx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.flip__parallax .plx--latar { object-fit: cover; filter: blur(3px) saturate(1.05); opacity: .9;
-  transform: scale(1.12) translate(calc(var(--px) * -6px), calc(var(--py) * -5px)); }
-.flip__parallax .plx--tengah { object-fit: contain;
-  -webkit-mask: radial-gradient(ellipse 62% 66% at 50% 52%, #000 58%, transparent 82%); mask: radial-gradient(ellipse 62% 66% at 50% 52%, #000 58%, transparent 82%);
-  transform: scale(1.04) translate(calc(var(--px) * 10px), calc(var(--py) * 8px)); }
-.flip__parallax .plx--butir { transform: translate(calc(var(--px) * 22px), calc(var(--py) * 18px)); }
-.flip__parallax .plx--butir i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 30%, rgba(255, 246, 214, 0) 70%); animation: plx-melayang 5.5s ease-in-out var(--d) infinite; }
-.flip__parallax .plx__label { position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .85);
-  color: #A44A07; font: 700 .72rem var(--font-head, sans-serif); letter-spacing: .04em; }
-@keyframes plx-melayang { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(-10px); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .flip__parallax .plx { transform: none !important; } .flip__parallax .plx--butir i { animation: none; } }

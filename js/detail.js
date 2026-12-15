@@ -81,38 +81,29 @@ function htmlIsi(item) {
   const teks = typeof hal === "string" ? hal : hal.teks;
   const gambar = typeof hal === "string" ? "" : hal.gambar;
   return { teksSaja: !gambar, html: `
-    ${gambar ? (pakaiParallax() ? htmlParallax(gambar, item.nomor) : `<div class="flip__gambar"><img src="${esc(gambar)}" alt="Ilustrasi halaman ${item.nomor}"></div>`) : ""}
+    ${gambar ? `<div class="flip__gambar"><img src="${esc(gambar)}" alt="Ilustrasi halaman ${item.nomor}"></div>` : ""}
     ${teks ? `<p class="flip__teks">${esc(teks)}</p>` : ""}
     <div class="flip__nomor">${item.nomor}</div>` };
 }
 
-/* ---------- Mode baca Parallax (contoh di buku pilihan) ----------
-   Gambar halaman disusun jadi tiga lapis: latar yang sedikit buram, bagian tengah gambar yang tajam,
-   dan butiran cahaya di depan. Tiap lapis bergeser dengan jarak berbeda saat kursor bergerak
-   (di HP saat perangkat dimiringkan), jadi gambarnya terasa punya kedalaman.
-   Lapisannya dibuat dari gambar yang sama, belum dipotong per tokoh. */
+/* ---------- Mode Parallax (buku pilihan) ----------
+   Tombol "Mode Parallax" di bilah atas membuka js/mode-parallax.js: halaman layar penuh
+   yang digeser, gambar dan teks bergerak dengan laju berbeda. Tombol "Mode biasa" kembali
+   ke buku flip di halaman yang sama. */
 const BUKU_PARALLAX = ["apakah-sudah-asin"];
-const pakaiParallax = () => !!bukuIni && (BUKU_PARALLAX.includes(bukuIni.id) || /apakah sudah asin/i.test(bukuIni.judul || "")) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-function htmlParallax(src, nomor) {
-  const butir = Array.from({ length: 7 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 92 + 4}%;--y:${(i * 53 + 7) % 80 + 8}%;--d:${(i % 4) * 0.9}s;--s:${6 + (i % 3) * 3}px"></i>`).join("");
-  return `<div class="flip__gambar flip__parallax" aria-label="Ilustrasi halaman ${nomor}" role="img">
-      <img class="plx plx--latar" src="${esc(src)}" alt="">
-      <img class="plx plx--tengah" src="${esc(src)}" alt="">
-      <span class="plx plx--butir" aria-hidden="true">${butir}</span>
-      <span class="plx__label" aria-hidden="true">Parallax</span>
-    </div>`;
+const bolehParallax = () => !!bukuIni && !modeLomba && !!window.ModeParallax &&
+  (BUKU_PARALLAX.includes(bukuIni.id) || /apakah sudah asin/i.test(bukuIni.judul || "")) &&
+  bukuIni.halaman.some((h) => h && typeof h === "object" && h.gambar);
+function bukaParallax() {
+  const hal = halamanSekarang();
+  ModeParallax.buka(bukuIni, hal >= totalHalaman() ? 0 : hal, (halBaru) => {
+    state.progres[bukuIni.id] = halBaru;
+    simpan.taruh("progres", state.progres);
+    posisi = posisiDariHalaman(halBaru);
+    gambar();
+    $("#rdMode").focus({ preventScroll: true });
+  });
 }
-(function gerakParallax() {
-  let tx = 0, ty = 0, x = 0, y = 0, jalan = false;
-  const pasang = () => {
-    x += (tx - x) * 0.08; y += (ty - y) * 0.08;
-    document.querySelectorAll(".flip__parallax").forEach((g) => { g.style.setProperty("--px", x.toFixed(3)); g.style.setProperty("--py", y.toFixed(3)); });
-    if (Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001) requestAnimationFrame(pasang); else jalan = false;
-  };
-  const arah = (nx, ny) => { tx = Math.max(-1, Math.min(1, nx)); ty = Math.max(-1, Math.min(1, ny)); if (!jalan) { jalan = true; requestAnimationFrame(pasang); } };
-  addEventListener("pointermove", (e) => { if (!pakaiParallax()) return; arah((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
-  addEventListener("deviceorientation", (e) => { if (!pakaiParallax() || e.gamma == null) return; arah(e.gamma / 25, (e.beta - 40) / 25); }, { passive: true });
-})();
 
 /* ---------- Posisi ---------- */
 const totalHalaman = () => bukuIni.halaman.length;
@@ -315,9 +306,11 @@ async function mulai() {
   const adaTeks = bukuIni.halaman.some((h) => String(typeof h === "string" ? h : (h && h.teks) || "").trim() !== "");
   $(".reader__font").hidden = !adaTeks;
   aturUkuran(ukuranHuruf);
+  $("#rdMode").hidden = !bolehParallax();
   gambar();
 }
 
+$("#rdMode").addEventListener("click", bukaParallax);
 $("#rdPrev").addEventListener("click", () => geser(-1));
 $("#rdNext").addEventListener("click", () => geser(1));
 $("#fontDown").addEventListener("click", () => aturUkuran(ukuranHuruf - 0.1));

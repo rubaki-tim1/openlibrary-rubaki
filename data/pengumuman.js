@@ -24,6 +24,6 @@ var PENGUMUMAN = [
     judul: "Mode baca Parallax",
     tanggal: "2026-12-15",
     ringkas: "Coba gambar cerita yang bergerak berlapis di buku Apakah Sudah Asin?",
-    isi: "Mode baca Parallax sudah bisa dicoba di buku Apakah Sudah Asin? Gambar di tiap halaman tersusun berlapis dan bergeser pelan mengikuti gerak kursor, atau saat HP dimiringkan, seperti melihat panggung boneka.\n\nBuku pilihan lain menyusul."
+    isi: "Mode baca Parallax sudah bisa dicoba di buku Apakah Sudah Asin? Buka bukunya, lalu ketuk tombol Mode Parallax di atas halaman. Halaman tampil layar penuh, dan saat digeser gambar dan tulisannya bergerak dengan laju berbeda, seperti buku cerita animasi. Ketuk Mode biasa untuk kembali ke buku flip.\n\nBuku pilihan lain menyusul."
   }
 ];
