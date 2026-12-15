@@ -435,8 +435,9 @@ $("#pagarKepala").innerHTML = BARIS.map((b, r) => `<div class="pagar__baris paga
   return `<button type="button" class="ava dv-${dv}${turun}${KETUA.has(f) ? " ketua" : ""}" data-foto="${f}" aria-label="${nama}, ${PERAN(f, dv)}" style="order:${k};--tunda:${Math.abs(k - 9) * 45}ms"><img src="img/${f}.png" alt="" loading="lazy"></button>`;
 }).join("") + `</div>`).join("");
 let jedaNama = 0;
-$("#pagarKepala").addEventListener("click", (e) => {
-  const b = e.target.closest(".ava"); if (!b) return;
+/* balon nama di bawah avatar. Dipakai saat avatar diketuk, dan saat kartu divisi diketuk (balon ketuanya).
+   Ketua divisi dan pimpinan: garis tepi balon menyala berputar sekali. */
+function tampilNama(b, suara) {
   const [nama, dv] = ORANG[b.dataset.foto], el = $("#pagarNama");
   $$(".ava.pilih").forEach((x) => x.classList.remove("pilih"));
   b.classList.add("pilih");
@@ -454,10 +455,33 @@ $("#pagarKepala").addEventListener("click", (e) => {
   el.style.top = ($(".pagar__kayu").getBoundingClientRect().top - pagarKotak.top + 14) + "px";
   el.style.setProperty("--ekor", (tengah - x + separuh) + "px");
   if (!sudahTampil) { void el.offsetWidth; el.classList.add("on"); }
-  bunyi("balas", .7);
+  if (KETUA.has(b.dataset.foto)) { el.classList.remove("nyala"); void el.offsetWidth; el.classList.add("nyala"); }
+  if (suara) bunyi("balas", .7);
   clearTimeout(jedaNama);
-  jedaNama = setTimeout(() => { el.classList.remove("on", "geser"); b.classList.remove("pilih"); }, 3500);
-});
+  jedaNama = setTimeout(sembunyiNama, 3500);
+}
+/* langsung hilang, tanpa menunggu jeda */
+function sembunyiNama() {
+  clearTimeout(jedaNama);
+  $("#pagarNama").classList.remove("on", "geser", "nyala");
+  $$(".ava.pilih").forEach((x) => x.classList.remove("pilih"));
+}
+$("#pagarKepala").addEventListener("click", (e) => { const b = e.target.closest(".ava"); if (b) tampilNama(b, true); });
+
+/* kursor mendekat: avatar di dekatnya sedikit terangkat dan condong ke arah kursor (tanpa suara) */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const kepala = $("#pagarKepala");
+  kepala.addEventListener("pointermove", (e) => {
+    if (!bolehGerak()) return;
+    $$(".ava").forEach((a) => {
+      const r = a.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), jarak = Math.abs(dx), batas = r.width * 1.8;
+      const kuat = Math.max(0, 1 - jarak / batas);
+      a.style.setProperty("--condong", (Math.sign(dx) * kuat * 6).toFixed(2) + "deg");
+      a.style.setProperty("--angkat", (-kuat * 8).toFixed(1) + "px");
+    });
+  });
+  kepala.addEventListener("pointerleave", () => $$(".ava").forEach((a) => { a.style.setProperty("--condong", "0deg"); a.style.setProperty("--angkat", "0px"); }));
+}
 $("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-gerak="naik"><button type="button" class="divisi__kartu" data-dv="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[i]}</svg><b>${esc(n)}</b><span>${esc(d)}</span></button></li>`).join("");
 
 /* ketuk kartu divisi: anggota divisi itu berdiri dari balik pagar ("ini aku!"), yang lain meredup.
@@ -466,6 +490,7 @@ const pagarEl = $(".pagar");
 let dvBuka = null;
 function sorotDivisi(dv) {
   dvBuka = dvBuka === dv ? null : dv;
+  sembunyiNama();
   $$(".divisi__kartu").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.dv === dvBuka)));
   pagarEl.classList.toggle("sorot", !!dvBuka);
   let urut = 0;
@@ -477,6 +502,9 @@ function sorotDivisi(dv) {
   $("#divisiInfo").textContent = dvBuka ? `${NAMA_DIVISI[dvBuka]}: ${FOTO.filter((f) => ORANG[f][1] === dvBuka).map((f) => ORANG[f][0]).join(", ")}` : "";
   if (dvBuka) {
     bunyi("balas", .7);
+    /* balon keterangan ketua divisi (atau pimpinan) ikut muncul, setelah anggotanya mulai berdiri */
+    const ketua = $$(".ava").find((a) => KETUA.has(a.dataset.foto) && ORANG[a.dataset.foto][1] === dvBuka);
+    if (ketua) setTimeout(() => { if (dvBuka === ORANG[ketua.dataset.foto][1]) tampilNama(ketua, false); }, 380);
     const r = pagarEl.getBoundingClientRect();
     if (r.top < 70 || r.bottom > innerHeight) pagarEl.scrollIntoView({ behavior: bolehGerak() ? "smooth" : "auto", block: "center" });
   }

@@ -537,3 +537,17 @@ body { overflow-x: clip; }
 .gerak-mati .pagar__nama.ganti b, .gerak-mati .pagar__nama.ganti span { animation: none; }
 /* halaman pembuka tanpa musik */
 body[data-halaman="pembuka"] .musik-btn { display: none; }
+
+/* kursor mendekat: avatar condong dan terangkat sedikit ke arah kursor */
+.ava img { transform: translateY(var(--angkat, 0px)) rotate(var(--condong, 0deg)); transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.3,1.4,.5,1), filter .3s ease; }
+/* balon ketua divisi dan pimpinan: garis tepi menyala berputar sekali saat muncul */
+@property --nama-sudut { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pagar__nama.nyala::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 20px; padding: 3px; pointer-events: none;
+  background: conic-gradient(from var(--nama-sudut), transparent 0 62%, var(--dv, #FFB705) 80%, #fff 88%, var(--dv, #FFB705) 95%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: nama-putar 1.3s cubic-bezier(.45, 0, .3, 1) .15s both;
+}
+@keyframes nama-putar { 0% { --nama-sudut: 0deg; opacity: 1; } 85% { --nama-sudut: 360deg; opacity: 1; } 100% { --nama-sudut: 360deg; opacity: 0; } }
+.gerak-mati .pagar__nama.nyala::after { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .ava img { transition: none; } .pagar__nama.nyala::after { display: none; } }
