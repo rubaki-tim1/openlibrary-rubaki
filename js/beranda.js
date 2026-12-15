@@ -449,6 +449,9 @@ document.addEventListener("DOMContentLoaded", function () {
     var atas = el("div", "pengumuman-kartu__atas");
     var teks = el("div", "pengumuman-kartu__teks");
 
+    /* label jenis: Hari ini (event), Baru (fitur yang sudah ada), Segera (fitur yang sedang disiapkan) */
+    var JENIS = { event: "Hari ini", baru: "Baru", segera: "Segera hadir" };
+    if (p.jenis && JENIS[p.jenis]) { kartu.classList.add("pengumuman-kartu--" + p.jenis); teks.appendChild(el("span", "pengumuman-label pengumuman-label--" + p.jenis, JENIS[p.jenis])); }
     var judul = el("h3", "pengumuman-kartu__judul", p.judul);
     judul.id = idJudul;
     teks.appendChild(judul);
@@ -475,20 +478,25 @@ document.addEventListener("DOMContentLoaded", function () {
     tombol.setAttribute("aria-controls", idIsi);
     tombol.innerHTML = '<svg aria-hidden="true"><use href="#i-info"/></svg>';
 
+    /* isi membuka dan menutup dengan tinggi yang bergeser halus (grid 0fr ke 1fr), seluruh kartu bisa diketuk */
     var isi = el("div", "pengumuman-isi");
     isi.id = idIsi;
-    isi.hidden = true;
     isi.setAttribute("role", "region");
     isi.setAttribute("aria-labelledby", idJudul);
+    var dalam = el("div", "pengumuman-isi__dalam");
     String(p.isi || p.ringkas || "").split(/\n{2,}/).forEach(function (para) {
-      if (para.trim()) isi.appendChild(el("p", "", para.trim()));
+      if (para.trim()) dalam.appendChild(el("p", "", para.trim()));
     });
+    if (p.tautan) { var ke = el("a", "btn btn--primary pengumuman-isi__aksi", p.tombol || "Buka"); ke.href = p.tautan; dalam.appendChild(ke); }
+    isi.appendChild(dalam);
 
-    tombol.addEventListener("click", function () {
+    function alih() {
       var buka = tombol.getAttribute("aria-expanded") !== "true";
       tombol.setAttribute("aria-expanded", String(buka));
-      isi.hidden = !buka;
-    });
+      kartu.classList.toggle("buka", buka);
+    }
+    tombol.addEventListener("click", function (e) { e.stopPropagation(); alih(); });
+    kartu.addEventListener("click", function (e) { if (!e.target.closest("a")) alih(); });
 
     atas.appendChild(teks);
     atas.appendChild(tombol);
@@ -497,8 +505,8 @@ document.addEventListener("DOMContentLoaded", function () {
     wadah.appendChild(kartu);
   });
 
-  /* Event: urut dari yang paling dekat, tiap kartu membuka event.html#id */
-  if (daftarEvent.length === 0) return;
+  /* Daftar event tidak lagi ditampilkan di Pengumuman Beranda; cukup event hari ini dari data/pengumuman.js */
+  if (true) return;
   var BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
   function berikutnya(ev) {

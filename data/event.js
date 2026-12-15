@@ -112,14 +112,5 @@ var EVENT = [
     ringkas: "Hari untuk bercerita dan mendengarkan dongeng bersama.",
     isi: "Diperingati sejak 2015 atas inisiatif komunitas pendongeng dan pegiat literasi. Tanggalnya diambil dari hari lahir Drs. Suyadi (Pak Raden), pendongeng dan pencipta Si Unyil.",
     dasar: "Deklarasi komunitas pendongeng dan pegiat literasi, 2015"
-  },
-  {
-    id: "hari-lahir-rubaki",
-    bulan: 12, hari: 15,
-    kategori: "Perpustakaan",
-    nama: "Hari Lahir RUBAKI",
-    ringkas: "Hari RUBAKI · Ruang Baca Kita pertama kali diperkenalkan.",
-    isi: "Pada 15 Desember 2026 RUBAKI diperkenalkan untuk pertama kalinya di depan dosen dan mahasiswa Ilmu Perpustakaan. Setiap tahun tanggal ini dirayakan sebagai hari lahir ruang baca online untuk anak ini.",
-    dasar: "Peluncuran RUBAKI oleh Tim 1, 15 Desember 2026"
   }
 ];
