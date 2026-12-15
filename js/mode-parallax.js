@@ -4,7 +4,7 @@
    Halaman buku tampil layar penuh. Di layar mendatar halaman digeser ke
    kiri dan kanan, di HP tegak digulir ke bawah. Gambar dan teks bergerak
    dengan laju berbeda (latar buram paling lambat, teks paling cepat),
-   ditambah gerak kecil mengikuti kursor atau kemiringan HP.
+   ditambah gerak mengikuti kursor, atau giroskop saat HP dimiringkan dan digoyang.
    Gambar dan teks asli buku tidak diubah.
    ========================================================= */
 (function () {
@@ -163,7 +163,8 @@
         if (h._l) for (const n in h._l) { const v = (d * h._k[n]).toFixed(1) + "px"; h._l[n].style.translate = tg ? `0 ${v}` : `${v} 0`; }
       }
       if (!h._l) return;
-      const b = h._l.belakang, Rx = 0.012 * b.clientWidth, Ry = 0.012 * b.clientHeight;
+      const kuat = pakaiGiro ? 0.028 : 0.012;
+      const b = h._l.belakang, Rx = kuat * b.clientWidth, Ry = kuat * b.clientHeight;
       geser(h._l.belakang, -(tx * 0.8 + ayun * 0.4) * Rx, -(ty * 0.6 + ayun2 * 0.3) * Ry);
       geser(h._l.tengah, (tx * 0.35 + ayun * 0.2) * Rx, (ty * 0.25 + ayun2 * 0.15) * Ry);
       geser(h._l.depan, (tx * 1.2 + ayun * 0.5) * Rx, (ty * 0.8 + ayun2 * 0.4) * Ry);
@@ -202,11 +203,31 @@
     if (["ArrowLeft", "PageUp"].includes(e.key) || (e.key === "ArrowUp" && !tegak.matches)) { e.preventDefault(); e.stopImmediatePropagation(); ke(sekarang - 1); }
   }
   function kursor(e) { if (e.pointerType !== "mouse") return; px = (e.clientX / innerWidth) * 2 - 1; py = (e.clientY / innerHeight) * 2 - 1; }
-  function miring(e) { if (e.gamma == null) return; px = jepit(e.gamma / 25, -1, 1); py = jepit((e.beta - 40) / 25, -1, 1); }
+  /* giroskop: posisi HP saat mode dibuka jadi titik tengah, lalu ikut pelan kalau HP lama dipegang di sudut lain */
+  let g0 = null, b0 = null, pakaiGiro = false;
+  function miring(e) {
+    if (e.gamma == null || e.beta == null) return;
+    const sudut = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let x = e.gamma, y = e.beta;
+    if (sudut === 90) { x = e.beta; y = -e.gamma; }
+    else if (sudut === -90 || sudut === 270) { x = -e.beta; y = e.gamma; }
+    if (g0 === null) { g0 = x; b0 = y; }
+    g0 += (x - g0) * 0.004; b0 += (y - b0) * 0.004;
+    pakaiGiro = true;
+    px = jepit((x - g0) / 18, -1, 1);
+    py = jepit((y - b0) / 18, -1, 1);
+  }
+  /* iPhone minta izin dulu untuk membaca kemiringan, dan izinnya harus diminta saat tombol diketuk */
+  function mintaIzinGiro() {
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === "function") D.requestPermission().catch(() => {});
+  }
   function ubahUkuran() { clearTimeout(tunda); tunda = setTimeout(() => { tata(); ke(sekarang, true); }, 120); }
 
   function buka(b, mulaiDari, onTutup) {
     if (akar) return;
+    mintaIzinGiro();
+    g0 = null; b0 = null; pakaiGiro = false;
     saatTutup = onTutup || null;
     bangunKerangka();
     if (lewatCss) akar.classList.add("mp-sd");
