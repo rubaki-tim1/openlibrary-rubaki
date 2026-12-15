@@ -339,7 +339,9 @@
       if (h._auto && !tegak.matches) {
         var batas = h.clientHeight * (t.classList.contains('pita') ? 0.42 : 0.86);
         var n = 0;
-        while (t.scrollHeight > batas && ukuran > 12 && n < 30) {
+        // Ukur tinggi isinya saja: kotak teks samping memanjang setinggi layar.
+        var tinggiIsi = function () { var j = 0; Array.prototype.forEach.call(t.children, function (c) { j += c.offsetHeight; }); return j; };
+        while (tinggiIsi() > batas && ukuran > 12 && n < 30) {
           ukuran -= 1; n++;
           t.classList.add('bungkus');
           t.style.fontSize = ukuran + 'px';

@@ -249,3 +249,9 @@ html.plx-buka { overflow: hidden; }
 .plx-layar .auto.berlapis.tutup .depan,.plx-layar .auto.berlapis.muat .depan{--k:.12}
 .plx-layar .auto.berlapis.lapis-besar.tutup .depan,.plx-layar .auto.berlapis.lapis-besar.muat .depan{--k:.03}
 }
+
+/* Laptop/PC: teks samping digeser sedikit ke dalam supaya tidak tertutup panah kiri-kanan. */
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) {
+  .plx-layar .auto .auto-teks.sisi-kiri, .plx-layar .auto.muat .auto-teks.sisi-kiri { left: max(3vw, 84px); }
+  .plx-layar .auto .auto-teks.sisi-kanan, .plx-layar .auto.muat .auto-teks.sisi-kanan { right: max(3vw, 96px); }
+}
