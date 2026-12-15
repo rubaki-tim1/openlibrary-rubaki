@@ -21,7 +21,9 @@
   var BUATAN_TANGAN = { 'apakah-sudah-asin': 'paralaks/apakah-sudah-asin.html' };
   var SUARA = {
     ayam1: 'audio/paralaks/ayam-1.mp3', ayam2: 'audio/paralaks/ayam-2.mp3', kring: 'audio/paralaks/kring.mp3',
-    daun: 'audio/paralaks/daun.mp3', kain: 'audio/paralaks/kain.mp3'
+    daun: 'audio/paralaks/daun.mp3', kain: 'audio/paralaks/kain.mp3',
+    bebek: 'audio/paralaks/bebek.mp3', angsa: 'audio/paralaks/angsa.mp3', tali: 'audio/paralaks/tali.mp3',
+    telur: 'audio/paralaks/telur.mp3', pop: 'audio/paralaks/pop.mp3'
   };
 
   var layar, buku, judulEl, hitung, tombolAsli, memuat;
@@ -164,7 +166,13 @@
       s.classList.add('berlapis');
       if (lp) s.classList.add('lapis-besar');
       var tk = el('img', 'isi utama tokoh'); tk.src = dasar + '-tokoh.webp'; tk.alt = ''; tk.draggable = false;
-      dep.appendChild(tk);
+      // Tokohnya bisa diketuk: melompat kecil dan berbunyi.
+      var tb = el('button', 'spr tokoh-ketuk');
+      tb.type = 'button';
+      tb.dataset.suara = 'pop'; tb.dataset.gerak = 'lompat';
+      tb.setAttribute('aria-label', 'Tokoh di halaman ' + n);
+      tb.appendChild(tk);
+      dep.appendChild(tb);
     }
     panggung.appendChild(bel); panggung.appendChild(ten); panggung.appendChild(dep);
     bingkai.appendChild(panggung);
@@ -206,7 +214,7 @@
   function muatBuatanTangan(b) {
     var alamat = BUATAN_TANGAN[b.id];
     if (!alamat || !window.fetch) return Promise.resolve([]);
-    return fetch(alamat).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+    return fetch(alamat, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
       if (!html) return [];
       var dok = new DOMParser().parseFromString(html, 'text/html');
       return Array.prototype.map.call(dok.querySelectorAll('section.hal'), function (s) { return document.importNode(s, true); });
@@ -225,7 +233,7 @@
     kredit.appendChild(el('p', null, 'Buku asli: ' + asal + '.'));
     var cat = 'Gerak parallax ditambahkan RUBAKI tanpa mengubah gambar dan teks aslinya.';
     if (buatan.length || Object.keys(lapisIni).length) cat = 'Ilustrasi ' + (Object.keys(lapisIni).length ? '' : 'halaman 1 sampai ' + buatan.length + ' ') + 'diperluas dan dipecah jadi lapisan dengan bantuan AI. Isi gambar dan teks aslinya tidak diubah.';
-    if (buatan.length) cat += ' Efek suara dari Pixabay: Dragon Studio, freesound_community, irhouen.';
+    if (buatan.length) cat += ' Efek suara dari Pixabay: Dragon Studio, freesound_community, irhouen. Bunyi bebek, angsa, tali, telur, dan ketukan tokoh dibuat RUBAKI.';
     kredit.appendChild(el('p', null, cat));
     var selesai = el('button', 'plx-pil plx-pil--utama', 'Selesai membaca');
     selesai.type = 'button';
@@ -460,6 +468,13 @@
     var img = btn.querySelector('img');
     if (!img || !img.complete) return true;
     var r = img.getBoundingClientRect();
+    var cocok = getComputedStyle(img).objectFit;
+    if ((cocok === 'cover' || cocok === 'contain') && img.naturalWidth) {
+      var sk = (cocok === 'cover' ? Math.max : Math.min)(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      var lw = img.naturalWidth * sk, lh = img.naturalHeight * sk;
+      r = { left: r.left + (r.width - lw) / 2, top: r.top + (r.height - lh) / 2, width: lw, height: lh };
+      r.right = r.left + lw; r.bottom = r.top + lh;
+    }
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
     var m = petaAlfa(img);
     if (!m) return true;
