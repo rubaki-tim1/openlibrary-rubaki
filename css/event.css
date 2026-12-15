@@ -85,7 +85,6 @@
 .event-card__ajak { margin-top: 14px; align-self: flex-start; }
 
 /* tombol ke Arena Ruba di bawah teks pembuka */
-.event-hero__arena { margin-top: 14px; }
 
 /* ===== Cara ikut event (3 langkah) ===== */
 .ev-cara { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
