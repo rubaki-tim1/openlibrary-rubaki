@@ -124,7 +124,8 @@ function renderBeranda() {
     : bukuSheet === null
       ? `<div class="empty" style="grid-column:1/-1">
            <p class="empty__title">Koleksi belum bisa dimuat</p>
-           <p class="empty__text">Periksa koneksi internet, lalu muat ulang halaman ini.</p>
+           <p class="empty__text">Periksa koneksi internet, lalu coba muat lagi.</p>
+           <button type="button" class="btn btn--primary" id="muatUlangBeranda">Muat ulang</button>
          </div>`
       : pilihFavorit().map(kartuBeranda).join("");
   renderLanjutBaca();
@@ -337,10 +338,18 @@ const carousel = (() => {
 RUBAKI.saatFavoritBerubah = renderBeranda;
 renderBeranda();
 carousel.mulai();
-muatBukuBeranda().then((daftar) => {
-  bukuSheet = daftar;
-  renderBeranda();
-  renderSorotanFavorit();
+function muatBeranda() {
+  muatBukuBeranda().then((daftar) => {
+    bukuSheet = daftar;
+    renderBeranda();
+    renderSorotanFavorit();
+  });
+}
+muatBeranda();
+/* tombol Muat ulang di kotak "Koleksi belum bisa dimuat" */
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#muatUlangBeranda")) return;
+  bukuSheet = undefined; renderBeranda(); muatBeranda();
 });
 
 /* ---------- Ganti mode: pemandangan hero ikut berganti hari ----------

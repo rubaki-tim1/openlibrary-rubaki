@@ -128,6 +128,34 @@ async function muatHalamanSheet() {
   }
 }
 
+/* Data dari Google Sheet: dicoba sampai 3 kali, dan salinan terakhir yang berhasil disimpan di browser.
+   Kalau Sheet gagal dimuat (internet putus sebentar, jaringan kampus memblokir), koleksi tetap tampil dari salinan itu. */
+if (!window.__fetchSheet) {
+  window.__fetchSheet = true;
+  const fetchAsli = window.fetch.bind(window);
+  const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+  window.fetch = async function (url, opsi) {
+    const u = typeof url === "string" ? url : (url && url.url) || "";
+    if (!/docs\.google\.com\/spreadsheets/.test(u)) return fetchAsli(url, opsi);
+    const kunci = "rubaki-sheet:" + u;
+    for (let coba = 0; coba < 3; coba++) {
+      try {
+        const res = await fetchAsli(url, opsi);
+        if (res.ok) {
+          const teks = await res.clone().text();
+          try { localStorage.setItem(kunci, teks); } catch (e) { /* penyimpanan penuh, abaikan */ }
+          return res;
+        }
+      } catch (e) { /* coba lagi */ }
+      await tunggu(600 * (coba + 1));
+    }
+    let cadangan = null;
+    try { cadangan = localStorage.getItem(kunci); } catch (e) { /* mode privat */ }
+    if (cadangan) return new Response(cadangan, { status: 200, headers: { "Content-Type": "text/csv" } });
+    throw new Error("Sheet tidak bisa dimuat");
+  };
+}
+
 /* Seluruh koleksi dari spreadsheet, dimuat sekali lalu disimpan selama tab terbuka.
    Dipakai pencarian di navbar, jadi halaman yang tidak memuat Sheet sendiri (Event, Panduan,
    Tentang, Kontributor) tetap bisa mencari buku asli. */
