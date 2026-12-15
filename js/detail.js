@@ -94,9 +94,23 @@ const BUKU_PARALLAX = ["apakah-sudah-asin"];
 const bolehParallax = () => !!bukuIni && !modeLomba && !!window.ModeParallax &&
   (BUKU_PARALLAX.includes(bukuIni.id) || /apakah sudah asin/i.test(bukuIni.judul || "")) &&
   bukuIni.halaman.some((h) => h && typeof h === "object" && h.gambar);
+/* Buku yang punya halaman berlapis lengkap (tokoh terpisah, benda bisa diketuk, efek suara)
+   dibuka dengan js/paralaks.js. Buku lain tetap memakai js/mode-parallax.js. */
+const BUKU_PARALLAX_PENUH = ["apakah-sudah-asin"];
 function bukaParallax() {
   const hal = halamanSekarang();
-  ModeParallax.buka(bukuIni, hal >= totalHalaman() ? 0 : hal, (halBaru) => {
+  const awal = hal >= totalHalaman() ? 0 : hal;
+  if (window.Paralaks && BUKU_PARALLAX_PENUH.includes(bukuIni.id) && Paralaks.boleh(bukuIni)) {
+    Paralaks.buka(bukuIni, awal, (halBaru, tamat) => {
+      state.progres[bukuIni.id] = halBaru;
+      simpan.taruh("progres", state.progres);
+      posisi = tamat ? posisiTerakhir() : posisiDariHalaman(halBaru);
+      gambar();
+      $("#rdMode").focus({ preventScroll: true });
+    });
+    return;
+  }
+  ModeParallax.buka(bukuIni, awal, (halBaru) => {
     state.progres[bukuIni.id] = halBaru;
     simpan.taruh("progres", state.progres);
     posisi = posisiDariHalaman(halBaru);

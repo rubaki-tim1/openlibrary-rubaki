@@ -1,0 +1,224 @@
+/* =========================================================
+   RUBAKI · css/paralaks.css (mode baca Parallax)
+   Dipakai detail.html bersama js/paralaks.js. Semua aturan di bawah
+   .plx-layar, jadi tidak mengganggu tampilan buku biasa.
+   ========================================================= */
+
+
+/* Layar penuh mode Parallax (elemen <dialog>) */
+html.plx-buka { overflow: hidden; }
+.plx-layar { --bar: 56px; --tinta: #2b2118; --aksen: #f0a23b; --garis: #3b2512;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #17130f; color: #f6eee2; font-family: var(--font-body); overflow: hidden; }
+.plx-layar::backdrop { background: #17130f; }
+.plx-layar button { font: inherit; cursor: pointer; }
+.plx-bar { position: absolute; inset: 0 0 auto 0; height: var(--bar); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px;
+  background: rgba(23,19,15,.88); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255,255,255,.08); }
+.plx-judul { flex: 1; display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.plx-judul strong { font-family: var(--font-head); font-weight: 600; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plx-judul span { font-size: 12.5px; color: #c9bba7; }
+.plx-pil { border: 1px solid rgba(255,255,255,.28); background: transparent; color: #f6eee2; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; white-space: nowrap; }
+.plx-pil[aria-pressed="true"] { background: var(--aksen); border-color: var(--aksen); color: #2b1a05; }
+.plx-pil--utama { background: #f6eee2; color: var(--tinta); border-color: #f6eee2; font-weight: 700; }
+.plx-pil:focus-visible, .plx-nav button:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+.plx-buku { position: absolute; top: var(--bar); left: 0; right: 0; bottom: 0; outline: none; }
+.plx-nav { position: absolute; z-index: 20; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+.plx-nav button { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,248,236,.92); color: var(--tinta); font-size: 26px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.plx-nav button:disabled { opacity: .35; cursor: default; }
+.plx-memuat { position: absolute; inset: var(--bar) 0 0 0; display: grid; place-items: center; color: #c9bba7; font-size: 15px; }
+.plx-layar .kredit { gap: 14px; flex-direction: column; justify-content: center; align-items: flex-start; }
+.plx-layar .kredit p { margin: 0; }
+.plx-layar .kredit .plx-pil { margin-top: 6px; font-size: 14px; }
+@media (orientation: landscape) { .plx-buku { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; } .plx-buku::-webkit-scrollbar { display: none; } }
+@media (orientation: portrait) { .plx-buku { overflow-y: auto; overflow-x: hidden; scroll-snap-type: y proximity; padding-bottom: 84px; } .plx-layar .kredit { display: flex; } }
+@media (max-width: 520px) { .plx-bar { gap: 8px; padding: 0 8px 0 12px; } .plx-pil { padding: 6px 10px; font-size: 12.5px; } }
+
+/* ---------- Isi halaman parallax ---------- */
+.plx-layar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.plx-layar .hal{position:relative}
+.plx-layar .bingkai{position:relative;overflow:hidden;background:#2a221b}
+.plx-layar .panggung{position:absolute;left:0;top:0;width:100%;height:100%}
+.plx-layar .lap{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform,translate}
+.plx-layar .belakang{--k:-.45;scale:1.08}
+.plx-layar .tengah{--k:-.06}
+.plx-layar .depan{--k:.32;scale:1.06}
+.plx-layar .teks{--k:.5}
+.plx-layar .lap .isi{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.plx-layar img{user-select:none;-webkit-user-drag:none}
+.plx-layar .tengah,.plx-layar .depan,.plx-layar .belakang .isi,.plx-layar img.spr{pointer-events:none}
+.plx-layar button.spr{pointer-events:auto}
+.plx-layar .spr{position:absolute;display:block;margin:0;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent}
+.plx-layar .spr img{display:block;width:100%;height:auto}
+.plx-layar button.spr:focus-visible{outline:3px solid var(--aksen);outline-offset:3px;border-radius:8px}
+.plx-layar .ayam-hitam{left:34.816%;top:59.216%;width:4.007%}
+.plx-layar .ayam-putih{left:37.5%;top:68.497%;width:2.831%}
+.plx-layar .arin{left:41.25%;top:57.516%;width:3.566%}
+.plx-layar .emak{left:60.551%;top:38.758%;width:5.699%}
+.plx-layar .sepeda{left:43.566%;top:60.588%;width:13.676%}
+.plx-layar .pohon{left:0;top:0;width:57.353%}
+.plx-layar .jemuran{left:32.941%;top:21.307%;width:22.353%}
+.plx-layar .tali{left:56.471%;top:49.412%;width:8.493%}
+.plx-layar .tiang{left:37.868%;top:28.105%;width:6.434%}
+.plx-layar .p2-sepeda{left:34.228%;top:33.399%;width:17.721%}
+.plx-layar .p2-danu{left:39.706%;top:36.667%;width:28.787%}
+.plx-layar .p2-bebek{left:27.279%;top:75.294%;width:12.647%}
+.plx-layar .p2-pagar{left:0;top:47.712%;width:23.603%}
+.plx-layar .p2-sepeda img{transform-origin:50% 100%;animation:px-goyang 3.6s ease-in-out infinite alternate}
+.plx-layar .p2-danu{transform-origin:50% 100%;animation:px-napas 3.4s ease-in-out infinite alternate}
+.plx-layar .p3-arin{left:46.875%;top:47.516%;width:14.926%}
+.plx-layar .p3-angsa{left:29.118%;top:63.660%;width:12.978%}
+.plx-layar .p3-sarang-kiri{left:36.029%;top:84.771%;width:12.831%}
+.plx-layar .p3-sarang-kanan{left:50.551%;top:85.882%;width:18.456%}
+.plx-layar .p3-arin{transform-origin:50% 100%;animation:px-goyang 3s ease-in-out infinite alternate}
+.plx-layar .p3-angsa img{transform-origin:30% 95%;animation:px-patuk2 4.4s ease-in-out .6s infinite}
+.plx-layar .p2-bebek img{transform-origin:60% 100%;animation:px-patuk2 3.8s ease-in-out .4s infinite}
+.plx-layar .ayam-hitam img{transform-origin:35% 95%;animation:px-patuk 4.2s ease-in-out infinite}
+.plx-layar .ayam-putih img{transform-origin:70% 95%;animation:px-patuk2 3.4s ease-in-out .8s infinite}
+.plx-layar .arin{transform-origin:50% 100%;animation:px-goyang 3.2s ease-in-out infinite alternate}
+.plx-layar .emak{transform-origin:50% 100%;animation:px-napas 4s ease-in-out infinite alternate}
+.plx-layar .pohon img{transform-origin:28% 100%;animation:px-angin-pohon 5.5s ease-in-out infinite alternate}
+.plx-layar .jemuran img{transform-origin:50% 0;animation:px-angin-kain 2.6s ease-in-out infinite alternate}
+.plx-layar .tali img{transform-origin:30% 12%;animation:px-angin-tali 3.1s ease-in-out infinite alternate}
+@keyframes px-patuk{0%,62%,100%{transform:rotate(0)}70%{transform:rotate(16deg)}76%{transform:rotate(2deg)}82%{transform:rotate(14deg)}88%{transform:rotate(0)}}
+@keyframes px-patuk2{0%,55%,100%{transform:rotate(0)}64%{transform:rotate(-10deg)}72%{transform:rotate(0)}80%{transform:rotate(-9deg)}88%{transform:rotate(0)}}
+@keyframes px-goyang{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-2.5%) rotate(1.2deg)}}
+@keyframes px-napas{from{transform:scaleY(1)}to{transform:scaleY(1.018)}}
+@keyframes px-angin-pohon{from{transform:skewX(-.5deg)}to{transform:skewX(.7deg)}}
+@keyframes px-angin-kain{from{transform:skewX(-1.2deg) scaleY(1)}to{transform:skewX(1.4deg) scaleY(.995)}}
+@keyframes px-angin-tali{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.plx-layar .ketuk.loncat{animation:px-loncat .55s cubic-bezier(.3,.7,.4,1)}
+.plx-layar .ketuk.getar{transform-origin:50% 100%;animation:px-getar .45s linear}
+.plx-layar .ketuk.kresek{transform-origin:28% 100%;animation:px-kresek .8s ease-out}
+.plx-layar .ketuk.kibas{transform-origin:50% 0;animation:px-kibas .75s ease-out}
+.plx-layar .ketuk.ayun{transform-origin:30% 12%;animation:px-ayun 1.6s ease-out}
+@keyframes px-loncat{0%{transform:translateY(0)}35%{transform:translateY(-38%) rotate(-6deg)}70%{transform:translateY(0)}85%{transform:translateY(-8%)}100%{transform:none}}
+@keyframes px-getar{0%,100%{transform:rotate(0)}20%{transform:rotate(-1.6deg)}40%{transform:rotate(1.4deg)}60%{transform:rotate(-1deg)}80%{transform:rotate(.6deg)}}
+@keyframes px-kresek{0%,100%{transform:skewX(0)}15%{transform:skewX(-2.6deg)}35%{transform:skewX(2.2deg)}55%{transform:skewX(-1.4deg)}75%{transform:skewX(.8deg)}}
+@keyframes px-kibas{0%,100%{transform:skewX(0)}15%{transform:skewX(-4.5deg)}35%{transform:skewX(3.6deg)}55%{transform:skewX(-2.2deg)}75%{transform:skewX(1deg)}}
+@keyframes px-ayun{0%,100%{transform:rotate(0)}12%{transform:rotate(22deg)}30%{transform:rotate(-16deg)}48%{transform:rotate(10deg)}66%{transform:rotate(-6deg)}84%{transform:rotate(3deg)}}
+.plx-layar .teks{z-index:5;color:#fffaf0;font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.38;letter-spacing:.01em;-webkit-text-stroke:.16em var(--garis);paint-order:stroke fill;text-shadow:0 2px 0 var(--garis),0 0 10px rgba(30,18,8,.55),0 4px 18px rgba(20,12,4,.45);will-change:transform,opacity;pointer-events:none}
+.plx-layar .teks p{margin:0}
+.plx-layar .teks p+p{margin-top:10px}
+.plx-layar .baris{display:table;white-space:nowrap}
+.plx-layar .teks .catat{font-family:Nunito,sans-serif;font-weight:500;font-size:12.5px;color:#e9dcc8;-webkit-text-stroke:0;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.plx-layar .aslinya{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(15,12,9,.94)}
+.plx-layar .aslinya img{max-width:100%;max-height:100%;object-fit:contain}
+.plx-layar.lihat-asli .aslinya{display:flex}
+.plx-layar.lihat-asli .teks{visibility:hidden}
+.plx-layar .kredit{font-size:12px;line-height:1.5;color:#a8998a}
+@media (orientation:landscape){
+.plx-layar .hal{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.plx-layar .bingkai{position:absolute;inset:0}
+.plx-layar .teks{position:absolute;font-size:clamp(20px,2.4vw,34px)}
+.plx-layar .kiri-bawah{left:3.5vw;bottom:5vh}
+.plx-layar .atas-kiri{left:21vw;top:8vh}
+.plx-layar .atas-tengah{left:33vw;top:21vh}
+.plx-layar .kredit{flex:0 0 min(42vw,420px);display:flex;align-items:center;padding:0 32px;scroll-snap-align:end}
+}
+@media (orientation:portrait){
+.plx-layar .hal{padding:0 0 30px;scroll-snap-align:start}
+.plx-layar .bingkai{width:100%;height:min(132vw,62vh)}
+.plx-layar .teks{position:relative;margin:16px 18px 0;font-size:clamp(20px,5.4vw,26px)}
+.plx-layar .kredit{padding:8px 18px 24px}
+}
+.plx-layar .teks{will-change:transform,translate,opacity}
+@keyframes px-plx-x{from{translate:calc(var(--W) * var(--k)) 0}to{translate:calc(var(--W) * var(--k) * -1) 0}}
+@keyframes px-plx-y{from{translate:0 calc(var(--H) * var(--k))}to{translate:0 calc(var(--h) * var(--k) * -1)}}
+@keyframes px-pudar{0%,16%{opacity:0}47.5%,52.5%{opacity:1}84%,100%{opacity:0}}
+@media (orientation:landscape){
+.sd .plx-layar .hal{view-timeline:--hal x}
+.sd .plx-layar .lap{animation:px-plx-x linear both;animation-timeline:--hal}
+.sd .plx-layar .teks{animation:px-plx-x linear both,px-pudar linear both;animation-timeline:--hal,--hal}
+}
+@media (orientation:portrait){
+.plx-layar .belakang{--k:-.3}
+.plx-layar .tengah{--k:-.03}
+.plx-layar .depan{--k:.18}
+.plx-layar .teks{--k:.12}
+.sd .plx-layar .hal{view-timeline:--hal y}
+.sd .plx-layar .lap,.sd .plx-layar .teks{animation:px-plx-y linear both;animation-timeline:--hal}
+}
+@media (prefers-reduced-motion:reduce){
+.plx-layar .belakang{--k:-.12}
+.plx-layar .tengah{--k:-.02}
+.plx-layar .depan{--k:.08}
+.plx-layar .teks{--k:.1}
+.plx-layar .spr,.plx-layar .spr img{animation:none}
+}
+.plx-layar button.spr{touch-action:manipulation}
+.plx-layar .rak-kepala h1{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 10px;color:var(--aksen)}
+.plx-layar .rak-kepala p{margin:0 0 24px;max-width:62ch;color:#d9cbb6;font-size:16px;line-height:1.55}
+.plx-layar .auto .kabur{object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.15);transform:scale(1.15)}
+.plx-layar .auto .utama{object-fit:cover}
+.plx-layar .auto.tutup .belakang{opacity:0}
+.plx-layar .auto.tutup .tengah{--k:-.32;scale:1.1}
+.plx-layar .auto.muat .belakang{--k:-.5;scale:1.1}
+.plx-layar .auto.muat .tengah{--k:-.1;scale:1}
+.plx-layar .auto.muat .utama{object-fit:contain;filter:drop-shadow(0 16px 36px rgba(0,0,0,.5))}
+.plx-layar .auto .depan{--k:.2;scale:1}
+.plx-layar .auto.aktif .utama{animation:px-dekat 16s ease-out both}
+/* Halaman berlapis: latar tanpa tokoh di tengah, tokoh hasil potongan di depan. */
+.plx-layar .auto.berlapis.tutup .depan{scale:1.1;--k:-.02}
+.plx-layar .auto.berlapis.muat .depan{scale:1;--k:.16}
+.plx-layar .auto.berlapis.lapis-besar.tutup .depan{--k:-.18}
+.plx-layar .auto.berlapis.lapis-besar.muat .depan{--k:.02}
+.plx-layar .auto.berlapis .tokoh{filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.plx-layar .auto.berlapis.muat .tokoh{filter:drop-shadow(0 16px 30px rgba(0,0,0,.45))}
+@keyframes px-dekat{from{transform:scale(1)}to{transform:scale(1.05)}}
+.plx-layar .kabut{position:absolute;pointer-events:none}
+.plx-layar .kabut.atas{left:0;right:0;top:0;height:55%;background:linear-gradient(rgba(20,13,6,.55),rgba(20,13,6,0))}
+.plx-layar .kabut.kiri{left:0;top:0;bottom:0;width:60%;background:linear-gradient(90deg,rgba(20,13,6,.6),rgba(20,13,6,.25) 55%,rgba(20,13,6,0))}
+.plx-layar .kabut.kanan{right:0;top:0;bottom:0;width:60%;background:linear-gradient(270deg,rgba(20,13,6,.6),rgba(20,13,6,.25) 55%,rgba(20,13,6,0))}
+.plx-layar .bungkus .baris{display:block;white-space:normal}
+.plx-layar .bungkus .baris+.baris{margin-top:.25em}
+.plx-layar .polos-isi{max-width:68ch;margin:0 auto;padding:24px}
+.plx-layar .polos-teks{font-family:Nunito,sans-serif;font-weight:500;-webkit-text-stroke:0;text-shadow:none;color:#efe4d3;font-size:16px;line-height:1.6}
+.plx-layar .polos-teks p{margin:0 0 .8em}
+.plx-layar .catatan{font-size:13.5px;color:#c3a776;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin:12px 0 0}
+@media (orientation:landscape){
+.plx-layar .auto.muat.teks-kanan .utama{left:4vw;top:6%;width:50vw;height:88%}
+.plx-layar .auto.muat.teks-kiri .utama{left:auto;right:4vw;top:6%;width:50vw;height:88%}
+.plx-layar .auto.muat.tanpa-teks .utama{left:6vw;top:5%;width:calc(100% - 12vw);height:90%}
+.plx-layar .auto-teks{position:absolute;font-size:clamp(20px,2.3vw,32px)}
+.plx-layar .auto-teks.sisi-kiri,.plx-layar .auto-teks.sisi-kanan{top:0;bottom:0;width:38vw;display:flex;flex-direction:column;justify-content:center}
+.plx-layar .auto-teks.sisi-kiri{left:4vw}
+.plx-layar .auto-teks.sisi-kanan{right:4vw}
+.plx-layar .auto.muat .auto-teks.sisi-kiri{left:3vw;width:39vw}
+.plx-layar .auto.muat .auto-teks.sisi-kanan{right:3vw;width:39vw}
+.plx-layar .auto-teks.pita{top:7vh;width:52vw}
+.plx-layar .auto-teks.atas-kiri{left:4vw}
+.plx-layar .auto-teks.atas-kanan{right:4vw;text-align:right}
+.plx-layar .auto-teks.atas-kanan .baris{margin-left:auto}
+.plx-layar .hal.polos{display:flex;align-items:center;overflow-y:auto}
+}
+@media (orientation:portrait){
+.plx-layar .auto .bingkai{height:min(calc(100vw / var(--rasio)),62vh)}
+.plx-layar .auto.tutup .utama{object-fit:contain}
+.plx-layar .auto.tutup .belakang{opacity:1}
+.plx-layar .auto.tutup .tengah{scale:1.02}
+.plx-layar .auto .kabut{display:none}
+.plx-layar .auto-teks{position:relative;margin:16px 18px 0;font-size:clamp(19px,5vw,24px)}
+.plx-layar .auto-teks.atas-kanan{text-align:left}
+.plx-layar .hal.polos{padding:20px 0}
+}
+@media (prefers-reduced-motion:reduce){
+.plx-layar .auto.aktif .utama{animation:none}
+.plx-layar .auto.tutup .tengah{--k:-.1}
+.plx-layar .auto.muat .belakang{--k:-.12}
+.plx-layar .auto.muat .tengah{--k:-.03}
+.plx-layar .auto .depan{--k:.06}
+}
+@media (orientation:portrait){
+.plx-layar .auto.tutup .tengah,.plx-layar .auto.muat .tengah{--k:-.06}
+.plx-layar .auto.tutup .belakang,.plx-layar .auto.muat .belakang{--k:-.22}
+.plx-layar .auto .depan{--k:.1}
+}
+
+@media (orientation:portrait){
+.plx-layar .auto.berlapis.tutup .depan{scale:1.02}
+.plx-layar .auto.berlapis.tutup .depan,.plx-layar .auto.berlapis.muat .depan{--k:.12}
+.plx-layar .auto.berlapis.lapis-besar.tutup .depan,.plx-layar .auto.berlapis.lapis-besar.muat .depan{--k:.03}
+}
+@media (prefers-reduced-motion:reduce){
+.plx-layar .auto.berlapis.tutup .depan{--k:-.1}.plx-layar .auto.berlapis.muat .depan{--k:-.03}
+}
