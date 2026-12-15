@@ -219,7 +219,7 @@
 @media (max-width: 599px) { .arena-pilih .arena-pilih__adg { height: 90px; } }
 
 .adg__ruba--tanpaekor { position: absolute; left: 14%; bottom: 0; height: 80cqh; }
-.adg__ekor { position: absolute; right: 12%; bottom: 6cqh; height: 52cqh; width: auto; object-fit: contain; }
+.adg__ekor { position: absolute; right: 16%; bottom: 8cqh; height: 46cqh; width: auto; object-fit: contain; }
 .adg__tanya--ekor { right: 19%; top: 2cqh; font-size: 30cqh; color: #2F63A8; }
 @media (prefers-reduced-motion: no-preference) { .adg__tanya--ekor { animation: adg-angguk 2.4s ease-in-out infinite; } }
 @keyframes adg-angguk { 50% { transform: translateY(-1.5cqh) rotate(6deg); } }
@@ -234,3 +234,6 @@
 .arena-buka__aksi .btn { width: auto; flex: none; padding: 0 18px; }
 @media (max-width: 599px) { .arena-buka__item { flex-wrap: wrap; } .arena-buka__aksi { width: 100%; } .arena-buka__aksi .btn { flex: 1; } }
 .arena-buka__item > .arena-buka__aksi { flex: none; flex-direction: row; align-items: center; }
+
+/* ikon vektor pengganti emoji di gambar kartu: ukurannya mengikuti font-size seperti emoji */
+.ikon-arena { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; }

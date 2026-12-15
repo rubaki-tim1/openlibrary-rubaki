@@ -27,9 +27,9 @@
   let papan = null;
   const jejak = { mulai: 0, salah: 0 };
   /* ---------- Efek suara permainan ----------
-     klik  : bunyi "tik" pendek tiap tombol di papan diketuk (dibuat Web Audio, tanpa file)
-     benar : salah satu audio/sfx/bintang-1..3.mp3
-     salah : dua nada turun yang lembut (Web Audio)
+     klik  : ketukan marimba kayu audio/sfx/ketuk-1..3.mp3
+     benar : audio/sfx/benar.mp3 (tiga nada naik) atau bintang-1..3.mp3
+     salah : audio/sfx/salah.mp3 (dua nada marimba turun yang lembut)
      selesai: audio/sfx/hore.mp3
      Bisa dimatikan dengan tombol Suara di halaman permainan, tersimpan di localStorage "rubaki:sfx". */
   const sfx = (() => {
@@ -48,9 +48,10 @@
     return {
       nyala,
       atur(v) { try { localStorage.setItem("rubaki:sfx", v ? "nyala" : "mati"); } catch { /* kosong */ } },
-      klik() { if (nyala()) nada(880, 0, 0.06, "triangle", 0.12); },
-      benar() { if (nyala()) file(`audio/sfx/bintang-${1 + Math.floor(Math.random() * 3)}.mp3`, 0.55); },
-      salah() { if (nyala()) { nada(330, 0, 0.14, "sine", 0.2); nada(220, 0.12, 0.2, "sine", 0.2); } },
+      /* ketukan marimba kayu (tiga nada bergantian), bukan bip; dibuat dari sintesis suara, file di audio/sfx/ */
+      klik() { if (nyala()) file(`audio/sfx/ketuk-${1 + Math.floor(Math.random() * 3)}.mp3`, 0.35); },
+      benar() { if (nyala()) file(Math.random() < .5 ? "audio/sfx/benar.mp3" : `audio/sfx/bintang-${1 + Math.floor(Math.random() * 3)}.mp3`, 0.55); },
+      salah() { if (nyala()) file("audio/sfx/salah.mp3", 0.5); },
       selesai() { if (nyala()) file("audio/sfx/hore.mp3", 0.7); }
     };
   })();

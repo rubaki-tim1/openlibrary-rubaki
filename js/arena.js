@@ -35,7 +35,8 @@
   /* Thumbnail adegan: potongan isi permainan (huruf, buku jatuh, rak, labirin, dan seterusnya)
      dengan gambar Ruba dari aset Gemini. Ukurannya ikut wadah (container query), jadi bisa kecil di daftar pilih. */
   const R_IMG = (baju, kelas, siluet) => { const i = el("img", "adg__ruba " + (kelas || "")); i.src = `img/ruba/badan/${baju}-depan.png`; i.alt = ""; if (siluet) i.classList.add("adg__siluet"); return i; };
-  const potong = (kelas, isi, gaya) => { const e = el("span", kelas, isi); if (gaya) Object.entries(gaya).forEach(([k, v]) => e.style.setProperty(k, v)); return e; };
+  /* isi berupa emoji diganti ikon vektor buatan sendiri (js/ikon-arena.js) */
+  const potong = (kelas, isi, gaya) => { const ik = window.IKON_ARENA && window.IKON_ARENA[isi]; const e = el("span", kelas, ik ? "" : isi); if (ik) e.innerHTML = ik; if (gaya) Object.entries(gaya).forEach(([k, v]) => e.style.setProperty(k, v)); return e; };
   const ADEGAN = {
     eja: (a) => { const b = el("div", "adg__baris"); ["K", "U", "B", "U"].forEach((h, i) => b.append(potong("adg__huruf", h, { "--r": (i % 2 ? 6 : -6) + "deg" }))); a.append(R_IMG("anak-sekolah", "adg__ruba--kiri"), b); },
     hari: (a) => { const b = el("div", "adg__baris"); [["🌅", 2], ["🏫", 3], ["🌙", 1]].forEach(([e, n]) => { const k = potong("adg__kartu", e); k.append(potong("adg__no", String(n))); b.append(k); }); a.append(b); },
