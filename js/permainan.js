@@ -73,8 +73,15 @@
       if (!img) return;
       img.classList.remove("senang", "sedih"); void img.offsetWidth;
       if (rasa) img.classList.add(rasa);
+      /* pose dari Gemini sebentar: senang jadi pose menang, salah jadi pose berpikir, lalu kembali ke bajunya */
+      if (rasa === "senang" || rasa === "sedih") {
+        if (!ruba.asal) ruba.asal = img.src;
+        img.src = `img/ruba/pose/${rasa === "senang" ? (Math.random() < .5 ? "menang" : "lompat") : "pikir"}.png`;
+        clearTimeout(ruba.jeda);
+        ruba.jeda = setTimeout(() => { if (ruba.asal) { img.src = ruba.asal; ruba.asal = null; } }, 1400);
+      }
     },
-    baju(opsi) { R.gambar({ outfit: "polos", warna: "oranye", tampak: "depan", ...opsi }).then((s) => { if (K.ruba) K.ruba.src = s; }).catch(() => {}); }
+    baju(opsi) { R.gambar({ outfit: "polos", warna: "oranye", tampak: "depan", ...opsi }).then((s) => { if (K.ruba) { K.ruba.src = s; ruba.asal = null; } }).catch(() => {}); }
   };
   const PUJI = ["Hebat!", "Pintar!", "Keren sekali!", "Tepat!", "Wah, kamu jago!"];
   const SEMANGAT = ["Hampir! Coba lagi, ya.", "Eits, belum tepat.", "Ayo, kamu pasti bisa!"];

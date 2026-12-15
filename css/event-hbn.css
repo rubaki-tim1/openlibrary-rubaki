@@ -9,7 +9,9 @@
 .hbn-band h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: .3rem 0; }
 .hbn-kembali { display: inline-flex; align-items: center; gap: .4rem; color: #fff; font-weight: 700; text-decoration: none; }
 .hbn-kembali svg { width: 1.1em; height: 1.1em; }
-.hbn-status { display: inline-block; margin: .8rem 0 0; padding: .2rem .8rem; border-radius: 999px; background: #FFB705; color: #3B2A1A; font-weight: 800; font-size: .85rem; }
+/* label status di barisnya sendiri, di bawah tautan Semua event, rata kiri dengan judul */
+.hbn-status { display: table; margin: 14px 0 8px; padding: 5px 12px; border-radius: 999px; background: #FFB705; color: #3B2A1A; font: 700 .8rem/1.2 var(--font-head); letter-spacing: .02em; }
+.hbn-status[data-status="jalan"] { background: #22A45D; color: #fff; }
 .hbn-status[data-status="selesai"] { background: #E9E3D6; }
 .hbn-tanggal { font-weight: 700; margin: 0 0 .5rem; }
 .hbn-fakta { max-width: 52ch; margin: 0; opacity: .95; }

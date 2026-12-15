@@ -6,7 +6,12 @@
 .game__bintang { margin: 0; font-size: 1.7rem; letter-spacing: .1em; color: #E6A817; }
 
 .game__ruba { display: flex; align-items: center; gap: 14px; margin: 16px 0; }
-.game__ruba-img { width: 84px; height: auto; flex: none; }
+.game__ruba-img { width: 84px; height: 112px; object-fit: contain; object-position: 50% 100%; flex: none; transform-origin: 50% 100%; }
+/* Ruba tidak diam kaku: bernapas dan bergoyang pelan selama main */
+@media (prefers-reduced-motion: no-preference) {
+  .game__ruba-img:not(.senang):not(.sedih) { animation: g-napas 2.8s ease-in-out infinite; }
+}
+@keyframes g-napas { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 30% { transform: scale(1.02, .98) rotate(-1.5deg); } 65% { transform: scale(.99, 1.02) rotate(1.5deg); } }
 .game__ucap {
   position: relative; margin: 0; flex: 1; max-width: 560px; background: var(--paper);
   border: 2px solid var(--sand-line); border-radius: 18px; padding: 12px 16px;
@@ -133,7 +138,7 @@
   .dandan__ruba { max-width: 180px; }
 }
 @media (max-width: 599px) {
-  .game__ruba-img { width: 64px; }
+  .game__ruba-img { width: 64px; height: 86px; }
   .game__ucap { font-size: 1rem; }
   .eja__slot { width: 40px; height: 48px; font-size: 1.5rem; }
   .eja__h { width: 50px; height: 50px; font-size: 1.5rem; }
