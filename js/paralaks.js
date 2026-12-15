@@ -26,7 +26,7 @@
     telur: 'audio/paralaks/telur.mp3', pop: 'audio/paralaks/pop.mp3'
   };
 
-  var layar, buku, judulEl, hitung, tombolAsli, memuat;
+  var layar, buku, judulEl, hitung, tombolAsli, memuat, panahKiri, panahKanan;
   var bukuIni = null, saatTutup = null, giliran = 0;
   // Halaman yang tokohnya sudah dipisah dari latar (berkas di paralaks/lapis/).
   var INDEKS_LAPIS = null, lapisIni = {};
@@ -78,8 +78,18 @@
     buku.tabIndex = 0;
     buku.setAttribute('aria-label', 'Halaman buku');
     memuat = el('div', 'plx-memuat', 'Memuat gambar…');
-    // Tombol panah tidak ditampilkan: halaman cukup digulir ke atas dan ke bawah.
+    // HP: halaman digeser atas-bawah. Laptop/PC: ada juga panah transparan di kiri dan kanan.
+    panahKiri = el('button', 'plx-panah kiri');
+    panahKanan = el('button', 'plx-panah kanan');
+    [[panahKiri, 'Halaman sebelumnya', 'M15 5l-7 7 7 7'], [panahKanan, 'Halaman berikutnya', 'M9 5l7 7-7 7']].forEach(function (p) {
+      p[0].type = 'button';
+      p[0].setAttribute('aria-label', p[1]);
+      p[0].innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p[2] + '"/></svg>';
+    });
+    panahKiri.addEventListener('click', function () { ke(sekarang - 1); });
+    panahKanan.addEventListener('click', function () { ke(sekarang + 1); });
     layar.appendChild(bar); layar.appendChild(buku); layar.appendChild(memuat);
+    layar.appendChild(panahKiri); layar.appendChild(panahKanan);
     document.body.appendChild(layar);
 
     tombolBiasa.addEventListener('click', function () { tutup(false); });
@@ -402,6 +412,7 @@
     sekarang = i;
     hals.forEach(function (h, j) { h.classList.toggle('aktif', j === i); });
     hitung.textContent = 'Halaman ' + (i + 1) + ' dari ' + hals.length;
+    panahKiri.disabled = i <= 0;
   }
 
   function ke(i) {
