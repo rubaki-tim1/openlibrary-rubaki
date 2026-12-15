@@ -198,7 +198,7 @@ body { overflow-x: clip; }
 .tim__angka b { font: 700 clamp(2.8rem, 6vw, 3.8rem)/1 var(--font-head); color: #BF5C0A; }
 [data-tema="gelap"] .tim__angka b { color: #F7A04B; }
 .tim__angka span { font-weight: 700; color: var(--ink-soft); }
-.pagar { position: relative; max-width: 1000px; margin: 22px auto 0; padding-bottom: 6px; }
+.pagar { position: relative; max-width: 1000px; margin: 22px auto 0; padding-bottom: 6px; transition: padding-bottom .35s ease; }
 .pagar__kepala { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-end; padding: 0 2%; }
 .pagar__baris { display: contents; }   /* laptop: tiga baris tampil sebagai satu deretan */
 .ava { width: calc(100% / 13); max-width: 88px; margin: 0 -1.4%; padding: 0; border: 0; background: none; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
@@ -551,3 +551,11 @@ body[data-halaman="pembuka"] .musik-btn { display: none; }
 @keyframes nama-putar { 0% { --nama-sudut: 0deg; opacity: 1; } 85% { --nama-sudut: 360deg; opacity: 1; } 100% { --nama-sudut: 360deg; opacity: 0; } }
 .gerak-mati .pagar__nama.nyala::after { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .ava img { transition: none; } .pagar__nama.nyala::after { display: none; } }
+
+/* balon semua anggota divisi: lebih kecil, ketua sedikit ditebalkan */
+.pagar__nama--grup { padding: 6px 12px; }
+.pagar__nama--grup b { font-size: .95rem; }
+.pagar__nama--grup span { font-size: .76rem; }
+.pagar__nama--grup.ketua span { font-weight: 800; color: var(--ink); }
+.pagar__nama--grup.ketua { box-shadow: 0 6px 14px rgba(59,42,26,.2); }
+.pagar__nama--grup:not(.on) { transition-delay: 0s !important; }

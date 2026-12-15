@@ -455,7 +455,6 @@ function tampilNama(b, suara) {
   el.style.top = ($(".pagar__kayu").getBoundingClientRect().top - pagarKotak.top + 14) + "px";
   el.style.setProperty("--ekor", (tengah - x + separuh) + "px");
   if (!sudahTampil) { void el.offsetWidth; el.classList.add("on"); }
-  if (KETUA.has(b.dataset.foto)) { el.classList.remove("nyala"); void el.offsetWidth; el.classList.add("nyala"); }
   if (suara) bunyi("balas", .7);
   clearTimeout(jedaNama);
   jedaNama = setTimeout(sembunyiNama, 3500);
@@ -466,7 +465,7 @@ function sembunyiNama() {
   $("#pagarNama").classList.remove("on", "geser", "nyala");
   $$(".ava.pilih").forEach((x) => x.classList.remove("pilih"));
 }
-$("#pagarKepala").addEventListener("click", (e) => { const b = e.target.closest(".ava"); if (b) tampilNama(b, true); });
+$("#pagarKepala").addEventListener("click", (e) => { const b = e.target.closest(".ava"); if (b) { hapusBalonDivisi(); tampilNama(b, true); } });
 
 /* kursor mendekat: avatar di dekatnya sedikit terangkat dan condong ke arah kursor (tanpa suara) */
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -488,9 +487,43 @@ $("#divisi").innerHTML = DIVISI.map(([n, i, d]) => `<li class="dv-${i}" data-ger
    Avatarnya tetap bisa diketuk untuk melihat nama. Ketuk kartu yang sama lagi untuk duduk kembali. */
 const pagarEl = $(".pagar");
 let dvBuka = null;
+/* Balon nama untuk semua anggota satu divisi sekaligus: ketua tertulis "Ketua Divisi …" (pimpinan "Pimpinan Project"),
+   lainnya "Anggota Divisi …". Balon yang bertabrakan turun ke baris berikutnya supaya tidak saling menutupi. */
+function hapusBalonDivisi() {
+  $$(".pagar__nama--grup").forEach((b) => { b.classList.remove("on"); setTimeout(() => b.remove(), 260); });
+  const p = $(".pagar"); if (p) p.style.paddingBottom = "";
+}
+function balonDivisi(dv) {
+  hapusBalonDivisi();
+  const pagar = $(".pagar"), pk = pagar.getBoundingClientRect();
+  const atas = $(".pagar__kayu").getBoundingClientRect().top - pk.top + 14;
+  const baris = [];   // tepi kanan terakhir di tiap baris
+  $$(".ava").filter((a) => ORANG[a.dataset.foto][1] === dv)
+    .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+    .forEach((a, i) => {
+      const [nama] = ORANG[a.dataset.foto];
+      const b = document.createElement("div");
+      b.className = `pagar__nama pagar__nama--grup dv-${dv}` + (KETUA.has(a.dataset.foto) ? " ketua" : "");
+      b.innerHTML = `<b>${esc(nama)}</b><span>${esc(PERAN(a.dataset.foto, dv))}</span>`;
+      pagar.appendChild(b);
+      const r = a.getBoundingClientRect(), tengah = r.left + r.width / 2 - pk.left, separuh = b.offsetWidth / 2;
+      const x = Math.max(separuh + 4, Math.min(pk.width - separuh - 4, tengah));
+      let n = 0; while (baris[n] != null && baris[n] > x - separuh - 6) n++;
+      baris[n] = x + separuh;
+      b.style.left = x + "px";
+      b.style.top = (atas + n * (b.offsetHeight + 12)) + "px";
+      b.style.setProperty("--ekor", (tengah - x + separuh) + "px");
+      b.style.transitionDelay = (i * 70) + "ms";
+      void b.offsetWidth; b.classList.add("on");
+    });
+  /* beri ruang di bawah pagar setinggi balon supaya tidak menutupi kartu divisi */
+  const bawah = Math.max(0, ...$$(".pagar__nama--grup").map((b) => b.offsetTop + b.offsetHeight)) - pagar.offsetHeight + 16;
+  pagar.style.paddingBottom = Math.max(6, bawah + 6) + "px";
+}
 function sorotDivisi(dv) {
   dvBuka = dvBuka === dv ? null : dv;
   sembunyiNama();
+  hapusBalonDivisi();
   $$(".divisi__kartu").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.dv === dvBuka)));
   pagarEl.classList.toggle("sorot", !!dvBuka);
   let urut = 0;
@@ -502,9 +535,9 @@ function sorotDivisi(dv) {
   $("#divisiInfo").textContent = dvBuka ? `${NAMA_DIVISI[dvBuka]}: ${FOTO.filter((f) => ORANG[f][1] === dvBuka).map((f) => ORANG[f][0]).join(", ")}` : "";
   if (dvBuka) {
     bunyi("balas", .7);
-    /* balon keterangan ketua divisi (atau pimpinan) ikut muncul, setelah anggotanya mulai berdiri */
-    const ketua = $$(".ava").find((a) => KETUA.has(a.dataset.foto) && ORANG[a.dataset.foto][1] === dvBuka);
-    if (ketua) setTimeout(() => { if (dvBuka === ORANG[ketua.dataset.foto][1]) tampilNama(ketua, false); }, 380);
+    /* balon nama semua anggota divisi ikut muncul, berurutan setelah mereka berdiri */
+    const dv = dvBuka;
+    setTimeout(() => { if (dvBuka === dv) balonDivisi(dv); }, 300);
     const r = pagarEl.getBoundingClientRect();
     if (r.top < 70 || r.bottom > innerHeight) pagarEl.scrollIntoView({ behavior: bolehGerak() ? "smooth" : "auto", block: "center" });
   }

@@ -506,3 +506,10 @@ document.addEventListener("click", (e) => {
   const sampul = kartu.querySelector(".book__cover");
   if (sampul) sampul.click();
 });
+
+/* bunyi klik kayu yang pelan saat menuju halaman Kenalan dengan RUBAKI */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href="pembuka.html"]');
+  if (!a) return;
+  try { const s = new Audio("audio/sfx/ketuk-2.mp3"); s.volume = 0.4; s.play().catch(() => {}); } catch (err) { /* tanpa suara */ }
+});

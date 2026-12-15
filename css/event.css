@@ -208,14 +208,16 @@ details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bott
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; z-index: 1; pointer-events: none;
   background: conic-gradient(from var(--ev-sudut), transparent 0deg, transparent 150deg, rgba(255, 226, 122, .45) 230deg, #FFE27A 300deg, #fff 340deg, rgba(255, 240, 190, .5) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: ev-putar 6s linear infinite;
+  animation: ev-putar 7s linear infinite;
 }
 .ev-sorot--jalan::after { inset: -4px; padding: 7px; filter: blur(6px); opacity: 1; z-index: 0; }
+/* sudut terus bertambah dengan kecepatan tetap sampai cahaya benar-benar pudar, jadi hilangnya sambil tetap bergerak */
 @keyframes ev-putar {
-  0% { --ev-sudut: 0deg; opacity: 0; }
-  6% { opacity: 1; }
-  54% { --ev-sudut: 720deg; opacity: 1; }
-  62%, 100% { --ev-sudut: 720deg; opacity: 0; }
+  0% { --ev-sudut: 0deg; opacity: 0; animation-timing-function: linear; }
+  8% { opacity: 1; }
+  46% { opacity: 1; }
+  64% { --ev-sudut: 900deg; opacity: 0; }
+  100% { --ev-sudut: 900deg; opacity: 0; }
 }
 .ev-sorot.ev-sorot--segera > .ev-sorot__aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; flex: none; min-width: 0; }
 /* tombol kedua di kartu oranye: garis putih tipis, bukan cokelat gelap */
