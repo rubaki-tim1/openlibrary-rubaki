@@ -147,12 +147,13 @@
   }) : null;
   function pasang(kanvas) { if (kanvas && pengamat) pengamat.observe(kanvas); }
 
-  /* Garis waktu vokal tiap rekaman (detik sejak suara mulai), dicocokkan dengan naik-turun suaranya */
+  /* Garis waktu vokal tiap rekaman (detik sejak suara mulai). Dibuat dari waktu tiap kata hasil transkrip:
+     vokal tiap suku kata jadi bentuk mulut A I U E O, huruf m b p membuat mulut mingkem sebentar. */
   var GARIS = {
-    "rubah-halo": [[0.08, "A"], [0.24, "M"], [0.29, "O"], [0.64, "U"], [0.74, null]],
-    "rubah-kenalan": [[0.0, "M"], [0.06, "O"], [0.24, "A"], [0.36, "O"], [0.42, "E"], [0.54, "A"], [0.6, "M"], [1.02, "O"], [1.08, "M"], [1.2, "A"], [1.44, "O"], [1.5, "A"], [1.56, "O"], [1.68, "M"], [2.04, "O"], [2.22, "A"], [2.34, "O"], [2.4, "A"], [2.46, "O"], [2.52, "A"], [2.58, "O"], [2.64, "M"], [2.7, "O"], [2.76, "A"], [2.82, "O"], [3.12, "M"], [3.3, null]],
-    "rubah-arena": [[0.03, "A"], [0.18, "O"], [0.36, "M"], [0.42, "A"], [0.56, "I"], [0.7, "M"], [0.76, "A"], [0.9, "E"], [1.05, "M"], [1.14, "A"], [1.3, "M"], [1.36, "U"], [1.55, "M"], [1.62, null]],
-    "rubah-event": [[0.02, "A"], [0.27, "O"], [0.46, "M"], [0.54, "I"], [0.61, "M"], [0.7, "U"], [0.85, "M"], [0.91, "E"], [1.02, "E"], [1.12, "M"], [1.22, null]]
+    "rubah-arena": [[0.0, "A"], [0.19, "O"], [0.38, "M"], [0.58, "A"], [0.65, "I"], [0.72, "M"], [0.77, "A"], [0.92, "E"], [1.06, "A"], [1.21, "U"], [1.4, null]],
+    "rubah-event": [[0.0, "A"], [0.18, "O"], [0.36, "I"], [0.51, "U"], [0.66, "E"], [0.98, null]],
+    "rubah-halo": [[0.0, "A"], [0.18, "O"], [0.4, null]],
+    "rubah-kenalan": [[0.0, "E"], [0.11, "A"], [0.34, "U"], [0.94, "A"], [1.07, "U"], [1.36, "M"], [1.44, "A"], [1.6, "M"], [2.02, "E"], [2.17, "M"], [2.23, "A"], [2.38, "O"], [2.51, "M"], [2.63, "A"], [2.89, "M"], [2.95, "U"], [3.12, null]]
   };
   var BAWAAN = [[0, "A"], [0.18, "M"], [0.24, "O"], [0.55, null]];
   function garisWaktu(src) {
@@ -234,7 +235,8 @@
     var giliran = kanvas._bicara;
     /* keadaan mulut sekarang; mulai dari tertutup, atau lanjut dari ucapan sebelumnya */
     var st = kanvas._mulut || (kanvas._mulut = { lebar: 20, dalam: 0, gigi: 0, lidah: 0 });
-    var anal = penganalisis(audio), vLalu = "M", kembar = 0;
+    /* pembacaan suara langsung dimatikan: hasilnya kebanyakan A dan M saja, garis waktu lebih pas */
+    var anal = null, vLalu = "M", kembar = 0;
     kanvas.classList.add("rh-bicara");
     (function langkah(kini) {
       if (giliran !== kanvas._bicara) return;           // sudah diganti ucapan baru
