@@ -20,10 +20,10 @@ var PENGUMUMAN = [
     isi: "Setiap kali kamu sampai di halaman Tamat, tekan Main & review. Ruba sudah menyiapkan kuis kecil dan permainan mini tentang cerita yang baru kamu baca.\n\nMau main lebih banyak? Semua permainan juga ada di Arena Ruba."
   },
   {
-    jenis: "segera",
+    jenis: "baru",
     judul: "Mode baca Parallax",
-    tanggal: "2026-12-14",
-    ringkas: "Gambar cerita akan bergerak berlapis saat halaman digulir.",
-    isi: "Tim RUBAKI sedang menyiapkan mode baca Parallax. Gambar di halaman buku dipecah jadi beberapa lapis, lalu bergerak pelan saat kamu menggulir, seperti melihat panggung boneka.\n\nNantikan di buku-buku pilihan."
+    tanggal: "2026-12-15",
+    ringkas: "Coba gambar cerita yang bergerak berlapis di buku Apakah Sudah Asin?",
+    isi: "Mode baca Parallax sudah bisa dicoba di buku Apakah Sudah Asin? Gambar di tiap halaman tersusun berlapis dan bergeser pelan mengikuti gerak kursor, atau saat HP dimiringkan, seperti melihat panggung boneka.\n\nBuku pilihan lain menyusul."
   }
 ];
