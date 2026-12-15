@@ -590,16 +590,16 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
 }
 .rs-balon {
   position: absolute; z-index: 2; opacity: 0; pointer-events: none; white-space: nowrap;
-  padding: .28em .8em; border: 3px solid #3B2A1A; border-radius: 14px; background: #FFFFFF;
+  padding: .28em .8em; border: 3px solid #F2C38F; border-radius: 14px; background: #FFFFFF;
   font: 700 1.25rem/1.2 var(--font-head); color: #B8540A;
 }
 .rs-balon::after { content: ""; position: absolute; border: 9px solid transparent; }
 /* "kiri": balon di samping kiri kepala, ekornya menunjuk ke pipi (Beranda) */
 .rs-balon--kiri { left: -6%; top: 16%; font-size: clamp(1.15rem, 2.4vw, 2rem); transform-origin: 100% 100%; }
-.rs-balon--kiri::after { right: -21px; bottom: 10px; border-left: 14px solid #3B2A1A; }
+.rs-balon--kiri::after { right: -21px; bottom: 10px; border-left: 14px solid #F2C38F; }
 /* "atas": balon di atas kepala, ekornya menunjuk ke ubun-ubun (Event dan Tentang) */
 .rs-balon--atas { left: 0; right: 0; width: max-content; margin-inline: auto; bottom: calc(100% + 4px); transform-origin: 50% 100%; }
-.rs-balon--atas::after { left: 50%; margin-left: -9px; bottom: -21px; border-top: 14px solid #3B2A1A; }
+.rs-balon--atas::after { left: 50%; margin-left: -9px; bottom: -21px; border-top: 14px solid #F2C38F; }
 
 @media (prefers-reduced-motion: no-preference) {
   .rs-wadah { animation: rs-diam 3.4s ease-in-out infinite; }
@@ -813,20 +813,27 @@ html { scrollbar-gutter: stable; }
 .muat-ruba__jalur { position: relative; width: min(320px, 80vw); height: 150px; overflow: hidden;
   background: repeating-linear-gradient(90deg, var(--sand-line, #E8D6B8) 0 26px, transparent 26px 52px) bottom / 104px 4px repeat-x; }
 .muat-ruba__img { position: absolute; left: 50%; bottom: 6px; height: 128px; transform: translateX(-50%); transform-origin: 50% 100%; }
-.muat-ruba__buku { position: absolute; right: 8%; bottom: 52px; font-size: 1.7rem; }
+.muat-ruba__buku { position: absolute; right: 8%; bottom: 46px; width: 40px; height: 40px; }
 .muat-ruba__debu { position: absolute; left: 34%; bottom: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--sand-line, #E8D6B8); opacity: 0; }
 .muat-ruba__teks { margin: 0; font: 600 1.05rem var(--font-head); color: var(--ink-soft); text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
   .muat-ruba__jalur { animation: muat-tanah .5s linear infinite; }
-  .muat-ruba__img { animation: muat-lari .36s ease-in-out infinite alternate; }
+  .muat-ruba__img { animation: muat-lari .5s linear infinite; }   /* satu langkah = satu putaran tanah (0,5 detik) */
   .muat-ruba__buku { animation: muat-buku 1.6s ease-in-out infinite; }
-  .muat-ruba__debu { animation: muat-debu .72s ease-out infinite; }
-  .muat-ruba__debu:nth-child(2) { animation-delay: .24s; bottom: 12px; }
-  .muat-ruba__debu:nth-child(3) { animation-delay: .48s; bottom: 2px; }
+  .muat-ruba__debu { animation: muat-debu .5s ease-out infinite; }   /* debu muncul tiap kaki mendarat */
+  .muat-ruba__debu:nth-child(2) { animation-delay: .25s; bottom: 10px; }
+  .muat-ruba__debu:nth-child(3) { animation-delay: .5s; bottom: 2px; }
   .muat-ruba__teks { animation: muat-kedip 1.4s ease-in-out infinite; }
 }
 @keyframes muat-tanah { to { background-position: -104px 100%; } }
-@keyframes muat-lari { from { transform: translateX(-50%) translateY(0) rotate(-4deg); } to { transform: translateX(-50%) translateY(-16px) rotate(5deg); } }
+/* lari: mendarat (tertekan sedikit), menolak, melayang di udara sambil condong ke depan, mendarat lagi; dua langkah per putaran */
+@keyframes muat-lari {
+  0%   { transform: translateX(-50%) translateY(0) scale(1.04, .94) rotate(4deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  22%  { transform: translateX(-50%) translateY(-18px) scale(.97, 1.04) rotate(7deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  48%  { transform: translateX(-50%) translateY(0) scale(1.04, .94) rotate(3deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  72%  { transform: translateX(-50%) translateY(-14px) scale(.97, 1.04) rotate(8deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  100% { transform: translateX(-50%) translateY(0) scale(1.04, .94) rotate(4deg); }
+}
 @keyframes muat-debu { 0% { opacity: .9; transform: translateX(0) scale(.5); } 100% { opacity: 0; transform: translateX(-70px) translateY(-10px) scale(1.6); } }
 @keyframes muat-buku { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
 @keyframes muat-kedip { 50% { opacity: .55; } }
@@ -838,10 +845,17 @@ html { scrollbar-gutter: stable; }
 .ruba-status__img--tidur { height: 110px; }
 .ruba-status .btn { margin-top: 6px; }
 @media (prefers-reduced-motion: no-preference) {
-  .ruba-status__img--lari { animation: ruba-lari .34s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .ruba-status__img--lari { animation: ruba-lari .5s linear infinite; transform-origin: 50% 100%; }
   .ruba-status__img--tidur { animation: ruba-napas 3s ease-in-out infinite; transform-origin: 50% 100%; }
   .ruba-status__img--pikir { animation: ruba-pikir 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 }
-@keyframes ruba-lari { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
+@keyframes ruba-lari {
+  0%, 48%, 100% { transform: translateY(0) scale(1.04, .94) rotate(4deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  22% { transform: translateY(-16px) scale(.97, 1.04) rotate(7deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  72% { transform: translateY(-12px) scale(.97, 1.04) rotate(8deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+}
 @keyframes ruba-napas { 50% { transform: scale(1.04, .97); } }
 @keyframes ruba-pikir { 50% { transform: rotate(-4deg); } }
+
+/* lencana jenjang di kanan kategori pada kartu buku (sama dengan contoh di Panduan) */
+.book__foot .chip--usia { flex: none; background: var(--paper); box-shadow: inset 0 0 0 2px var(--sand-line); color: var(--ink); font-weight: 800; padding: 3px 10px; border-radius: 999px; }

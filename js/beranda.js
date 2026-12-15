@@ -99,7 +99,8 @@ function kartuBeranda(b) {
         <div class="progres-baca__jalur" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${persen}" aria-label="Progres membaca ${esc(b.judul)}"><span style="width:${persen}%"></span></div>
       </div>`;
   }
-  const meta = [b.penulis, b.jenjang ? `Jenjang ${b.jenjang}` : ""].filter(Boolean).join(" · ");
+  /* jenjang jadi lencana kecil di kanan kategori, seperti contoh di Panduan */
+  const meta = b.penulis || "";
   return `
     <article class="book">
       <div class="book__media">
@@ -113,6 +114,7 @@ function kartuBeranda(b) {
       ${progres}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
+        ${b.jenjang ? `<span class="chip chip--usia" title="Jenjang ${esc(b.jenjang)}" aria-label="Jenjang ${esc(b.jenjang)}">${esc(b.jenjang)}</span>` : ""}
       </div>
     </article>`;
 }

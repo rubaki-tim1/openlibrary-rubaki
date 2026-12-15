@@ -173,9 +173,8 @@ function kartuKoleksi(b) {
     cls: "chip--blue",
   };
   const fav = state.favorit.has(b.id);
-  const infoMeta = [b.penulis, b.jenjang ? `Jenjang ${b.jenjang}` : ""]
-    .filter(Boolean)
-    .join(" · ");
+  /* jenjang tidak lagi di baris penulis, tapi lencana kecil di kanan kategori (seperti contoh di Panduan) */
+  const infoMeta = b.penulis || "";
   return `
     <article class="book">
       <div class="book__media">
@@ -189,6 +188,7 @@ function kartuKoleksi(b) {
       ${barProgres(b)}
       <div class="book__foot">
         <span class="chip ${kat.cls}" title="${esc(kat.label)}">${esc(kat.label)}</span>
+        ${b.jenjang ? `<span class="chip chip--usia" title="Jenjang ${esc(b.jenjang)}" aria-label="Jenjang ${esc(b.jenjang)}">${esc(b.jenjang)}</span>` : ""}
       </div>
     </article>`;
 }
@@ -205,7 +205,7 @@ function renderKoleksi() {
         <div class="muat-ruba__jalur" aria-hidden="true">
           <span class="muat-ruba__debu"></span><span class="muat-ruba__debu"></span><span class="muat-ruba__debu"></span>
           <img class="muat-ruba__img" src="img/ruba/pose/lari.png" alt="">
-          <span class="muat-ruba__buku">📚</span>
+          <svg class="muat-ruba__buku" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="32" width="36" height="9" rx="3" fill="#F28C28"/><rect x="9" y="22" width="32" height="9" rx="3" fill="#2F63A8"/><rect x="7" y="12" width="30" height="9" rx="3" fill="#0EAC49"/><rect x="15" y="15" width="14" height="2.5" rx="1.2" fill="#fff" opacity=".7"/></svg>
         </div>
         <p class="muat-ruba__teks">Ruba sedang berlari mengambil buku dari rak…</p>
       </div>`;

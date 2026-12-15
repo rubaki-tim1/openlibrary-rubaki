@@ -354,8 +354,8 @@ body { overflow-x: clip; }
 .panggung__balon, .panggung__tanda { display: none; }
 
 /* gelembung obrolan */
-.obrolan { position: absolute; z-index: 3; right: -2%; top: 2%; width: min(280px, 56%); padding: 14px 16px 12px; border-radius: 22px; background: var(--paper); border: 3px solid #3B2A1A; box-shadow: 0 8px 0 rgba(59,42,26,.12); }
-.obrolan::before { content: ""; position: absolute; left: 22px; bottom: -22px; border: 11px solid transparent; border-top: 14px solid #3B2A1A; border-right-width: 2px; }
+.obrolan { position: absolute; z-index: 3; right: -2%; top: 2%; width: min(280px, 56%); padding: 14px 16px 12px; border-radius: 22px; background: var(--paper); border: 3px solid #F2C38F; box-shadow: 0 8px 0 rgba(59,42,26,.12); }
+.obrolan::before { content: ""; position: absolute; left: 22px; bottom: -22px; border: 11px solid transparent; border-top: 14px solid #F2C38F; border-right-width: 2px; }
 .obrolan::after { content: ""; position: absolute; left: 25px; bottom: -14px; border: 8px solid transparent; border-top: 10px solid var(--paper); border-right-width: 1px; }
 [data-tema="gelap"] .obrolan { border-color: #F7A04B; }
 [data-tema="gelap"] .obrolan::before { border-top-color: #F7A04B; }
@@ -397,7 +397,7 @@ body { overflow-x: clip; }
 .bingkai { height: 74%; margin-left: 2%; }
 .panggung__lingkar { left: -6%; width: 80%; }
 .obrolan { right: 0; top: 8%; width: min(250px, 42%); }
-.obrolan::before { left: -22px; bottom: auto; top: 46px; border: 10px solid transparent; border-right: 16px solid #3B2A1A; border-left-width: 0; }
+.obrolan::before { left: -22px; bottom: auto; top: 46px; border: 10px solid transparent; border-right: 16px solid #F2C38F; border-left-width: 0; }
 .obrolan::after { left: -12px; bottom: auto; top: 49px; border: 7px solid transparent; border-right: 11px solid var(--paper); border-left-width: 0; }
 [data-tema="gelap"] .obrolan::before { border-top-color: transparent; border-right-color: #F7A04B; }
 .gerak .obrolan.ganti { transform-origin: 0 50px; }

@@ -29,6 +29,10 @@
   const RASA = ["Senang", "Seru", "Lucu", "Terharu", "Penasaran", "Biasa saja"];
   const POIN = 10;
 
+  /* suara ala game (marimba kayu, sama dengan Arena) */
+  const bunyi = (nama, vol) => { try { const a = new Audio(`audio/sfx/${nama}.mp3`); a.volume = vol || 0.5; a.play().catch(() => {}); } catch (e) { /* tanpa suara */ } };
+  const ketuk = () => bunyi(`ketuk-${1 + (Math.random() * 3 | 0)}`, 0.35);
+  const gerakPelan = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const acak = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
 
@@ -149,7 +153,12 @@
   let buku = null, main = null, bagian = null;
 
   function langkah(n) {
-    $$("[data-sb-langkah]", bagian).forEach((s) => { s.hidden = +s.dataset.sbLangkah !== n; });
+    $$("[data-sb-langkah]", bagian).forEach((s) => {
+      const tampil = +s.dataset.sbLangkah === n;
+      s.hidden = !tampil;
+      if (tampil) { s.classList.remove("sb-masuk"); void s.offsetWidth; s.classList.add("sb-masuk"); }
+    });
+    if (n === 4) bunyi("hore", 0.6);
     $$(".sb-jejak li", bagian).forEach((li) => {
       const l = +li.dataset.l;
       li.classList.toggle("is-aktif", l === n);
@@ -224,6 +233,7 @@
         if (main.urutSelesai) return;
         const ada = main.urutanKu.indexOf(p);
         if (ada >= 0) main.urutanKu.splice(ada, 1); else main.urutanKu.push(p);
+        ketuk();
         segarUrut();
       });
       p.tombol = b; p.nomor = nomor; p.isi = isi;
@@ -246,13 +256,25 @@
   function cekUrut() {
     main.urutSelesai = true;
     let benar = 0;
+    /* setelah dicek: kotak meluncur ke urutan yang benar, nomornya jadi nomor yang benar,
+       dan kotak yang tadinya salah tempat diberi tahu ditaruh di urutan ke berapa */
+    const ul = $("#sbPotong");
+    const awal = new Map(main.urut.map((p) => [p, p.tombol.getBoundingClientRect()]));
     main.urutanKu.forEach((p, i) => {
       const ok = p.posisi === i;
       if (ok) benar++;
       p.tombol.classList.add(ok ? "is-benar" : "is-salah");
       p.tombol.disabled = true;
-      p.isi.append(el("small", "", ok ? "Tepat" : "Seharusnya urutan ke-" + (p.posisi + 1)));
+      p.nomor.textContent = p.posisi + 1;
+      p.isi.append(el("small", "", ok ? "Tepat!" : "Tadi kamu taruh di urutan ke-" + (i + 1)));
     });
+    main.urut.slice().sort((a, b) => a.posisi - b.posisi).forEach((p) => ul.append(p.tombol.parentNode));
+    if (!gerakPelan()) main.urut.forEach((p, k) => {
+      const a = awal.get(p), b = p.tombol.getBoundingClientRect();
+      p.tombol.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }],
+        { duration: 520, delay: k * 60, easing: "cubic-bezier(.3, 1.2, .5, 1)", fill: "backwards" });
+    });
+    bunyi(benar >= 3 ? "benar" : "salah", 0.5);
     main.skorUrut = benar * POIN;
     kabar("rubaki:jawab", { n: main.urut.length, poin: main.skorUrut });
     const u = $("#sbUmpan1");
@@ -286,6 +308,8 @@
           });
           lubang.textContent = s.jawab;
           lubang.classList.add(ok ? "is-ok" : "is-no");
+          bunyi(ok ? "benar" : "salah", 0.5);
+          $$("button", opsi).forEach((x) => { if (!x.classList.contains("is-benar") && !x.classList.contains("is-salah")) x.classList.add("is-redup"); });
           if (ok) main.skorIsi += POIN;
           main.dijawab++;
           kabar("rubaki:jawab", { n: 1, poin: ok ? POIN : 0 });

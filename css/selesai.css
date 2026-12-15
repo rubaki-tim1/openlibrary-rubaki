@@ -57,10 +57,10 @@
   font: 700 1.2rem var(--font-head); font-style: normal; width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center; background: var(--sand); color: var(--ink-soft); border: 2px dashed var(--sand-line);
 }
-.sb-potong.is-dipilih i { background: var(--orange); color: #3B2A1A; border: 2px solid var(--wood-dark); }
+.sb-potong.is-dipilih i, .sb-potong.is-benar i, .sb-potong.is-salah i { background: var(--orange); color: #fff; border: 0; }
 .sb-potong small { display: block; font-weight: 800; font-size: .85rem; margin-top: 4px; }
-.sb-potong.is-benar { background: #DDF0D2; border-color: #2B6119; color: #1E4512; }
-.sb-potong.is-salah { background: #FADBD6; border-color: #A3261B; color: #6E1D14; }
+.sb-potong.is-benar { background: #DDF0D2; border-color: #9ED08A; color: #1E4512; }
+.sb-potong.is-salah { background: #FADBD6; border-color: #F0A69C; color: #6E1D14; }
 .sb-potong:disabled { cursor: default; }
 .sb-potong--gambar img { display: block; width: 100%; max-height: 160px; object-fit: contain; border-radius: var(--r-sm); background: #F6EAD8; }
 @media (min-width: 761px) {
@@ -82,8 +82,8 @@
 }
 .sb-opsi button:hover:not(:disabled) { border-color: var(--orange); }
 .sb-opsi button:disabled { cursor: default; }
-.sb-opsi .is-benar { background: #DDF0D2; border-color: #2B6119; color: #1E4512; }
-.sb-opsi .is-salah { background: #FADBD6; border-color: #A3261B; color: #6E1D14; }
+.sb-opsi .is-benar { background: #DDF0D2; border-color: #9ED08A; color: #1E4512; }
+.sb-opsi .is-salah { background: #FADBD6; border-color: #F0A69C; color: #6E1D14; }
 
 /* review */
 .sb-bintang { display: flex; gap: 4px; margin-bottom: 14px; }
@@ -134,3 +134,18 @@
   .sb-hasil { grid-template-columns: minmax(0, 1fr); }
   .sb-aksi .btn { flex: 1 1 auto; }
 }
+
+/* transisi antar langkah dan umpan balik jawaban yang lebih hidup */
+.sb-masuk { animation: sb-masuk .45s cubic-bezier(.3, 1.1, .5, 1) both; }
+@keyframes sb-masuk { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+.sb-potong, .sb-opsi button { transition: background-color .25s ease, color .25s ease, opacity .25s ease, transform .2s ease; }
+.sb-potong.is-dipilih { transform: translateY(-2px); }
+.sb-potong.is-benar, .sb-opsi .is-benar { animation: sb-pop .45s ease; }
+.sb-potong.is-salah, .sb-opsi .is-salah { animation: sb-geleng .4s ease; }
+.sb-opsi .is-redup { opacity: .35; }
+.sb-potong small { display: block; margin-top: 6px; font-weight: 800; }
+.sb-lubang { transition: color .3s ease, background-color .3s ease; }
+.sb-lubang.is-ok, .sb-lubang.is-no { animation: sb-pop .45s ease; display: inline-block; }
+@keyframes sb-pop { 40% { transform: scale(1.08); } }
+@keyframes sb-geleng { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .sb-masuk, .sb-potong, .sb-opsi button, .sb-lubang { animation: none !important; transition: none; } }

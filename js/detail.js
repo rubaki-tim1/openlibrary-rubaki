@@ -157,21 +157,8 @@ function buatSuara(src) {
   return a;
 }
 const suaraBalik = { maju: buatSuara("audio/kertas-balik.mp3"), mundur: buatSuara("audio/kertas-balik-kiri.mp3") };
-/* tombol suara di atas buku: pilihan nyala/mati disimpan di browser */
-let suaraNyala = simpan.ambil("suaraKertas", true) !== false;
-const IKON_SUARA_NYALA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const IKON_SUARA_MATI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-function tampilSuara() {
-  const btn = $("#suaraBtn");
-  if (!btn) return;
-  const label = suaraNyala ? "Matikan suara kertas" : "Nyalakan suara kertas";
-  btn.setAttribute("aria-pressed", String(suaraNyala));
-  btn.setAttribute("aria-label", label);
-  btn.title = label;
-  btn.innerHTML = suaraNyala ? IKON_SUARA_NYALA : IKON_SUARA_MATI;
-}
+/* suara kertas selalu nyala saat halaman dibalik (tanpa tombol nyala/mati) */
 function bunyiBalik(arah) {
-  if (!suaraNyala) return;
   try {
     const a = arah < 0 ? suaraBalik.mundur : suaraBalik.maju;
     a.pause();
@@ -305,12 +292,6 @@ async function mulai() {
 
 $("#rdPrev").addEventListener("click", () => geser(-1));
 $("#rdNext").addEventListener("click", () => geser(1));
-$("#suaraBtn").addEventListener("click", () => {
-  suaraNyala = !suaraNyala;
-  simpan.taruh("suaraKertas", suaraNyala);
-  tampilSuara();
-});
-tampilSuara();
 $("#fontDown").addEventListener("click", () => aturUkuran(ukuranHuruf - 0.1));
 $("#fontUp").addEventListener("click", () => aturUkuran(ukuranHuruf + 0.1));
 $("#rdBuku").addEventListener("click", (e) => {
