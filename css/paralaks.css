@@ -22,7 +22,8 @@ html.plx-buka { overflow: hidden; }
 .plx-pil--utama { background: #f6eee2; color: var(--tinta); border-color: #f6eee2; font-weight: 700; }
 .plx-pil:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
 .plx-buku { position: absolute; top: var(--bar); left: 0; right: 0; bottom: 0; outline: none; }
-.plx-memuat { position: absolute; inset: var(--bar) 0 0 0; display: grid; place-items: center; color: #c9bba7; font-size: 15px; }
+.plx-memuat { position: absolute; inset: var(--bar) 0 0 0; display: grid; place-items: center; color: #c9bba7; font-size: 15px; pointer-events: none; }
+.plx-memuat[hidden] { display: none; }
 .plx-layar .kredit { gap: 14px; flex-direction: column; justify-content: center; align-items: flex-start; }
 .plx-layar .kredit p { margin: 0; }
 .plx-layar .kredit .plx-pil { margin-top: 6px; font-size: 14px; }
