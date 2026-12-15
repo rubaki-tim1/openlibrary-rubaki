@@ -199,3 +199,16 @@ details[open] > .kal__ring .kal__panah { transform: rotate(-135deg); margin-bott
 .lc__catatan { margin-top: 22px; font-size: .88rem; color: var(--ink-soft); }
 [data-tema="gelap"] .lc__chip { background: #3A352C; }
 @media (prefers-reduced-motion: reduce) { .lc__k { animation: none; } .lc__bar i { transition: none; } }
+
+/* event yang sedang berlangsung: garis tepi menyala berputar dua kali, jeda, lalu berputar lagi */
+@property --ev-sudut { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ev-sorot--jalan { position: relative; isolation: isolate; }
+.ev-sorot--jalan::before {
+  content: ""; position: absolute; inset: -4px; border-radius: inherit; padding: 4px; z-index: -1; pointer-events: none;
+  background: conic-gradient(from var(--ev-sudut), transparent 0 70%, #FFE27A 82%, #fff 88%, #FFE27A 94%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ev-putar 5s cubic-bezier(.45, 0, .3, 1) infinite;
+}
+@keyframes ev-putar { 0% { --ev-sudut: 0deg; opacity: 1; } 60% { --ev-sudut: 720deg; opacity: 1; } 68%, 100% { --ev-sudut: 720deg; opacity: 0; } }
+.ev-sorot__aksi { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .ev-sorot--jalan::before { animation: none; background: #FFE27A; } }

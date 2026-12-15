@@ -8,7 +8,20 @@
     var $ = function (s) { return document.querySelector(s); };
     if (!$("#aktBaca")) return;
 
-    var KUNCI = "rubaki-event-hbn", KUNCI_LENCANA = "rubaki-lencana";
+    /* satu halaman untuk dua event bermisi: Pekan Hari Buku Nasional (bawaan) dan Peluncuran RUBAKI (?event=peluncuran) */
+    var EV = {
+      hbn: { judul: "Pekan Hari Buku Nasional", buka: [4, 10], tutup: [4, 24], tahunTetap: null, lencana: "sahabat-buku", namaLencana: "Lencana Sahabat Buku",
+        fakta: "17 Mei dipilih karena Perpustakaan Nasional RI berdiri pada 17 Mei 1980 dan IKAPI pada 17 Mei 1950. Ayo rayakan dengan menamatkan buku!" },
+      peluncuran: { judul: "Misi Peluncuran RUBAKI", buka: [11, 15], tutup: [11, 20], tahunTetap: 2026, lencana: "penjelajah-pertama", namaLencana: "Lencana Penjelajah Pertama",
+        fakta: "RUBAKI resmi dibuka 15 Desember 2026. Jadilah penjelajah pertama: tamatkan buku, jawab kuis, dan susun huruf bareng Ruba!" }
+    };
+    var idEv = new URLSearchParams(location.search).get("event") === "peluncuran" ? "peluncuran" : "hbn", E = EV[idEv];
+    var KUNCI = idEv === "hbn" ? "rubaki-event-hbn" : "rubaki-event-" + idEv, KUNCI_LENCANA = "rubaki-lencana";
+    document.title = E.judul + " · RUBAKI";
+    $("#hbn-title").textContent = E.judul;
+    $(".hbn-fakta").textContent = E.fakta;
+    document.querySelectorAll(".hbn-misi__lencana b, #dlgLencana p b").forEach(function (b) { b.textContent = E.namaLencana; });
+    var pDlg = $("#dlgLencana p"); if (pDlg) pDlg.firstChild.textContent = "Kamu menyelesaikan semua misi " + E.judul + ". ";
     var ambil = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
     var taruh = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* mode privat */ } };
     var data = ambil(KUNCI, { kuis: false, game: false });
@@ -17,19 +30,23 @@
 
     /* ---------- status dan tanggal ---------- */
     var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    var kini = new Date(), th = kini.getFullYear();
-    var buka = new Date(th, 4, 10), tutup = new Date(th, 4, 24, 23, 59);
-    if (kini > tutup) { buka = new Date(th + 1, 4, 10); tutup = new Date(th + 1, 4, 24, 23, 59); }
-    var status = kini >= buka && kini <= tutup ? "jalan" : "datang";
+    var kini = new Date(), th = E.tahunTetap || kini.getFullYear();
+    var buka = new Date(th, E.buka[0], E.buka[1]), tutup = new Date(th, E.tutup[0], E.tutup[1], 23, 59);
+    if (!E.tahunTetap && kini > tutup) { buka = new Date(th + 1, E.buka[0], E.buka[1]); tutup = new Date(th + 1, E.tutup[0], E.tutup[1], 23, 59); }
+    var status = kini >= buka && kini <= tutup ? "jalan" : kini > tutup ? "selesai" : "datang";
     var paksa = new URLSearchParams(location.search).get("status");
     if (paksa === "datang" || paksa === "jalan" || paksa === "selesai") status = paksa;
-    $("#hbnTanggal").textContent = "10 sampai 24 Mei " + buka.getFullYear();
+    $("#hbnTanggal").textContent = buka.getDate() + " sampai " + tutup.getDate() + " " + BULAN[tutup.getMonth()] + " " + buka.getFullYear();
     $("#hbnStatus").textContent = status === "jalan" ? "Sedang berlangsung" : status === "selesai" ? "Sudah berakhir" : "Akan datang";
     $("#hbnStatus").dataset.status = status;
     var hari = Math.ceil((buka - kini) / 864e5);
-    $("#hbnPengumuman").textContent = status === "jalan" ? "Event sedang buka! Selesaikan 3 misi sebelum 24 Mei."
+    $("#hbnPengumuman").textContent = status === "jalan" ? "Event sedang buka! Selesaikan 3 misi sebelum " + tutup.getDate() + " " + BULAN[tutup.getMonth()] + "."
       : status === "selesai" ? "Event sudah berakhir. Lencana yang sudah didapat tetap tersimpan di Rak Lencanaku."
-      : "Event resminya buka " + hari + " hari lagi. Sementara itu kamu bisa mencoba misinya sekarang.";
+      : "Event ini buka " + hari + " hari lagi. Misinya bisa dimainkan mulai tanggal itu, ya!";
+    /* misi hanya bisa dimainkan saat event berlangsung */
+    var terkunci = status !== "jalan";
+    document.querySelector(".hbn-akt").classList.toggle("is-kunci", terkunci);
+    $("#hbnUlang").hidden = terkunci;
 
     /* ---------- Misi 1: tantangan baca ---------- */
     var bukuMisi = [];
@@ -60,13 +77,18 @@
     }
 
     /* ---------- Misi 2: kuis ---------- */
-    var SOAL = [
+    var SOAL = idEv === "peluncuran" ? [
+      { t: "Apa kepanjangan RUBAKI?", p: ["Ruang Baca Kita", "Rumah Buku Kita", "Rak Buku Kita"], b: 0 },
+      { t: "Siapa nama maskot RUBAKI?", p: ["Rubah", "Ruba", "Kiki"], b: 1 },
+    ] : [
       { t: "Tanggal berapa Hari Buku Nasional diperingati?", p: ["17 Mei", "2 Mei", "17 Agustus"], b: 0 },
       { t: "Perpustakaan Nasional RI berdiri pada tahun…", p: ["1945", "1980", "2002"], b: 1 },
+    ];
+    SOAL = SOAL.concat([
       { t: "Kalau membagikan cerita, apa yang perlu disebut?", p: ["Nama penulis dan sumbernya", "Harga bukunya", "Warna sampulnya"], b: 0 },
       { t: "Jenjang A di RUBAKI cocok untuk…", p: ["Pembaca dini", "Pembaca semenjana", "Orang dewasa"], b: 0 },
       { t: "Apa yang sebaiknya dilakukan setelah selesai membaca satu buku di layar?", p: ["Langsung baca 5 buku lagi", "Istirahatkan mata sebentar", "Mematikan lampu"], b: 1 }
-    ];
+    ]);
     function gambarKuis() {
       var w = $("#kuis"); w.innerHTML = "";
       if (data.kuis) { w.append(el("p", "akt-beres", "Kuis selesai! Kamu lolos.")); return; }
@@ -138,9 +160,9 @@
       $("#hbnMisiTeks").textContent = jml + " dari 3 misi selesai";
       $("#hbnBar").style.width = (jml / 3) * 100 + "%";
       var lencana = ambil(KUNCI_LENCANA, []);
-      var punya = lencana.indexOf("sahabat-buku") >= 0;
+      var punya = lencana.indexOf(E.lencana) >= 0;
       if (jml === 3 && !punya) {
-        lencana.push("sahabat-buku"); taruh(KUNCI_LENCANA, lencana); punya = true;
+        lencana.push(E.lencana); taruh(KUNCI_LENCANA, lencana); punya = true;
         var d = $("#dlgLencana"); if (d && d.showModal) d.showModal();
       }
       $("#hbnLencana").classList.toggle("is-dapat", punya);
@@ -148,11 +170,14 @@
     }
     $("#hbnUlang").addEventListener("click", function () {
       data = { kuis: false, game: false }; simpan();
-      taruh(KUNCI_LENCANA, ambil(KUNCI_LENCANA, []).filter(function (x) { return x !== "sahabat-buku"; }));
+      taruh(KUNCI_LENCANA, ambil(KUNCI_LENCANA, []).filter(function (x) { return x !== E.lencana; }));
       gambarKuis(); gambarGame(); segar();
     });
 
-    gambarBuku(); gambarKuis(); gambarGame(); segar();
+    gambarBuku(); segar();
+    if (terkunci) {
+      ["#kuis", "#game"].forEach(function (id) { $(id).innerHTML = ""; $(id).append(el("p", "hint", "Terkunci sampai event dibuka.")); });
+    } else { gambarKuis(); gambarGame(); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mulai); else mulai();
 })();

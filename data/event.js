@@ -16,7 +16,9 @@ var EVENT = [
     ringkas: "Lomba membaca bareng! Setiap halaman yang kamu baca membuat Ruba-mu naik satu batu.",
     isi: "Rayakan peluncuran RUBAKI dengan membaca Aku Sayang Ibu bersama teman-teman. Pilih pakaian dan warna Ruba-mu, lalu tunggu aba-aba dari kakak panitia. Setiap halaman yang kamu baca membuat Ruba-mu naik satu batu menuju puncak bukit. Setelah tamat, ada kuis kecil tentang ceritanya.",
     tautan: "lomba.html?kode=RUBAKI26",
-    tombol: "Ikut lomba"
+    tombol: "Ikut lomba",
+    misi: "event-hbn.html?event=peluncuran",
+    misiTombol: "Misi Peluncuran"
   },
   {
     id: "hari-pendidikan-nasional",

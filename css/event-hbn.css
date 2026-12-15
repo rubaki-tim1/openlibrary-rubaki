@@ -1,5 +1,10 @@
 /* RUBAKI · css/event-hbn.css (versi mentah) · Pekan Hari Buku Nasional dan Rak Lencana */
-.hbn-band { background: var(--blue); color: #fff; padding: 6.5rem 0 2.5rem; }
+/* banner berbentuk kartu membulat seperti kepala halaman Event, dengan rak buku perpustakaan */
+.hbn-band { width: min(1160px, calc(100% - 32px)); margin: 6rem auto 0; background: var(--blue); color: #fff; border-radius: var(--r-lg, 28px); padding: 2rem 0; overflow: hidden; }
+.hbn-gambar { position: relative; flex: none; width: clamp(220px, 34vw, 380px); }
+.hbn-rak { width: 100%; height: auto; display: block; }
+.hbn-gambar .hbn-fox { position: absolute; left: -14%; bottom: -6%; width: 46%; }
+@media (prefers-reduced-motion: no-preference) { .hbn-rak rect[transform] { transform-box: fill-box; } }
 .hbn-band__isi { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .hbn-band h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: .3rem 0; }
 .hbn-kembali { display: inline-flex; align-items: center; gap: .4rem; color: #fff; font-weight: 700; text-decoration: none; }
@@ -8,7 +13,7 @@
 .hbn-status[data-status="selesai"] { background: #E9E3D6; }
 .hbn-tanggal { font-weight: 700; margin: 0 0 .5rem; }
 .hbn-fakta { max-width: 52ch; margin: 0; opacity: .95; }
-.hbn-fox { width: clamp(120px, 22vw, 200px); aspect-ratio: 1; flex: none; border: 0; background: none; }
+.hbn-fox { aspect-ratio: 1; border: 0; background: none; padding: 0; }
 .hbn-pengumuman { background: var(--orange-soft); color: #7A3606; border-radius: 14px; padding: .8rem 1rem; font-weight: 700; margin: 1.5rem 0 1rem; }
 .hbn-misi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .hbn-misi__kiri { flex: 1 1 260px; }
@@ -60,7 +65,7 @@
 .ev-rak__daftar li { display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 110px; text-align: center; font-weight: 700; font-size: .85rem; }
 [data-tema="gelap"] .akt-buku__item { background: rgba(255, 255, 255, .06); }
 [data-tema="gelap"] .akt-buku__item.is-tamat { background: rgba(14, 172, 73, .2); }
-@media (max-width: 640px) { .hbn-band__isi { flex-direction: column-reverse; align-items: flex-start; } .hbn-fox { width: 110px; } }
+@media (max-width: 640px) { .hbn-band__isi { flex-direction: column-reverse; align-items: flex-start; } .hbn-gambar { width: 78%; margin-left: 16%; } }
 /* ===== perbaikan mode gelap dan bentuk kartu misi ===== */
 .hbn-band { background: linear-gradient(135deg, #2F63A8, #24456F); }
 [data-tema="gelap"] .hbn-band { background: linear-gradient(135deg, #24456F, #16304F); border-bottom: 2px solid rgba(255, 255, 255, .12); }
@@ -79,3 +84,7 @@
 .akt { background: var(--paper); border: 2px solid var(--sand-line); padding: 1.4rem 1.2rem 1.2rem; }
 [data-tema="gelap"] .hbn-game__btn { background: #5A3A1C; color: #FFD9B0; }
 [data-tema="gelap"] .hbn-kuis__pilihan .btn { color: #FFE9D2; }
+
+/* misi terkunci sebelum event dibuka */
+.hbn-akt.is-kunci .akt { opacity: .55; filter: grayscale(.4); transition: opacity .3s ease, filter .3s ease; }
+.hbn-akt.is-kunci .akt-buku a { pointer-events: none; }

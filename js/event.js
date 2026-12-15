@@ -64,16 +64,21 @@ document.addEventListener("DOMContentLoaded", function () {
   var segera = urutKalender.find(function (ev) { return ev.tautan && berikutnya(ev) - hariIni <= 7 * 864e5; });
   var cara = document.querySelector(".ev-cara");
   if (segera && cara) {
-    var kotak = el("section", "ev-sorot ev-sorot--segera");
-    kotak.setAttribute("aria-label", "Event terdekat");
+    var tglSegera = berikutnya(segera), hariH = tglSegera.getTime() === hariIni.getTime();
+    /* di hari H tulisannya Berlangsung, dan garis tepinya menyala berputar */
+    var kotak = el("section", "ev-sorot ev-sorot--segera" + (hariH ? " ev-sorot--jalan" : ""));
+    kotak.setAttribute("aria-label", hariH ? "Event yang sedang berlangsung" : "Event terdekat");
     var teks = el("div");
-    teks.appendChild(el("p", "chip", "Segera · " + segera.hari + " " + BULAN[segera.bulan - 1]));
+    teks.appendChild(el("p", "chip", (hariH ? "Berlangsung · " : "Segera · ") + segera.hari + " " + BULAN[segera.bulan - 1] + " " + tglSegera.getFullYear()));
     teks.appendChild(el("h2", "", segera.nama));
     teks.appendChild(el("p", "", segera.ringkas || segera.isi));
     var tombol = el("a", "btn btn--primary", segera.tombol || "Ikut");
     tombol.href = segera.tautan;
     kotak.appendChild(teks);
-    kotak.appendChild(tombol);
+    var aksi = el("div", "ev-sorot__aksi");
+    aksi.appendChild(tombol);
+    if (segera.misi) { var misi = el("a", "btn btn--soft", segera.misiTombol || "Misi event"); misi.href = segera.misi; aksi.appendChild(misi); }
+    kotak.appendChild(aksi);
     cara.parentNode.insertBefore(kotak, cara);
   }
 
