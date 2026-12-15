@@ -234,7 +234,9 @@
     kanvas._bicara = (kanvas._bicara || 0) + 1;
     var giliran = kanvas._bicara;
     /* keadaan mulut sekarang; mulai dari tertutup, atau lanjut dari ucapan sebelumnya */
-    var st = kanvas._mulut || (kanvas._mulut = { lebar: 20, dalam: 0, gigi: 0, lidah: 0 });
+    /* mulut diam = senyum tertutup; bicara mulai dan berakhir di bentuk ini, jadi tidak ada lompatan */
+    var DIAM = { lebar: 24, dalam: 0, gigi: 0, lidah: 0 };
+    var st = kanvas.classList.contains("rh-bicara") && kanvas._mulut ? kanvas._mulut : (kanvas._mulut = { lebar: DIAM.lebar, dalam: DIAM.dalam, gigi: 0, lidah: 1 });
     /* pembacaan suara langsung dimatikan: hasilnya kebanyakan A dan M saja, garis waktu lebih pas */
     var anal = null, vLalu = "M", kembar = 0;
     kanvas.classList.add("rh-bicara");
@@ -256,16 +258,17 @@
         for (var i = 0; i < garis.length; i++) { if (t >= garis[i][0]) v = garis[i][1]; }
         habis = v === null || t > (audio && audio.duration ? audio.duration + 0.3 : 4);
       }
-      var tuju = !habis && VOKAL[v] ? { lebar: VOKAL[v].lebar, dalam: VOKAL[v].dalam * buka, gigi: VOKAL[v].gigi, lidah: VOKAL[v].lidah } : null;
-      /* mendekati bentuk tujuan dengan cepat tapi tidak melompat (sekitar 60 ms), menutup sedikit lebih pelan */
-      var k = 1 - Math.exp(-dt * (tuju ? 30 : 22));
-      st.lebar += ((tuju ? tuju.lebar : st.lebar) - st.lebar) * k;
-      st.dalam += ((tuju ? tuju.dalam : 0) - st.dalam) * k;
-      st.gigi += ((tuju && tuju.gigi ? 1 : 0) - st.gigi) * k;
-      st.lidah += ((tuju && tuju.lidah ? 1 : 0) - st.lidah) * k;
+      /* selesai bicara: kembali ke bentuk mulut diam, lalu gambar mulut asli muncul lagi lewat pudar silang */
+      var tuju = habis ? DIAM : VOKAL[v] ? { lebar: VOKAL[v].lebar, dalam: VOKAL[v].dalam * buka, gigi: VOKAL[v].gigi ? 1 : 0, lidah: VOKAL[v].lidah ? 1 : 0 }
+        : { lebar: st.lebar, dalam: 0, gigi: st.gigi, lidah: 0 };
+      /* buka, tutup, gigi, dan lidah memakai kecepatan yang sama (sekitar 70 ms), jadi semuanya bergerak bersama */
+      var k = 1 - Math.exp(-dt * 20), kg = k;
+      st.lebar += (tuju.lebar - st.lebar) * k;
+      st.dalam += (tuju.dalam - st.dalam) * k;
+      st.gigi += (tuju.gigi - st.gigi) * kg;
+      st.lidah += (tuju.lidah - st.lidah) * k;
       gambarMulut(svg, st);
-      if (habis && st.dalam < 0.2) {
-        st.dalam = 0; gambarMulut(svg, st);
+      if (habis && st.dalam < 0.3) {
         kanvas.classList.remove("rh-bicara");
         return;
       }

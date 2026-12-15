@@ -652,8 +652,9 @@ svg.rh-bagian { overflow: visible; }
 /* Mulut bicara digambar js/rubah-hidup.js (satu bukaan yang bentuknya berubah halus tiap frame).
    Saat bicara, potongan gambar mulut terbuka disembunyikan; garis senyum dan bibir atas tetap dari gambar dasar. */
 .rh-vokal { opacity: 0; }
+.rh-mulut { transition: opacity .22s ease; }
 .rh-bicara .rh-vokal { opacity: 1 !important; }
-.rh-bicara .rh-mulut { opacity: 0 !important; animation: none !important; }
+.rh-bicara .rh-mulut { opacity: 0 !important; animation-play-state: paused !important; }
 .rh-halaman { translate: 0 32%; }   /* halaman bersembunyi di balik sampul sampai dibalik */
 
 @media (prefers-reduced-motion: no-preference) {
