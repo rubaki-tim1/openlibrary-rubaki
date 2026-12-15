@@ -131,7 +131,6 @@ main:focus { outline: none; }
 @media (hover: hover) { .nav__link:hover { background: rgba(255, 255, 255, .6); } }
 .nav__link[aria-current="page"] { color: #A44A07; }
 .nav__link[aria-current="page"] svg { color: var(--orange); }
-.nav__link[data-route="arena"][aria-current="page"] svg { color: var(--blue); } /* bintang Arena tetap biru */
 .nav__link[aria-current="page"]::after {
   content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px;
   height: 3px; border-radius: 3px; background: var(--orange);

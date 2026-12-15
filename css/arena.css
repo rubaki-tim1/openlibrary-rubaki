@@ -237,3 +237,12 @@
 
 /* ikon vektor pengganti emoji di gambar kartu: ukurannya mengikuti font-size seperti emoji */
 .ikon-arena { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; }
+
+/* Tebak Ekor: ekor di gambar kartu dibuat kosong berpola kotak-kotak (seperti gambar transparan), jadi jawabannya tidak bocor */
+.adg__ekor--kosong { display: block; aspect-ratio: 300 / 244; opacity: .9;
+  background: repeating-conic-gradient(#D9DDE3 0 25%, #FFFFFF 0 50%) 0 0 / 5cqh 5cqh;
+  -webkit-mask: url("../img/lomba/ekor-benar.png") center / contain no-repeat; mask: url("../img/lomba/ekor-benar.png") center / contain no-repeat; }
+
+/* Ruba di kepala Arena diberi latar langit lembut supaya bulu krem dan putihnya tidak menyatu dengan latar terang */
+.arena-hero { background: linear-gradient(135deg, #CFE8FA 0%, #E3F2FB 55%, #EAF6E1 100%); }
+[data-tema="gelap"] .arena-hero { background: linear-gradient(135deg, #1D3550 0%, #213E52 55%, #24412F 100%); }

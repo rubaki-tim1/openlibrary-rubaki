@@ -56,7 +56,8 @@
     /* Ruba tanpa ekor di kiri, satu ekor PNG di kanan dengan tanda tanya di atasnya */
     "tebak-ekor": (a) => {
       const r = el("img", "adg__ruba adg__ruba--tanpaekor"); r.src = "img/lomba/ruba-tanpa-ekor.png"; r.alt = "";
-      const e = el("img", "adg__ekor"); e.src = "img/lomba/ekor-benar.png"; e.alt = "";
+      /* ekornya tidak diperlihatkan: bentuknya diisi pola kotak-kotak transparan, jadi jawabannya tetap rahasia */
+      const e = el("span", "adg__ekor adg__ekor--kosong");
       a.append(r, e, potong("adg__tanya adg__tanya--ekor", "?"));
     },
     "kuis-kilat": (a) => { const g = el("div", "adg__abcd"); "ABCD".split("").forEach((h, i) => g.append(potong("adg__tombol adg__tombol--" + i, h))); a.append(potong("adg__gelembung", "?"), g, potong("adg__kilat", "⚡")); },
@@ -102,7 +103,7 @@
   [PUNCAK, ...KUIS, ...GAME].forEach((x) => {
     const href = x.id === "puncak" ? "detail.html?id=aku-sayang-ibu&lomba=SOLO" : `permainan.html?game=${x.id}`;
     const aksi = [tautan("Main", href, "btn--primary arena-k__tombol")];
-    if (x.id !== "dandan") aksi.push(tautan("Papan peringkat", `permainan.html?game=${x.id === "puncak" ? "puncak" : x.id}&papan=1`, "btn--ghost arena-k__tombol arena-k__tombol--kecil", "#i-star"));
+    if (x.id !== "dandan") aksi.push(tautan("Papan peringkat", `permainan.html?game=${x.id === "puncak" ? "puncak" : x.id}&papan=1`, "btn--ghost arena-k__tombol arena-k__tombol--kecil", "#i-sinyal"));
     $("#daftarSendiri").append(kartu(x, aksi));
   });
 

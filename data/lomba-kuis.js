@@ -23,9 +23,9 @@ var SAMPUL = {
 
 var PAKET_KUIS = {
   "tebak-ekor": {
-    judul: "Tebak Ekor Ruba",
+    judul: "Detail Kecil Ruba",
     ikon: "img/lomba/ekor-benar.png",
-    ringkas: "Seberapa kenal kamu dengan Ruba? Tebak ekor, warna bulu, dan bukunya.",
+    ringkas: "Seberapa teliti kamu mengenal Ruba? Perhatikan detail kecilnya, dari ekor sampai bukunya.",
     soal: [
       { jenis: "pilih", tanya: "Ruba kehilangan ekornya! Mana ekor Ruba yang benar?", gambar: "img/lomba/ruba-tanpa-ekor.png",
         pilihan: [{ gambar: "img/lomba/ekor-benar.png" }, { gambar: "img/lomba/ekor-kebalik.png" }, { gambar: "img/lomba/ekor-oranye.png" }, { gambar: "img/lomba/ekor-abu.png" }], benar: 0 },

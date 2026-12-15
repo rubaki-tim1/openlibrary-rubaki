@@ -20,13 +20,11 @@
     catch { ul.innerHTML = ""; ul.append(el("li", "papan__kosong", "Papan peringkat belum tersambung. Skor terbaikmu tetap tersimpan di perangkat ini.")); return; }
     ul.innerHTML = "";
     if (!baris.length) { ul.append(el("li", "papan__kosong", "Belum ada skor. Jadilah yang pertama!")); return; }
-    /* cukup 3 teratas, tiap baris diberi bar sinyal: juara 1 tiga batang penuh, juara 3 satu batang */
+    /* cukup 3 teratas, cukup nomor urut 1, 2, 3 */
     baris.slice(0, 3).forEach((b, i) => {
       const li = el("li", "papan__baris" + (b.uid === sorot ? " aku" : ""));
       li.style.setProperty("--i", i);
-      const sinyal = el("span", "papan__sinyal"); sinyal.setAttribute("aria-hidden", "true");
-      for (let k = 0; k < 3; k++) sinyal.append(el("i", k < 3 - i ? "isi" : ""));
-      li.append(sinyal, el("span", "papan__no", String(i + 1)), el("span", "papan__nama", b.nama), el("b", "papan__skor", String(b.skor)));
+      li.append(el("span", "papan__no", String(i + 1)), el("span", "papan__nama", b.nama), el("b", "papan__skor", String(b.skor)));
       ul.append(li);
     });
   }

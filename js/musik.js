@@ -13,6 +13,10 @@
   var SUMBER = "audio/latar.mp3?v=4"; /* naikkan angka v setiap kali file lagu diganti, supaya browser tidak memakai versi lama */
   /* file lagu sudah dilembutkan (nada tinggi diredam, kekerasan diratakan), volume ini menjaganya tetap di belakang */
   var VOLUME = 0.5;
+  /* halaman permainan memakai lagu sendiri yang lebih cepat dan memacu, dibuat dari sintesis marimba, bass, dan ketukan */
+  var SUMBER_GAME = "audio/game.mp3?v=1";
+  function laguHalaman() { return document.body.getAttribute("data-halaman") === "permainan" ? SUMBER_GAME : SUMBER; }
+  function laguGame() { return audio.getAttribute("src") === SUMBER_GAME; }
   var KUNCI_PILIHAN = "rubaki-musik";       // "nyala" atau "mati"
   var KUNCI_DETIK = "rubaki-musik-detik";
 
@@ -23,7 +27,7 @@
   var IKON_MATI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2.5v12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="15.5" r="3" fill="currentColor"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
   var audio = document.createElement("audio");
-  audio.src = SUMBER;
+  audio.src = laguHalaman();
   audio.loop = true;
   /* lagu baru diunduh kalau memang akan diputar, jadi pengunjung yang mematikan musik tidak menghabiskan kuota */
   audio.preload = ambil(localStorage, KUNCI_PILIHAN) === "mati" ? "none" : "auto";
@@ -50,6 +54,7 @@
   var detikAwal = parseFloat(simpanan[0]);
   var waktuSimpan = parseFloat(simpanan[1]);
   var sedangMain = simpanan[2] === "1";
+  if (laguGame()) detikAwal = 0; /* lagu permainan selalu mulai dari awal */
   audio.addEventListener("loadedmetadata", function () {
     if (!(detikAwal > 0)) return;
     var t = detikAwal;
@@ -59,6 +64,7 @@
   }, { once: true });
 
   function catat() {
+    if (laguGame()) return; /* posisi lagu Beranda tidak ditimpa oleh lagu permainan */
     simpan(sessionStorage, KUNCI_DETIK, audio.currentTime.toFixed(2) + "|" + Date.now() + "|" + (audio.paused ? "0" : "1"));
   }
   var terakhirSimpan = 0;
@@ -142,6 +148,19 @@
     if (hal === "pembuka") {
       if (!audio.paused) { jedaPembuka = true; henti(); }
       lepasPemicu();
+      return;
+    }
+    /* masuk atau keluar halaman permainan: ganti lagu, lagu Beranda lanjut dari detik terakhirnya */
+    var mau = laguHalaman();
+    if (audio.getAttribute("src") !== mau) {
+      if (!laguGame() && audio.currentTime > 0) catat();
+      audio.pause();
+      audio.src = mau;
+      if (mau === SUMBER) {
+        var sm = (ambil(sessionStorage, KUNCI_DETIK) || "").split("|"), d = parseFloat(sm[0]);
+        if (d > 0) audio.addEventListener("loadedmetadata", function () { audio.currentTime = d % audio.duration; }, { once: true });
+      }
+      if (boleh) { detikAwal = 0; putar().catch(pasangPemicu); }
       return;
     }
     if (audio.paused && boleh) { jedaPembuka = false; putar().catch(pasangPemicu); }

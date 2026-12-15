@@ -182,7 +182,7 @@
 .papan__baris { display: flex; align-items: center; gap: 10px; background: var(--paper); border-radius: 12px; padding: 8px 12px; font-weight: 600; }
 .papan__baris.aku { box-shadow: 0 0 0 3px var(--orange); }
 /* bar sinyal: baris juara 1 paling lebar, menurun seperti kurva */
-.papan__baris { width: calc(100% - var(--i, 0) * 9%); animation: g-muncul .4s ease both; animation-delay: calc(var(--i, 0) * 90ms); }
+.papan__baris { width: 100%; animation: g-muncul .4s ease both; animation-delay: calc(var(--i, 0) * 90ms); }
 .papan__sinyal { display: flex; align-items: flex-end; gap: 2px; height: 18px; flex: none; }
 .papan__sinyal i { width: 4px; border-radius: 2px; background: var(--sand-line); }
 .papan__sinyal i:nth-child(1) { height: 40%; } .papan__sinyal i:nth-child(2) { height: 70%; } .papan__sinyal i:nth-child(3) { height: 100%; }
@@ -264,3 +264,18 @@
 
 .game__suara { min-height: 40px; padding: 0 14px; font-size: .9rem; margin-left: auto; }
 .game__suara[aria-pressed="false"] { opacity: .7; }
+
+/* nyawa: tiga hati, hati yang hilang mengecil dan memudar pelan */
+.game__bintang.nyawa { display: inline-flex; gap: 6px; letter-spacing: 0; }
+.nyawa__hati { display: inline-grid; width: 28px; height: 28px; color: #E5484D; transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .45s ease, color .45s ease; }
+.nyawa__hati svg { width: 100%; height: 100%; }
+.nyawa__hati.hilang { color: #C9CED6; opacity: .55; transform: scale(.78); }
+.nyawa__hati.lepas { animation: nyawa-lepas .6s ease both; }
+@keyframes nyawa-lepas { 0% { transform: scale(1); color: #E5484D; opacity: 1; } 35% { transform: scale(1.25); } 100% { transform: scale(.78); color: #C9CED6; opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .nyawa__hati, .nyawa__hati.lepas { transition: none; animation: none; } }
+[data-tema="gelap"] .nyawa__hati.hilang { color: #5A6270; }
+
+/* petunjuk Tebak Bayangan */
+.bayangan__clue { display: flex; gap: 10px; align-items: baseline; max-width: 460px; margin: 0 auto 14px; padding: 10px 14px; border-radius: 14px; background: #FFF4E2; color: #5B3A12; font-weight: 600; }
+.bayangan__clue b { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--orange-deep, #C9620C); color: #fff; font: 700 .85rem var(--font-head); }
+[data-tema="gelap"] .bayangan__clue { background: #3A2A18; color: #FFE2BF; }
