@@ -38,6 +38,13 @@
     "peci": "Peci",
     "mahkota": "Mahkota"
   };
+  /* penyesuaian posisi aksesori yang gambarnya kurang pas di kepala: [skala x, skala y, titik jangkar x, y, geser x, y] */
+  const PAS = {
+    "headphone-depan": [1.04, 0.86, 98, 40, 0, -2],
+    "headphone-serong": [0.98, 0.86, 100, 36, 20, -2],
+    "mahkota-depan": [1.25, 1.25, 99, 91, 0, 5],
+    "mahkota-serong": [1.25, 1.25, 104, 92, 2, 5]
+  };
   /* urutan tumpukan: kacamata paling bawah, mahkota paling atas */
   const URUT = ["kacamata", "headphone", "bandana", "peci", "topi-cap", "mahkota"];
 
@@ -91,7 +98,12 @@
       const ctx = c.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(await ambil(`img/ruba/badan/${outfit}-${tampak}.png`), 0, 0);
       if (WARNA[warna].hsv) warnaiBulu(ctx, WARNA[warna].hsv);
-      for (const a of aks) ctx.drawImage(await ambil(`img/ruba/aks/${a}-${tampak}.png`), 0, 0);
+      for (const a of aks) {
+        const g = await ambil(`img/ruba/aks/${a}-${tampak}.png`), k = PAS[`${a}-${tampak}`];
+        if (!k) { ctx.drawImage(g, 0, 0); continue; }
+        const [sx, sy, ax, ay, dx, dy] = k;
+        ctx.drawImage(g, ax - ax * sx + dx, ay - ay * sy + dy, W * sx, H * sy);
+      }
       return c.toDataURL("image/png");
     })();
     hasil.set(kunci, janji);

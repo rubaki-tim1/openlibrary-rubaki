@@ -447,7 +447,8 @@
         } else { ok = jawab != null && +jawab === s.benar; poin = ok ? 500 + bonus : 0; }
         total += poin; if (ok) benar++; else keliru();
         [...pilihan.querySelectorAll("button")].forEach((b) => { b.disabled = true; });
-        if (s.jenis !== "urut") [...pilihan.children].forEach((b, i) => b.classList.add(i === s.benar ? "k-pil--benar" : "k-pil--redup"));
+        /* jawaban benar hijau, pilihan yang salah merah, sisanya redup */
+        if (s.jenis !== "urut") [...pilihan.children].forEach((b, i) => b.classList.add(i === s.benar ? "k-pil--benar" : jawab != null && i === +jawab ? "k-pil--salah" : "k-pil--redup"));
         ruba.ucap(ok ? `${pilihSatu(PUJI)} +${poin} poin` : (jawab == null ? "Waktunya habis! Lanjut, ya." : "Belum tepat. Lihat jawaban yang benar."), ok ? "senang" : "sedih");
         setTimeout(lanjut, 1600);
       };
@@ -800,6 +801,9 @@
   if (gerakPelan) document.documentElement.classList.add("gerak-pelan");
   const tampilSelesai = (hasil) => {
     $("#gameSelesai").hidden = false;
+    /* area main disembunyikan, hasil muncul di tempat yang sama supaya tidak ada ruang kosong */
+    $("#gamePapan").closest(".game").classList.add("game--beres");
+    $("#gameSelesai").scrollIntoView({ behavior: gerakPelan ? "auto" : "smooth", block: "nearest" });
     $("#selesaiJudul").textContent = hasil.judul;
     $("#selesaiTeks").textContent = hasil.teks;
     $("#mainLagi").focus();
@@ -812,7 +816,7 @@
     segarSuara();
   }
   const opsi = { ucap: $("#gameUcap"), ruba: $("#gameRuba"), bintang: $("#gameBintang"), selesai: tampilSelesai };
-  const mulai = () => { $("#gameSelesai").hidden = true; $("#mainLagi").textContent = "Main lagi"; jalankan(id, $("#gamePapan"), opsi); };
+  const mulai = () => { $("#gameSelesai").hidden = true; $("#gamePapan").closest(".game").classList.remove("game--beres"); $("#mainLagi").textContent = "Main lagi"; jalankan(id, $("#gamePapan"), opsi); };
   $("#mainLagi").addEventListener("click", mulai);
   if (id === "puncak") {
     /* hasil membaca dari detail.html?lomba=SOLO disimpan sementara di sessionStorage */
@@ -829,7 +833,10 @@
     Object.assign(K, { ucap: $("#gameUcap"), ruba: $("#gameRuba") });
     if (g.baju) ruba.baju(g.baju);
     ruba.ucap("Ini papan peringkatnya. Siap mengejar puncak?");
-    $("#gameSelesai").hidden = false; $("#selesaiJudul").textContent = "Papan peringkat " + g.judul; $("#selesaiTeks").textContent = "";
+    $("#gameSelesai").hidden = false;
+    /* area main disembunyikan, hasil muncul di tempat yang sama supaya tidak ada ruang kosong */
+    $("#gamePapan").closest(".game").classList.add("game--beres");
+    $("#gameSelesai").scrollIntoView({ behavior: gerakPelan ? "auto" : "smooth", block: "nearest" }); $("#selesaiJudul").textContent = "Papan peringkat " + g.judul; $("#selesaiTeks").textContent = "";
     $("#mainLagi").textContent = "Main sekarang";
     if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), id, 0);
     return;

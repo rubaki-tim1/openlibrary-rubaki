@@ -115,14 +115,14 @@
     else { simpan(localStorage, KUNCI_PILIHAN, "mati"); henti(); }
   });
 
-  /* Musik menyala otomatis hanya saat masuk Beranda. Di halaman lain musik cuma melanjutkan
-     kalau sebelumnya sedang diputar, atau kalau pengunjung menekan tombol musik. */
+  /* Musik menyala otomatis di semua halaman web (Beranda, Koleksi, Event, Arena, Tentang), kecuali pembuka
+     dan halaman baca. Kalau browser menolak putar otomatis, musik mulai pada ketukan pertama. */
   /* Halaman pembuka (preview) selalu tanpa musik: musik dijeda saat masuk dan dilanjutkan saat keluar. */
   var diPembuka = function () { return document.body.getAttribute("data-halaman") === "pembuka"; };
   var jedaPembuka = false;
   function bolehMulai() {
     if (ambil(localStorage, KUNCI_PILIHAN) === "mati" || diPembuka()) return false;
-    return document.body.getAttribute("data-halaman") === "beranda" || sedangMain;
+    return true;
   }
   if (diPembuka() && sedangMain) jedaPembuka = true;
   if (bolehMulai()) putar().catch(pasangPemicu);
@@ -134,7 +134,7 @@
       lepasPemicu();
       return;
     }
-    if (audio.paused && boleh && (hal === "beranda" || jedaPembuka)) { jedaPembuka = false; putar().catch(pasangPemicu); }
+    if (audio.paused && boleh) { jedaPembuka = false; putar().catch(pasangPemicu); }
   }).observe(document.body, { attributes: true, attributeFilter: ["data-halaman"] });
 
 

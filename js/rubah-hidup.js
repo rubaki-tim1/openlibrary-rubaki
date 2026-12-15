@@ -117,8 +117,8 @@
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img class="rh-bola" src="' + D + b[0] + '.png?v=14" alt="" draggable="false">' +
-      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=14" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=15" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=15" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
@@ -134,7 +134,7 @@
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=14" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=15" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
