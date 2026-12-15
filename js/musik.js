@@ -125,6 +125,16 @@
     return true;
   }
   if (diPembuka() && sedangMain) jedaPembuka = true;
+  /* Keluar dari pembuka (tombol Masuk ke RUBAKI, logo, atau menu): musik dinyalakan tepat di klik itu,
+     jadi browser mengizinkannya, dan pilihan "mati" lama dari uji coba ikut dihapus. */
+  EventTarget.prototype.addEventListener.call(document, "click", function (e) {
+    if (!diPembuka()) return;
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || /pembuka\.html|detail\.html|^#/.test(a.getAttribute("href"))) return;
+    simpan(localStorage, KUNCI_PILIHAN, "nyala");
+    jedaPembuka = false;
+    if (audio.paused) putar().catch(pasangPemicu);
+  }, true);
   if (bolehMulai()) putar().catch(pasangPemicu);
   /* pindah halaman tanpa muat ulang (navigasi.js): jeda di pembuka, mulai di Beranda, lanjut setelah keluar pembuka */
   new MutationObserver(function () {
