@@ -101,6 +101,15 @@
 }
 .arena-pilih__item.dipilih label { border-color: var(--orange-deep); background: var(--orange-soft); }
 .arena-pilih__item.dipilih .arena-pilih__no { border: 0; background: var(--orange-deep); }
+/* Cara jadi host: tiga langkah bernomor, di HP jadi satu kolom */
+.arena-cara { list-style: none; counter-reset: cara; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.arena-cara li { counter-increment: cara; position: relative; padding: 14px 14px 14px 56px; border-radius: var(--r-md); background: var(--sand); border: 2px solid var(--sand-line); }
+.arena-cara li::before { content: counter(cara); position: absolute; left: 12px; top: 12px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--orange-deep); color: #fff; font: 700 1.05rem var(--font-head); }
+.arena-cara b { display: block; font: 600 1.05rem/1.25 var(--font-head); }
+.arena-cara span { display: block; margin-top: 4px; color: var(--ink-soft); font-size: .95rem; }
+.arena-cara__catatan { margin: 12px 0 0; font-weight: 600; color: var(--ink-soft); }
+@media (max-width: 799px) { .arena-cara { grid-template-columns: 1fr; } }
 .arena-host__kaki { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .arena-host__urut { margin: 0; flex: 1; min-width: 200px; font-weight: 600; }
 .arena-host--puncak { margin-bottom: 0; }
@@ -117,10 +126,6 @@
 .arena-pilih img.arena-k__rahasia { filter: blur(4px); }
 
 /* Main Sendiri terkunci sebelum event */
-.arena-kunci { margin: 0 0 12px; padding: 12px 16px; border-radius: var(--r-md); background: var(--orange-soft); color: #7A3606; font-weight: 700; }
-.is-terkunci .arena-k { opacity: .6; filter: grayscale(.5); }
-.is-terkunci .arena-k a.btn { pointer-events: none; }
-[data-tema="gelap"] .arena-kunci { background: #4A2E12; color: #FFD9B0; }
 
 /* pilihan permainan host berbentuk kartu seperti Main Sendiri */
 .arena-pilih { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important; }
@@ -129,8 +134,6 @@
 .arena-pilih label > img { width: 100%; height: 110px; object-fit: contain; padding: 10px; background: linear-gradient(#CFEAFB, #E9F6E0); }
 .arena-pilih__teks { padding: 8px 10px 12px; align-items: center; }
 .arena-pilih__no { position: absolute; top: 8px; left: 8px; background: var(--paper); }
-.arena-host--kunci { text-align: left; }
-.arena-host--kunci .btn { margin-top: 12px; gap: 8px; }
 .arena-panel { animation: arena-masuk .35s ease both; }
 @keyframes arena-masuk { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .arena-panel { animation: none; } .arena-pilih label:hover { transform: none; } }

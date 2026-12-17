@@ -1,10 +1,10 @@
 /* =========================================================
    RUBAKI · js/lomba.js
-   Lomba naik bukit untuk event Peluncuran RUBAKI.
+   Lomba naik bukit (Puncak Petualangan). Siapa saja boleh jadi host, tanpa PIN.
 
    Dua tampilan dalam satu halaman:
    - lomba.html?kode=RUBAKI26   pemain: isi nama, pilih rubah, tunggu aba-aba
-   - lomba.html?layar=RUBAKI26  layar depan (operator, proyektor): lobi + QR, bukit, podium
+   - lomba.html?layar=RUBAKI26  layar depan (host: orang tua, guru, panitia; di laptop/proyektor): lobi + QR, bukit, podium
 
    Pemain membaca buku di detail.html?id=...&lomba=KODE. Langkahnya dilaporkan oleh
    js/lomba-pemain.js, dan rubahnya melompat satu batu tiap langkah di layar depan.
@@ -126,7 +126,7 @@
         simpan.taruh("lomba-ruba", pilihan);
         tunggu(kode, data);
       } catch {
-        err.textContent = "Belum bisa bergabung. Coba lagi sebentar, atau tanya kakak panitia.";
+        err.textContent = "Belum bisa bergabung. Coba lagi sebentar, atau tanya kakak pemandu.";
         tombol.disabled = false;
         tombol.textContent = "Gabung lomba";
       }
@@ -162,7 +162,7 @@
   async function mainSoal(kode, aku) {
     mainSoal.jalan = true;
     const daftar = kumpulanSoal();
-    if (!daftar.length) return pesan("Soal belum tersedia", "Tanya kakak panitia, ya.");
+    if (!daftar.length) return pesan("Soal belum tersedia", "Tanya kakak pemandu, ya.");
     const kini = (await S.ambilAku(kode).catch(() => null)) || aku;
     let batu = Math.min(BATU_PUNCAK, kini.langkah || 0), skor = kini.skor || 0, ke = 0, mulai = 0, kunci = false;
     $("#soalRubah").textContent = ""; $("#soalRubah").append(imgRubah(aku, "ls__rubah"));
@@ -404,8 +404,12 @@
     bukaSesi(kodeAwal);
   }
 
+  /* kode acak untuk lomba baru, tanpa huruf yang mirip angka (O, I, L), supaya dua host tidak berebut kode yang sama */
+  const kodeBaru = () => { const h = "ABCDEFGHJKMNPQRSTUVWXYZ"; return "RB" + h[Math.floor(Math.random() * h.length)] + String(Math.floor(100 + Math.random() * 900)); };
+
   function siapkanSesi() {
     $("#panelSiapkan").hidden = false;
+    $("#isianKode").value = kodeBaru();
     $("#panelLobi").hidden = true;
     $("#tombolBuka").addEventListener("click", () => {
       const kode = $("#isianKode").value.trim().toUpperCase();
@@ -428,7 +432,7 @@
       sesi = await S.ambilSesi(kode);
     }
     if (sesi.host !== S.uid) {
-      $("#alamatGabung").textContent = `Kode ${kode} sudah dibuka dari perangkat lain. Pakai kode baru, misalnya ${kode}B.`;
+      $("#alamatGabung").textContent = `Kode ${kode} sudah dipakai host lain. Buka lagi dari Arena supaya dapat kode baru.`;
       $("#tombolMulai").hidden = true;
       return;
     }
@@ -620,7 +624,7 @@
   };
 
   /* ============================== MULAI ============================== */
-  if (q.has("layar")) (window.KunciHost ? KunciHost.minta() : Promise.resolve(true)).then(() => host((q.get("layar") || "").toUpperCase()));
+  if (q.has("layar")) host((q.get("layar") || "").toUpperCase());
   else if (q.get("kode")) pemain(q.get("kode").toUpperCase());
   else pesan("Kode lomba belum ada", "Pindai QR di layar depan untuk bergabung ke lomba.");
 })();
