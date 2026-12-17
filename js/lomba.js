@@ -293,13 +293,13 @@
     const hiasan = [];
     /* kelompok hutan: pohon berkumpul di beberapa titik lereng, sisanya tersebar */
     const HUTAN = [[120, 640], [260, 560], [1180, 560], [1350, 640], [980, 470], [400, 700], [1450, 760], [880, 760]];
-    for (let i = 0; i < 520 && hiasan.length < 130; i++) {
+    for (let i = 0; i < 520 && hiasan.length < 78; i++) {
       let x, y;
       if (r() < 0.6) { const [hx, hy] = HUTAN[r() * HUTAN.length | 0]; x = hx + (r() - 0.5) * 220; y = hy + (r() - 0.5) * 120; }
       else { x = 20 + r() * 1560; y = 240 + r() * 640; }
       if (y < tanah(x) + 26 || y > 890) continue; /* hanya di badan gunung, tidak di langit */
       if (y < 330) continue; /* puncak dibiarkan lapang untuk pesta */
-      if (!jauh(x, y, 70) || diSungai(x, y)) continue;
+      if (!jauh(x, y, 92) || diSungai(x, y)) continue;
       const k = r();
       hiasan.push({ y, svg: k < 0.62 ? pohon(x, y, 0.45 + (y / 900) * 0.7)
         : k < 0.8 ? semak(x, y, 0.6 + (y / 900) * 0.6)
@@ -330,8 +330,6 @@
       kecil.push(`<g transform="translate(${x + geser} ${y}) rotate(${miring})"><ellipse cy="${5 * skala}" rx="${rx}" ry="${ry}" fill="#7F776A"/><ellipse rx="${rx}" ry="${ry}" fill="${["#DDD6C7", "#D3CBBA", "#E6E0D3"][r() * 3 | 0]}" stroke="#B9AF9C" stroke-width="1.5"/><ellipse cx="${-rx * 0.3}" cy="${-ry * 0.3}" rx="${rx * 0.35}" ry="${ry * 0.3}" fill="#fff" opacity=".35"/></g>`);
     }
 
-    /* beberapa pohon di depan jalur, menutupi sebagian batu supaya terasa melewati hutan */
-    const depan = [[566, 650, 0.85], [1000, 630, 0.85], [380, 520, 0.7], [560, 420, 0.6]].map(([x, y, sk]) => pohon(x, y, sk)).join("");
 
     const batu = BATU.slice(1).map(([x, y], i) => {
       const n = i + 1, puncak = n === 11;
@@ -388,7 +386,6 @@
       ${gambarAlas("tenda", 100, 836, 150, 139 / 220)}
       <g transform="translate(232 836)"><path d="M-14 0 l14 -14 l14 14 Z" fill="#7A4A26"/><path d="M-10 0 l10 -22 l10 22 Z" fill="#F28C28" opacity=".9"/><path d="M-5 0 l5 -12 l5 12 Z" fill="#FFD54F"/></g>
       ${batu}
-      ${depan}
       ${tanda}
       <g><path d="M${px - 150} ${py - 118} Q${px} ${py - 88} ${px + 150} ${py - 118}" fill="none" stroke="#6E3F1C" stroke-width="2"/>${bendera}
         <ellipse cx="${px - 150}" cy="${tanah(px - 150) + 6}" rx="10" ry="3" fill="#000" opacity=".18"/><ellipse cx="${px + 150}" cy="${tanah(px + 150) + 6}" rx="10" ry="3" fill="#000" opacity=".18"/>
@@ -453,6 +450,7 @@
         $("#panelPapan").hidden = status !== "main";
         $("#panelPodium").hidden = status !== "selesai";
         document.body.dataset.status = status;
+        papan.atur(); /* label batu perkemahan baru muncul begitu lomba mulai */
         if (status === "selesai") papan.podium();
       }
       papan.mulai = s.mulai;
@@ -498,10 +496,9 @@
       if (!r) {
         const wadah = el("div", "ld__pemain");
         const gambar = imgRubah(p, "ld__rubah-img", null, "serong");
-        const nama = el("span", "ld__nama", p.nama);
-        wadah.append(gambar, nama);
+        wadah.append(gambar);
         this.lapis.append(wadah);
-        r = { data: p, el: wadah, img: gambar, label: nama, batu: 0, antre: [], acak: hash(p.uid) };
+        r = { data: p, el: wadah, img: gambar, batu: 0, antre: [], acak: hash(p.uid) };
         this.pemain.set(p.uid, r);
         wadah.classList.add("is-baru");
         if (document.body.dataset.status === "lobi") suara("audio/sfx/muncul.mp3");
@@ -514,9 +511,23 @@
     this.pemain.forEach((r, id) => { if (!ada.has(id)) { r.el.remove(); this.pemain.delete(id); } });
     $("#jumlahPemain").textContent = this.pemain.size;
     $("#tombolMulai").disabled = !this.pemain.size;
+    this.urutan = [...this.pemain.values()].sort((a, b) => peringkat(a.data, b.data));
     this.atur();
     this.lompat();
     this.papanAtas();
+    this.hadir(daftar);
+    /* layar dibuka ulang saat lomba sudah ditutup: podium digambar lagi begitu data pemain tiba */
+    if (document.body.dataset.status === "selesai") { clearTimeout(this.tundaPodium); this.tundaPodium = setTimeout(() => this.podium(true), 250); }
+  };
+
+  /* lobi: nama yang sudah masuk tampil sebagai deretan kartu kecil, yang terbaru di depan */
+  Papan.prototype.hadir = function (daftar) {
+    const ul = $("#daftarHadir");
+    const MAKS = 14;
+    const urut = [...daftar].sort((a, b) => (b.masuk || 0) - (a.masuk || 0));
+    ul.textContent = "";
+    urut.slice(0, MAKS).forEach((p) => ul.append(el("li", "", p.nama)));
+    if (urut.length > MAKS) ul.append(el("li", "ld__hadir-lagi", `+${urut.length - MAKS} lagi`));
   };
 
   /* menaruh rubah di batunya; rubah di batu yang sama menyebar membentuk gerombol */
@@ -528,7 +539,6 @@
       if (!perBatu.has(k)) perBatu.set(k, []);
       perBatu.get(k).push(r);
     });
-    const atas = new Set(this.urutan.slice(0, this.pemain.size <= 30 ? 30 : 8).map((r) => r.data.uid));
     perBatu.forEach((daftar, k) => {
       const [bx, by] = BATU[k];
       const lebar = k === 0 ? 2.2 : 1;
@@ -541,9 +551,34 @@
         r.el.style.top = (y / 9) + "%";
         r.el.style.zIndex = String(Math.round(y));
         r.el.style.setProperty("--t", tinggi);
-        r.label.hidden = !atas.has(r.data.uid);
       });
     });
+    this.labelBatu(perBatu);
+  };
+
+  /* satu label per batu di bawah batunya: nama yang paling depan di batu itu, ditambah "+N" kalau ramai.
+     Label tidak menumpuk di atas rubah atau angka batu, jadi layar tetap bersih walau pemainnya banyak. */
+  Papan.prototype.labelBatu = function (perBatu) {
+    const lapis = $("#lapisLabel");
+    if (!this.label) this.label = new Map();
+    const urut = new Map(this.urutan.map((r, i) => [r.data.uid, i]));
+    const dipakai = new Set();
+    perBatu.forEach((daftar, k) => {
+      if (k === 0 && document.body.dataset.status !== "main") return; /* lobi: nama ada di deretan kartu */
+      const depan = [...daftar].sort((a, b) => (urut.get(a.data.uid) ?? 0) - (urut.get(b.data.uid) ?? 0))[0];
+      let e = this.label.get(k);
+      if (!e) { e = el("span", "ld__nama"); lapis.append(e); this.label.set(k, e); }
+      e.textContent = "";
+      e.append(el("span", "ld__nama-isi", depan.data.nama));
+      if (daftar.length > 1) e.append(el("b", "ld__nama-lagi", "+" + (daftar.length - 1)));
+      const [bx, by] = BATU[k];
+      e.style.left = (bx / 16) + "%";
+      e.style.top = ((by + (k === 0 ? 34 : k === 11 ? 30 : 24)) / 9) + "%";
+      e.classList.toggle("is-puncak", k === 11);
+      e.hidden = false;
+      dipakai.add(k);
+    });
+    this.label.forEach((e, k) => { if (!dipakai.has(k)) e.hidden = true; });
   };
 
   Papan.prototype.lompat = function () {
@@ -566,20 +601,31 @@
 
   const waktuTeks = (ms) => { const d = Math.max(0, Math.round(ms / 1000)); return Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0"); };
 
+  /* papan peringkat di kanan: 8 teratas, tiap baris punya bilah kemajuan batu 0 sampai 11 */
+  const TAMPIL_PAPAN = 8;
   Papan.prototype.papanAtas = function () {
-    this.urutan = [...this.pemain.values()].sort((a, b) => peringkat(a.data, b.data));
     const ol = $("#papanAtas");
     ol.textContent = "";
-    this.urutan.slice(0, 5).forEach((r) => {
-      const p = r.data;
-      const li = el("li");
-      li.append(imgRubah(p, "ld__mini"));
-      const teks = el("span");
-      teks.append(el("b", "", p.nama), el("small", "", p.selesai ? `Puncak · ${p.skor} poin` : `Batu ${batuDari(p)} dari 11 · ${p.skor} poin`));
+    this.urutan.slice(0, TAMPIL_PAPAN).forEach((r, i) => {
+      const p = r.data, batu = batuDari(p);
+      const li = el("li", "ld__baris" + (i < 3 ? " ld__baris--" + (i + 1) : "") + (p.selesai ? " is-puncak" : ""));
+      li.append(el("span", "ld__no", String(i + 1)), imgRubah(p, "ld__mini"));
+      const teks = el("span", "ld__teks");
+      const atas = el("span", "ld__teks-atas");
+      atas.append(el("b", "", p.nama), el("small", "", `${p.skor} poin`));
+      const bilah = el("span", "ld__bilah");
+      const isi = el("i");
+      isi.style.width = (batu / 11) * 100 + "%";
+      bilah.append(isi);
+      teks.append(atas, bilah, el("small", "ld__posisi", p.selesai ? "Sampai di puncak" : `Batu ${batu} dari 11`));
       li.append(teks);
       ol.append(li);
     });
+    const sisa = this.urutan.length - TAMPIL_PAPAN;
+    $("#papanSisa").hidden = sisa <= 0;
+    $("#papanSisa").textContent = sisa > 0 ? `+${sisa} pemain lain sedang mendaki` : "";
     $("#jumlahSampai").textContent = this.urutan.filter((r) => r.data.selesai).length;
+    $("#jumlahSemua").textContent = this.urutan.length;
   };
 
   Papan.prototype.detik = function () {
@@ -587,7 +633,7 @@
     $("#waktu").textContent = waktuTeks(Date.now() - this.mulai);
   };
 
-  Papan.prototype.podium = function () {
+  Papan.prototype.podium = function (ulang) {
     this.urutan = [...this.pemain.values()].sort((a, b) => peringkat(a.data, b.data));
     const tiga = $("#podium");
     tiga.textContent = "";
@@ -611,12 +657,12 @@
     });
     const lain = $("#peringkatLain");
     lain.textContent = "";
-    this.urutan.slice(3, 10).forEach((r, i) => {
+    this.urutan.slice(3, 11).forEach((r, i) => {
       const li = el("li");
-      li.append(el("span", "", `${i + 4}. ${r.data.nama}`), el("b", "", `${r.data.skor} poin`));
+      li.append(el("span", "ld__no", String(i + 4)), el("span", "ld__lanjut-nama", r.data.nama), el("b", "", `${r.data.skor} poin`));
       lain.append(li);
     });
-    suara("audio/sfx/hore.mp3");
+    if (!ulang) suara("audio/sfx/hore.mp3");
   };
 
   /* ============================== MULAI ============================== */

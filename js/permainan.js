@@ -874,7 +874,7 @@
     Object.assign(K, { ucap: $("#gameUcap"), ruba: $("#gameRuba") });
     ruba.baju({ outfit: "pesta-peluncuran" });
     if (skor) { try { sessionStorage.removeItem("rubaki:puncak-solo"); } catch { /* kosong */ } ruba.ucap("Kamu sampai di puncak!", "senang"); tampilSelesai({ judul: "Sampai di puncak!", teks: `Skormu ${skor} poin.`, skor }); }
-    else { ruba.ucap("Baca satu buku sampai tamat dulu, nanti skormu masuk ke sini."); $("#gameSelesai").hidden = false; $("#selesaiJudul").textContent = "Papan Puncak Petualangan"; $("#selesaiTeks").textContent = ""; if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), "puncak", 0); }
+    else { ruba.ucap("Baca satu buku sampai tamat dulu, nanti skormu masuk ke sini."); $("#gameSelesai").hidden = false; $("#selesaiJudul").textContent = "Papan Puncak Petualangan"; $("#selesaiTeks").textContent = "Tamatkan buku dan jawab kuisnya, skormu masuk papan minggu ini."; if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), "puncak", 0, { judul: false }); }
     return;
   }
   if (new URLSearchParams(location.search).get("papan") === "1") {
@@ -885,9 +885,9 @@
     $("#gameSelesai").hidden = false;
     /* area main disembunyikan, hasil muncul di tempat yang sama supaya tidak ada ruang kosong */
     $("#gamePapan").closest(".game").classList.add("game--beres");
-    $("#gameSelesai").scrollIntoView({ behavior: gerakPelan ? "auto" : "smooth", block: "nearest" }); $("#selesaiJudul").textContent = "Papan peringkat " + g.judul; $("#selesaiTeks").textContent = "";
+    $("#gameSelesai").scrollIntoView({ behavior: gerakPelan ? "auto" : "smooth", block: "nearest" }); $("#selesaiJudul").textContent = "Papan peringkat"; $("#selesaiTeks").textContent = "Main, kirim skormu, dan kejar tiga besar minggu ini!";
     $("#mainLagi").textContent = "Main sekarang";
-    if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), id, 0);
+    if (window.PapanSkor) PapanSkor.tampil($("#gamePapanSkor"), id, 0, { judul: false });
     return;
   }
   mulai();
