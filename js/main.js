@@ -249,12 +249,25 @@ function kartuBuku(b) {
 
 function toggleFavorit(id) {
   const b = cariBuku(id);
+  /* baca ulang dulu dari penyimpanan, supaya perubahan dari tab lain atau halaman baca tidak tertimpa */
+  state.favorit = new Set(simpan.ambil("favorit", [...state.favorit]));
   if (state.favorit.has(id)) { state.favorit.delete(id); toast(`${b.judul} dihapus dari favorit`); }
   else { state.favorit.add(id); toast(`${b.judul} disimpan ke favorit`); }
   simpan.taruh("favorit", [...state.favorit]);
-  if (RUBAKI.saatFavoritBerubah) RUBAKI.saatFavoritBerubah();
+  if (RUBAKI.saatFavoritBerubah) RUBAKI.saatFavoritBerubah(id);
   sinkronTombolFavModal(id);
 }
+
+/* Favorit diubah di tab lain, atau halaman dibuka lagi lewat tombol kembali (browser memakai salinan lama
+   dari cache): daftar dibaca ulang supaya buku yang sudah dihapus tidak muncul lagi di daftar favorit. */
+function segarkanFavorit() {
+  const baru = simpan.ambil("favorit", []);
+  if (baru.length === state.favorit.size && baru.every((id) => state.favorit.has(id))) return;
+  state.favorit = new Set(baru);
+  if (RUBAKI.saatFavoritBerubah) RUBAKI.saatFavoritBerubah();
+}
+window.addEventListener("storage", (e) => { if (e.key === "rubaki-favorit") segarkanFavorit(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted) segarkanFavorit(); });
 
 /* ---------- Detail buku (dialog) ---------- */
 const modalBuku = $("#bookModal");

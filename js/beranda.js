@@ -7,9 +7,11 @@
 (function () {
 
 /* ---------- Koleksi Buku Favorit: buku asli dari spreadsheet tim ----------
-   Spreadsheet tidak punya kolom favorit, jadi tiga buku dipilih dengan urutan:
-   buku yang disimpan pengunjung ke favorit, lalu buku yang bisa dibaca langsung di RUBAKI,
-   lalu buku yang punya sampul. Urutan di spreadsheet dipakai sebagai penentu terakhir, jadi pilihannya tetap.
+   Bagian ini hanya berisi buku yang disimpan pengunjung ke favorit (ikon hati), yang terakhir disimpan
+   paling depan. Belum ada favorit: Ruba mengajak mencari buku di Koleksi. Buku yang dihapus dari favorit
+   pamit dengan animasi, lalu kartu lain bergeser mengisi tempatnya.
+   Banner sorotan di bawah hero tetap selalu berisi tiga buku: favorit dulu, lalu buku pilihan Ruba,
+   dan labelnya membedakan keduanya.
    Kalau spreadsheet gagal dimuat, Beranda menampilkan pesan dan tidak memakai buku contoh. */
 const JENJANG_BERANDA = {
   A: { umur: 5, ket: "Usia 0–7 tahun" }, B1: { umur: 6, ket: "Usia 6–7 tahun" }, B2: { umur: 7, ket: "Usia 7–8 tahun" },
@@ -40,7 +42,15 @@ async function muatBukuBeranda() {
   }
 }
 
-function pilihFavorit() {
+const MAKS_FAVORIT_BERANDA = 3;
+function bukuFavoritku() {
+  if (!bukuSheet) return [];
+  /* Set menyimpan urutan saat ditambah, jadi dibalik supaya yang terakhir disimpan tampil paling depan */
+  return [...state.favorit].reverse().map((id) => bukuSheet.find((b) => b.id === id)).filter(Boolean);
+}
+
+/* tiga buku untuk banner sorotan: favorit, lalu yang bisa dibaca di RUBAKI, lalu yang bersampul */
+function pilihSorotan() {
   if (!bukuSheet) return [];
   const skor = (b) => (state.favorit.has(b.id) ? 4 : 0) + (b.halaman.length ? 2 : 0) + (b.sampul ? 1 : 0);
   return bukuSheet.map((b, i) => [skor(b), i, b]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map((x) => x[2]).slice(0, 3);
@@ -102,7 +112,7 @@ function kartuBeranda(b) {
   /* jenjang jadi lencana kecil di kanan kategori, seperti contoh di Panduan */
   const meta = b.penulis || "";
   return `
-    <article class="book">
+    <article class="book" data-buku="${esc(b.id)}">
       <div class="book__media">
         <a class="book__cover" href="${esc(t.href)}"${atributLuar(t)} aria-label="Baca ${esc(b.judul)}">${sampulBeranda(b)}</a>
         <button type="button" class="fav-btn" data-fav="${esc(b.id)}" aria-pressed="${fav}" aria-label="${fav ? "Hapus" : "Simpan"} ${esc(b.judul)} ${fav ? "dari" : "ke"} favorit">
@@ -130,8 +140,89 @@ function renderBeranda() {
            <p class="empty__text">Periksa koneksi internet, lalu coba muat lagi.</p>
            <button type="button" class="btn btn--primary" id="muatUlangBeranda">Muat ulang</button>
          </div>`
-      : pilihFavorit().map(kartuBeranda).join("");
+      : isiFavorit();
+  /* tombol Lihat Semua langsung membuka filter Favoritku kalau sudah ada favorit */
+  const semua = wadah.closest(".panel")?.querySelector(".pill-link");
+  if (semua) semua.setAttribute("href", bukuFavoritku().length ? "koleksi.html?kategori=favorit" : "koleksi.html");
   renderLanjutBaca();
+}
+
+function isiFavorit() {
+  const fav = bukuFavoritku().slice(0, MAKS_FAVORIT_BERANDA);
+  if (fav.length) return fav.map(kartuBeranda).join("");
+  return `
+    <div class="ruba-status fav-kosong">
+      <img class="ruba-status__img" src="img/ruba/pose/baca.png" alt="">
+      <p class="empty__title">Belum ada buku favorit</p>
+      <p class="empty__text">Ketuk ikon hati di sampul buku yang kamu suka, nanti bukunya tersimpan di sini.</p>
+      <a class="btn btn--primary" href="koleksi.html">Cari Buku di Koleksi</a>
+    </div>`;
+}
+
+/* ---------- Favorit berubah: kartu pamit dengan animasi, kartu lain bergeser ----------
+   Teknik FLIP: posisi kartu dicatat sebelum isi diganti, lalu setiap kartu digeser dari posisi lama
+   ke posisi barunya. Kartu yang baru masuk (misalnya disimpan lewat jendela detail) muncul membesar. */
+const kurangiGerakFav = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let kartuPamit = 0;
+
+function renderBerandaHalus() {
+  const wadah = $("#homeBooks");
+  if (!wadah || kurangiGerakFav() || !wadah.animate) { renderBeranda(); return; }
+  const lama = {};
+  wadah.querySelectorAll(".book[data-buku]").forEach((k) => { lama[k.dataset.buku] = k.getBoundingClientRect(); });
+  const kosongSebelumnya = !!wadah.querySelector(".fav-kosong");
+  renderBeranda();
+  wadah.querySelectorAll(".book[data-buku]").forEach((k) => {
+    const r0 = lama[k.dataset.buku];
+    if (r0) {
+      const r1 = k.getBoundingClientRect();
+      const dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (dx || dy) k.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    } else {
+      k.animate([{ opacity: 0, transform: "scale(.7) translateY(12px)" }, { opacity: 1, transform: "scale(1.04)", offset: 0.7 }, { opacity: 1, transform: "none" }], { duration: 420, easing: "ease-out" });
+    }
+  });
+  const kosong = wadah.querySelector(".fav-kosong");
+  if (kosong && !kosongSebelumnya) kosong.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: "ease-out" });
+}
+
+/* hati kecil abu-abu yang melayang lepas dari tombol, tanda buku keluar dari favorit */
+function hatiLepas(tombol) {
+  const r = tombol.getBoundingClientRect();
+  const h = document.createElement("span");
+  h.className = "hati-lepas";
+  h.setAttribute("aria-hidden", "true");
+  h.innerHTML = '<svg><use href="#i-heart"/></svg>';
+  h.style.left = r.left + r.width / 2 + "px";
+  h.style.top = r.top + r.height / 2 + "px";
+  document.body.appendChild(h);
+  const a = h.animate([
+    { opacity: 1, transform: "translate(-50%, -50%) scale(1)" },
+    { opacity: 1, transform: "translate(-50%, -150%) scale(1.25) rotate(-12deg)", offset: 0.35 },
+    { opacity: 0, transform: "translate(-30%, -320%) scale(.8) rotate(14deg)" },
+  ], { duration: 700, easing: "ease-out" });
+  a.onfinish = a.oncancel = () => h.remove();
+}
+
+function saatFavoritBeranda(id) {
+  perbaruiLabelSorotan();
+  const wadah = $("#homeBooks");
+  const kartu = id && wadah ? [...wadah.querySelectorAll(".book[data-buku]")].find((k) => k.dataset.buku === id) : null;
+  if (!kartu || state.favorit.has(id) || kurangiGerakFav() || !kartu.animate) { if (!kartuPamit) renderBerandaHalus(); return; }
+  /* kartu ditahan di tempatnya sampai animasinya selesai, tombolnya tidak bisa diketuk lagi */
+  kartu.classList.add("book--pamit");
+  const tombol = kartu.querySelector(".fav-btn");
+  if (tombol) { tombol.setAttribute("aria-pressed", "false"); hatiLepas(tombol); }
+  kartuPamit++;
+  const a = kartu.animate([
+    { opacity: 1, transform: "none" },
+    { opacity: 1, transform: "translateY(-10px) rotate(-3deg) scale(1.04)", offset: 0.25 },
+    { opacity: 0, transform: "translateY(24px) rotate(5deg) scale(.55)", filter: "blur(2px)" },
+  ], { duration: 520, easing: "cubic-bezier(.45, 0, .7, .2)", fill: "forwards" });
+  a.onfinish = a.oncancel = () => {
+    kartuPamit--;
+    if (!kartuPamit) renderBerandaHalus();
+  };
 }
 
 /* ---------- Slide "Lanjutkan ceritamu" di hero ----------
@@ -338,7 +429,7 @@ const carousel = (() => {
   tata();
 })();
 
-RUBAKI.saatFavoritBerubah = renderBeranda;
+RUBAKI.saatFavoritBerubah = saatFavoritBeranda;
 renderBeranda();
 carousel.mulai();
 function muatBeranda() {
@@ -575,10 +666,20 @@ aturNavbarBeranda();
    dan sedikit buram, slide baru muncul dari keadaan yang sama, jadi terlihat seperti satu buku berubah
    menjadi buku berikutnya (css/beranda.css). */
 let sorfTimer = null;
+/* buku yang disimpan pengunjung berlabel Favoritmu, sisanya Pilihan Ruba, supaya buku yang tidak
+   difavoritkan tidak ikut disebut favorit */
+function labelSorotan(id) {
+  return state.favorit.has(id)
+    ? `<svg aria-hidden="true"><use href="#i-heart"/></svg>Buku Favoritmu`
+    : `<svg aria-hidden="true"><use href="#i-star"/></svg>Pilihan Ruba`;
+}
+function perbaruiLabelSorotan() {
+  document.querySelectorAll("[data-sorf-label]").forEach((el) => { el.innerHTML = labelSorotan(el.dataset.sorfLabel); });
+}
 function renderSorotanFavorit() {
   const wadah = $("#sorFavorit");
   if (!wadah) return;
-  const fav = pilihFavorit();
+  const fav = pilihSorotan();
   clearInterval(sorfTimer);
   if (!fav.length) { wadah.hidden = true; return; }
   const ikon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -606,7 +707,7 @@ function renderSorotanFavorit() {
       <div class="sorf__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${fav.length}: ${esc(b.judul)}"${i ? " hidden" : ""}>
         ${sampul}
         <div class="sorf__info">
-          <span class="sorf__label">${ikon("i-heart")}Koleksi Buku Favorit</span>
+          <span class="sorf__label" data-sorf-label="${esc(b.id)}">${labelSorotan(b.id)}</span>
           <div class="sorf__tag"><span class="chip ${kat.cls}">${esc(kat.label)}</span>${status ? `<span class="chip sorf__status">${status}</span>` : ""}</div>
           <h2 class="sorf__judul">${esc(b.judul)}</h2>
           ${meta ? `<p class="sorf__meta">${meta}</p>` : ""}
