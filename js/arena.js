@@ -153,7 +153,7 @@
   const kodeBaru = () => { const h = "ABCDEFGHJKMNPQRSTUVWXYZ"; return "RB" + h[Math.floor(Math.random() * h.length)] + String(Math.floor(100 + Math.random() * 900)); };
   /* pengaturan lomba dikemas pendek, misalnya n5.w15.a1.b12345, lalu disimpan di sesi oleh layar depan */
   const aturTeks = () => {
-    const v = (id) => +$("#" + id).value || 0;
+    const v = (nama) => +(document.querySelector(`input[name="${nama}"]:checked`) || {}).value || 0;
     const bagian = [];
     if (v("aturJumlah")) bagian.push("n" + v("aturJumlah"));
     if (v("aturWaktu")) bagian.push("w" + v("aturWaktu"));
@@ -163,6 +163,24 @@
     if (bagian.some((x) => x[0] === "a" || x[0] === "j")) bagian.push("b" + (1 + Math.floor(Math.random() * 2e9)));
     return bagian.join(".");
   };
+  /* pilihan pil di Pengaturan lomba: sorotan oranye meluncur ke pilihan yang diketuk.
+     Posisinya dihitung ulang saat ukuran berubah (panel baru terlihat, layar diputar, teks membungkus). */
+  document.querySelectorAll(".pil").forEach((pil) => {
+    const sorot = pil.querySelector(".pil__sorot");
+    const geser = () => {
+      const c = pil.querySelector("input:checked"); if (!c) return;
+      const o = c.parentElement;
+      sorot.style.width = o.offsetWidth + "px"; sorot.style.height = o.offsetHeight + "px";
+      sorot.style.transform = `translate(${o.offsetLeft}px, ${o.offsetTop}px)`;
+    };
+    pil.addEventListener("change", (e) => {
+      geser();
+      const o = e.target.parentElement; o.classList.remove("pil__opsi--pop"); void o.offsetWidth; o.classList.add("pil__opsi--pop");
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(geser).observe(pil);
+    geser();
+    requestAnimationFrame(() => pil.classList.add("pil--siap")); /* posisi awal tanpa animasi meluncur */
+  });
   $("#bukaRangkaian").addEventListener("click", () => {
     if (!dipilih.length) return;
     const atur = aturTeks();
