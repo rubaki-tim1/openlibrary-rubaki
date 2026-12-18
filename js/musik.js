@@ -98,7 +98,9 @@
   var sengajaJeda = false;   /* true kalau musik dijeda oleh kode ini sendiri, bukan oleh browser atau HP */
   function putar() {
     if (gagalMuat) muatUlang();
-    naikPelan(detikAwal > 0 ? 250 : 2000);
+    /* lanjut dari detik terakhir: naik dalam 0,8 detik (dulu 0,25 detik, terdengar menyentak setelah
+       musik diredupkan di halaman sebelumnya). Lagu dari awal, termasuk lagu permainan: 2 detik. */
+    naikPelan(detikAwal > 0 ? 800 : 2000);
     tampil(true);
     sedangDiminta = true;
     var p;
@@ -197,6 +199,51 @@
     }
     if (audio.paused && boleh) { jedaPembuka = false; putar().catch(pasangPemicu); }
   }).observe(document.body, { attributes: true, attributeFilter: ["data-halaman"] });
+
+  /* ---------- Redup dulu sebelum pindah halaman yang dimuat ulang ----------
+     Halaman Beranda, Koleksi, Event, Arena, Tentang, dan Lencana berpindah lewat fetch (navigasi.js),
+     jadi musik tidak terputus. Halaman permainan (permainan.html, kuis.html, lomba.html) dan halaman
+     baca (detail.html) dibuka dengan muat ulang, dan dulu musik langsung putus di tengah. Sekarang musik
+     diredupkan dulu (0,45 detik), baru halaman berganti; di halaman baru musik naik pelan lagi. */
+  var LAMA_REDUP = 450;
+  var sedangRedup = false;
+  function redupLaluPindah(alamat) {
+    if (sedangRedup) return;
+    if (audio.paused) { location.href = alamat; return; }
+    sedangRedup = true;
+    catat();
+    hentiInterval(fade);
+    var awal = audio.volume, mulai = Date.now();
+    fade = aturInterval(function () {
+      var p = Math.min(1, (Date.now() - mulai) / LAMA_REDUP);
+      audio.volume = Math.max(0, awal * (1 - p) * (1 - p)); /* turun cepat di awal, halus di ujung */
+      if (p >= 1) { hentiInterval(fade); location.href = alamat; }
+    }, 30);
+    /* jaga-jaga kalau timer tertahan (tab di latar): tetap pindah */
+    aturTunda(function () { location.href = alamat; }, LAMA_REDUP + 300);
+  }
+  /* didengar di window (fase gelembung), jadi berjalan SETELAH navigasi.js memutuskan. Tautan yang
+     sudah diambil alih navigasi.js (defaultPrevented) tidak disentuh. */
+  EventTarget.prototype.addEventListener.call(window, "click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; /* cuma pindah #bagian */
+    if (audio.paused) return;
+    e.preventDefault();
+    redupLaluPindah(url.href);
+  });
+  /* dipakai script lain yang pindah halaman lewat kode, misalnya Arena saat membuka layar kuis */
+  window.RubakiMusik = { redupLaluPindah: redupLaluPindah };
+  /* kembali lewat tombol Back setelah diredupkan: halaman dari bfcache masih bervolume 0 */
+  EventTarget.prototype.addEventListener.call(window, "pageshow", function (e) {
+    if (!e.persisted || !sedangRedup) return;
+    sedangRedup = false;
+    if (!audio.paused) naikPelan(800);
+  });
 
   /* Musik berhenti tanpa lewat tombol: HP masuk latar, panggilan masuk, atau suara lain mengambil alih.
      Tombol ikut menunjukkan mati (sebelumnya tetap terlihat menyala padahal sunyi), lalu musik dicoba lagi

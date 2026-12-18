@@ -28,38 +28,67 @@
   let papan = null;
   const jejak = { mulai: 0, salah: 0 };
   /* ---------- Efek suara permainan ----------
-     klik  : ketukan marimba kayu audio/sfx/ketuk-1..3.mp3
-     benar : audio/sfx/benar.mp3 (tiga nada naik) atau bintang-1..3.mp3
-     salah : audio/sfx/salah.mp3 (dua nada marimba turun yang lembut)
-     selesai: audio/sfx/hore.mp3
-     Suara selalu menyala, tanpa tombol nyala dan mati. */
+     Semua efek adalah rekaman alat musik sungguhan dari Versilian Community Sample Library (CC0),
+     bukan bunyi buatan synth. Sumber tiap file ada di audio/sfx/SUMBER.md.
+     klik   : ketukan wood block  audio/sfx/ketuk-1..3.mp3
+     langkah: ketukan slit drum kayu saat Ruba melangkah di Labirin  langkah-1..3.mp3
+     nabrak : slit drum rendah saat Ruba menabrak dinding Labirin  nabrak.mp3
+     benar  : xylophone tiga nada naik (benar.mp3) atau glockenspiel (bintang-1..3.mp3)
+     salah  : dua nada marimba turun yang lembut  salah.mp3
+     selesai: arpeggio xylophone dengan lonceng angin  hore.mp3
+     File diputar lewat Web Audio supaya langsung berbunyi saat diketuk (penting di HP); kalau
+     browser tidak mendukung, dipakai elemen <audio> biasa. Suara selalu menyala. */
   const sfx = (() => {
+    const V = "?v=2"; /* naikkan kalau file di audio/sfx/ diganti */
     let ctx = null;
     const nyala = () => true;
-    const ac = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx; };
-    const nada = (frek, mulai, lama, jenis, kuat) => {
-      const c = ac(); if (!c) return;
-      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + mulai;
-      o.type = jenis || "triangle"; o.frequency.setValueAtTime(frek, t);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kuat || 0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + lama + 0.02);
+    const ac = () => {
+      if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C(); } catch { return null; } }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
     };
-    const cache = {};
-    const file = (src, vol) => { try { const a = (cache[src] = cache[src] || new Audio(src)).cloneNode(); a.volume = vol || 0.6; a.play().catch(() => {}); } catch { /* tanpa suara */ } };
+    const buffer = {};
+    const muat = (src) => {
+      const c = ac(); if (!c || !window.fetch) return null;
+      if (!buffer[src]) {
+        buffer[src] = fetch(src + V).then((r) => r.arrayBuffer())
+          .then((d) => new Promise((ok, gagal) => c.decodeAudioData(d, ok, gagal)))
+          .catch(() => { buffer[src] = null; return null; });
+      }
+      return buffer[src];
+    };
+    const cadangan = {};
+    const lewatAudio = (src, vol) => { try { const a = (cadangan[src] = cadangan[src] || new Audio(src + V)).cloneNode(); a.volume = vol; a.play().catch(() => {}); } catch { /* tanpa suara */ } };
+    const file = (src, vol = 0.6, nada = 1) => {
+      const c = ac(), janji = muat(src);
+      if (!c || !janji) { lewatAudio(src, vol); return; }
+      janji.then((buf) => {
+        if (!buf) { lewatAudio(src, vol); return; }
+        const s = c.createBufferSource(), g = c.createGain();
+        s.buffer = buf; s.playbackRate.value = nada; g.gain.value = vol;
+        s.connect(g).connect(c.destination); s.start();
+      });
+    };
+    /* file yang sering dipakai disiapkan saat permainan dimulai, supaya bunyi pertama tidak telat */
+    const siapkan = () => { ["ketuk-1", "ketuk-2", "ketuk-3", "benar", "salah", "langkah-1", "langkah-2", "langkah-3", "nabrak"].forEach((n) => muat(`audio/sfx/${n}.mp3`)); };
+    const salahSatu = (n) => 1 + Math.floor(Math.random() * n);
     return {
-      nyala,
+      nyala, siapkan,
       atur(v) { try { localStorage.setItem("rubaki:sfx", v ? "nyala" : "mati"); } catch { /* kosong */ } },
-      /* ketukan marimba kayu (tiga nada bergantian), bukan bip; dibuat dari sintesis suara, file di audio/sfx/ */
-      klik() { if (nyala()) file(`audio/sfx/ketuk-${1 + Math.floor(Math.random() * 3)}.mp3`, 0.35); },
-      benar() { if (nyala()) file(Math.random() < .5 ? "audio/sfx/benar.mp3" : `audio/sfx/bintang-${1 + Math.floor(Math.random() * 3)}.mp3`, 0.55); },
-      salah() { if (nyala()) file("audio/sfx/salah.mp3", 0.5); },
-      selesai() { if (nyala()) file("audio/sfx/hore.mp3", 0.7); }
+      klik() { if (nyala()) file(`audio/sfx/ketuk-${salahSatu(3)}.mp3`, 0.32); },
+      /* nada langkah sedikit diacak supaya tidak terdengar seperti satu bunyi yang diulang-ulang */
+      langkah() { if (nyala()) file(`audio/sfx/langkah-${salahSatu(3)}.mp3`, 0.3, 0.96 + Math.random() * 0.08); },
+      nabrak() { if (nyala()) file("audio/sfx/nabrak.mp3", 0.35); },
+      benar() { if (nyala()) file(Math.random() < .5 ? "audio/sfx/benar.mp3" : `audio/sfx/bintang-${salahSatu(3)}.mp3`, 0.5); },
+      salah() { if (nyala()) file("audio/sfx/salah.mp3", 0.45); },
+      selesai() { if (nyala()) file("audio/sfx/hore.mp3", 0.6); }
     };
   })();
   /* tik setiap tombol di papan permainan ditekan (semua permainan, juga di HP saat Main Bareng) */
   document.addEventListener("pointerdown", (e) => {
     const t = e.target.closest && e.target.closest("button");
-    if (t && !t.disabled && K.papan && K.papan.contains(t)) sfx.klik();
+    /* tombol yang punya bunyi sendiri (panah Labirin) diberi data-sunyi supaya tidak berbunyi dobel */
+    if (t && !t.disabled && !t.hasAttribute("data-sunyi") && K.papan && K.papan.contains(t)) sfx.klik();
   }, true);
   const keliru = () => {
     if (K.habis) return;
@@ -304,21 +333,65 @@
       });
       const tujuan = n * n - 1;
       kisi.children[tujuan].append(Object.assign(el("span", "lab__rak", "📚"), { ariaHidden: "true" }));
-      const pion = el("img", "lab__ruba"); pion.alt = ""; pion.src = "img/maskot-kecil.png";
+      /* Ruba berjalan di lapisan sendiri di atas kisi dan meluncur dari petak ke petak (transform),
+         bukan dipindah ke petak berikutnya sekaligus. Tiap langkah: meluncur, melompat kecil, condong
+         ke arah jalan. Menabrak dinding: terdorong sedikit ke dinding lalu memantul balik. */
+      const pion = el("span", "lab__pion"), lompat = el("span", "lab__lompat"), img = el("img", "lab__ruba");
+      img.alt = ""; img.src = "img/maskot-kecil.png"; img.draggable = false;
+      lompat.append(img); pion.append(lompat); kisi.append(pion);
       let pos = 0;
-      const taruh = () => { kisi.children[pos].append(pion); };
+      const LAMA = gerakPelan ? 0 : 150; /* ms per petak; sama dengan transisi di css/permainan.css */
+      const taruh = () => { pion.style.setProperty("--x", pos % n); pion.style.setProperty("--y", Math.floor(pos / n)); };
       taruh();
-      const gerak = (k) => {
-        const x = pos % n, y = Math.floor(pos / n);
-        const t = { atas: [0, -1, 0], kanan: [1, 0, 1], bawah: [0, 1, 2], kiri: [-1, 0, 3] }[k];
-        if (!t || sel[pos].d[t[2]]) { goyang(pion); return; }
-        pos = (y + t[1]) * n + x + t[0]; taruh();
-        if (pos === tujuan) { lepas(); kisi.classList.add("sampai"); beres(); }
+      const ulangAnimasi = (node, kelas) => { node.classList.remove("melangkah", "nabrak", "sorak"); void node.offsetWidth; node.classList.add(kelas); };
+      /* antrean langkah: tombol yang ditekan cepat atau ditahan tetap dijalankan satu per satu dengan
+         irama yang sama, paling banyak dua langkah menunggu supaya Ruba tidak terus jalan setelah dilepas */
+      const antre = [];
+      let jalan = false, beresSudah = false;
+      const ARAH = { atas: [0, -1, 0], kanan: [1, 0, 1], bawah: [0, 1, 2], kiri: [-1, 0, 3] };
+      const langkahBerikut = () => {
+        if (beresSudah || !antre.length) { jalan = false; return; }
+        jalan = true;
+        const k = antre.shift(), t = ARAH[k], x = pos % n, y = Math.floor(pos / n);
+        lompat.style.setProperty("--bx", t[0]); lompat.style.setProperty("--by", t[1]);
+        if (sel[pos].d[t[2]]) {
+          sfx.nabrak(); ulangAnimasi(lompat, "nabrak");
+          antre.length = 0; /* berhenti di dinding, sisa tekanan dibuang */
+          setTimeout(() => { jalan = false; }, gerakPelan ? 0 : 200);
+          return;
+        }
+        pos = (y + t[1]) * n + x + t[0];
+        taruh(); sfx.langkah();
+        if (t[0]) lompat.style.setProperty("--condong", t[0]);
+        ulangAnimasi(lompat, "melangkah");
+        if (pos === tujuan) {
+          beresSudah = true; lepas(); antre.length = 0;
+          setTimeout(() => { kisi.classList.add("sampai"); ulangAnimasi(lompat, "sorak"); beres(); }, LAMA);
+          return;
+        }
+        setTimeout(langkahBerikut, LAMA);
       };
+      const gerak = (k) => {
+        if (beresSudah || !ARAH[k]) return;
+        if (antre.length < 2) antre.push(k);
+        if (!jalan) langkahBerikut();
+      };
+      /* tombol panah: sekali ketuk satu langkah, ditahan berjalan terus */
       const tombol = el("div", "lab__panah");
       [["atas", "↑"], ["kiri", "←"], ["bawah", "↓"], ["kanan", "→"]].forEach(([k, t]) => {
         const b = el("button", "lab__p lab__p--" + k, t); b.type = "button"; b.setAttribute("aria-label", "Gerak ke " + k);
-        b.addEventListener("click", () => gerak(k)); tombol.append(b);
+        b.setAttribute("data-sunyi", "");
+        let tahan = null, ulang = null, dariSentuh = false;
+        const henti = () => { clearTimeout(tahan); clearInterval(ulang); tahan = ulang = null; };
+        b.addEventListener("pointerdown", (e) => {
+          dariSentuh = true; henti(); gerak(k);
+          try { b.setPointerCapture(e.pointerId); } catch { /* kosong */ }
+          tahan = setTimeout(() => { ulang = setInterval(() => gerak(k), LAMA + 20); }, 320);
+        });
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach((j) => b.addEventListener(j, henti));
+        /* klik dari keyboard (Enter/Spasi) tidak lewat pointerdown */
+        b.addEventListener("click", () => { if (dariSentuh) { dariSentuh = false; return; } gerak(k); });
+        tombol.append(b);
       });
       const KUNCI = { ArrowUp: "atas", ArrowDown: "bawah", ArrowLeft: "kiri", ArrowRight: "kanan", w: "atas", s: "bawah", a: "kiri", d: "kanan" };
       const tekan = (e) => { if (KUNCI[e.key]) { e.preventDefault(); gerak(KUNCI[e.key]); } };
@@ -837,6 +910,7 @@
     segarNyawa(false);
     papan = wadah; jejak.mulai = Date.now(); jejak.salah = 0;
     if (g.baju) ruba.baju(g.baju);
+    sfx.siapkan();
     g.jalan();
     return true;
   }
