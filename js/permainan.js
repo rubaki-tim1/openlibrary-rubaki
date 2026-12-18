@@ -12,7 +12,7 @@
      ingat    Ingat Urutan Ruba       ulangi urutan tombol yang menyala, makin lama makin panjang
      rapikan  Rapikan Rak             ketuk buku bernomor dari kecil ke besar
      bayangan Tebak Bayangan          kenali Ruba dari bayangannya
-     misi     Misi Pustakawan Cilik   quest tiga tahap: cari buku, antar ke rak, hitung pengunjung
+     misi     Misi Pustakawan Cilik   satu cerita: ikuti jejak ke buku hilang, rapikan rak, layani teman
      <paket>  tujuh kuis dari data/lomba-kuis.js, dimainkan sendiri dengan penghitung waktu
      puncak   hasil Puncak Petualangan main sendiri (dibaca di detail.html?lomba=SOLO)
    Skor tiap permainan 100 sampai 1000, dihitung dari waktu dan jumlah salah (lihat hitungSkor).
@@ -822,100 +822,289 @@
     });
   }
 
-  /* =================== 11. MISI PUSTAKAWAN CILIK (quest tiga tahap) =================== */
+  /* =================== 11. MISI PUSTAKAWAN CILIK (satu cerita, tiga tahap) ===================
+     Ceritanya: perpustakaan Ruba mau buka, tapi satu buku dibawa main Kucing Pus ke taman.
+       0. Layar cerita: apa yang hilang dan tiga tugasnya (ditampilkan sebelum waktu mulai dihitung).
+       1. Ikuti jejak: jejak kaki dari gerbang taman berakhir di tempat bukunya disembunyikan.
+       2. Rapikan rak: buku datang satu per satu, masukkan ke rak yang warna dan lambangnya sama.
+          Buku yang ditemukan di tahap 1 jadi buku terakhir.
+       3. Layani teman: tiap teman minta satu jenis buku, ketuk raknya. Teman terakhir mencari buku
+          yang tadi hilang.
+     Permainan ini tanpa nyawa: salah ketuk cuma memberi petunjuk (dan sedikit mengurangi skor),
+     karena anak sedang mencari, bukan menebak. Gambar semuanya vektor datar tanpa garis tepi. */
+  const MISI_SVG = (isi, vb = "0 0 48 48") => `<svg viewBox="${vb}" aria-hidden="true" focusable="false">${isi}</svg>`;
+  const MISI_LAMBANG = {
+    bintang: '<path d="M24 9l4.3 8.9 9.7 1.3-7.1 6.8 1.8 9.6L24 31l-8.7 4.6 1.8-9.6-7.1-6.8 9.7-1.3z" fill="currentColor"/>',
+    bulan: '<path d="M28 9a15 15 0 1 0 10 25A12.5 12.5 0 0 1 28 9z" fill="currentColor"/>',
+    daun: '<path d="M11 37C10 21 21 10 38 10c0 17-10 28-27 27z" fill="currentColor"/><path d="M14 34L30 18" stroke="rgba(0,0,0,.18)" stroke-width="2.5" stroke-linecap="round"/>'
+  };
+  /* tiga jenis buku. warna sampul diambil dari palet DESIGN.md (merah tidak dipakai, khusus peringatan) */
+  const MISI_JENIS = [
+    { n: "Cerita", w: "#F78820", gelap: "#D9700F", teks: "#49351F", lambang: "bintang",
+      judul: ["Kancil yang Cerdik", "Si Kura Pergi ke Pasar", "Bebek Kecil Berani"],
+      minta: ["Aku mau buku dongeng, dong!", "Ada cerita hewan yang lucu?"] },
+    { n: "Sains", w: "#346FB6", gelap: "#234E86", teks: "#FFFFFF", lambang: "bulan",
+      judul: ["Kenapa Bulan Bersinar?", "Ke Mana Air Hujan Pergi?", "Kenalan dengan Magnet"],
+      minta: ["Aku penasaran soal bulan dan bintang!", "Aku mau buku percobaan, ada?"] },
+    { n: "Alam", w: "#0EAC49", gelap: "#087A32", teks: "#FFFFFF", lambang: "daun",
+      judul: ["Pohon Sahabatku", "Kupu-Kupu di Kebun", "Hutan Bakau Kita"],
+      minta: ["Aku suka pohon dan bunga!", "Ada buku tentang kebun?"] }
+  ];
+  const misiBuku = (j) => {
+    const x = MISI_JENIS[j];
+    return MISI_SVG(`<ellipse cx="24" cy="44" rx="13" ry="2.4" fill="#000" opacity=".1"/>
+      <rect x="10" y="5" width="29" height="37" rx="4" fill="${x.w}"/><rect x="10" y="5" width="7" height="37" rx="3" fill="${x.gelap}"/>
+      <rect x="35" y="8" width="4" height="31" rx="1.5" fill="#FFF3E2"/>
+      <g transform="translate(15.5 12) scale(.42)" style="color:${x.teks}">${MISI_LAMBANG[x.lambang]}</g>`);
+  };
+  const MISI_TEMPAT = {
+    semak: MISI_SVG('<ellipse cx="24" cy="42" rx="17" ry="3" fill="#000" opacity=".1"/><circle cx="15" cy="30" r="10" fill="#4FA34A"/><circle cx="33" cy="30" r="10" fill="#4FA34A"/><circle cx="24" cy="22" r="12" fill="#62B85A"/><rect x="7" y="30" width="34" height="11" rx="5.5" fill="#4FA34A"/><circle cx="19" cy="19" r="3" fill="#8DD07F"/><circle cx="31" cy="29" r="1.8" fill="#E2574C"/><circle cx="16" cy="33" r="1.8" fill="#E2574C"/>'),
+    pohon: MISI_SVG('<ellipse cx="24" cy="44" rx="12" ry="2.6" fill="#000" opacity=".1"/><rect x="20.5" y="26" width="7" height="18" rx="3" fill="#9A6330"/><circle cx="24" cy="18" r="13" fill="#2E8B57"/><circle cx="15" cy="24" r="8" fill="#2E8B57"/><circle cx="33" cy="24" r="8" fill="#2E8B57"/><circle cx="20" cy="13" r="4" fill="#4FAE73"/>'),
+    bunga: MISI_SVG('<ellipse cx="24" cy="43" rx="16" ry="2.6" fill="#000" opacity=".1"/><path d="M12 42c0-8 2-13 4-16M24 42V22M36 42c0-8-2-13-4-16" stroke="#4FA34A" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="19" cy="38" rx="6" ry="3" fill="#62B85A" transform="rotate(-25 19 38)"/><ellipse cx="29" cy="38" rx="6" ry="3" fill="#62B85A" transform="rotate(25 29 38)"/><g fill="#F28AB2"><circle cx="16" cy="20" r="4"/><circle cx="16" cy="28" r="4"/><circle cx="12" cy="24" r="4"/><circle cx="20" cy="24" r="4"/></g><circle cx="16" cy="24" r="2.6" fill="#FFB705"/><g fill="#B3E0EE"><circle cx="32" cy="20" r="4"/><circle cx="32" cy="28" r="4"/><circle cx="28" cy="24" r="4"/><circle cx="36" cy="24" r="4"/></g><circle cx="32" cy="24" r="2.6" fill="#FFB705"/><g fill="#FFB705"><circle cx="24" cy="12" r="4"/><circle cx="24" cy="20" r="4"/><circle cx="20" cy="16" r="4"/><circle cx="28" cy="16" r="4"/></g><circle cx="24" cy="16" r="2.6" fill="#F78820"/>'),
+    jamur: MISI_SVG('<ellipse cx="24" cy="43" rx="14" ry="2.6" fill="#000" opacity=".1"/><rect x="18" y="24" width="12" height="18" rx="5" fill="#FFF1DA"/><path d="M6 26C6 15 14 8 24 8s18 7 18 18z" fill="#E2574C"/><circle cx="16" cy="17" r="3" fill="#FFF8E9"/><circle cx="28" cy="14" r="2.4" fill="#FFF8E9"/><circle cx="33" cy="21" r="2.6" fill="#FFF8E9"/>')
+  };
+  const MISI_GERBANG = MISI_SVG('<rect x="6" y="14" width="6" height="28" rx="3" fill="#9A6330"/><rect x="36" y="14" width="6" height="28" rx="3" fill="#9A6330"/><rect x="12" y="20" width="24" height="5" rx="2.5" fill="#C98A4B"/><rect x="12" y="31" width="24" height="5" rx="2.5" fill="#C98A4B"/><path d="M4 14l5-6 5 6zM34 14l5-6 5 6z" fill="#7A4A20"/>');
+  /* satu jejak = dua telapak kecil, kiri dan kanan, diputar ke arah petak berikutnya */
+  const MISI_TAPAK = '<g><ellipse cx="0" cy="3" rx="4" ry="3.4"/><circle cx="-4.2" cy="-2.6" r="1.6"/><circle cx="-1.4" cy="-5" r="1.6"/><circle cx="1.6" cy="-5" r="1.6"/><circle cx="4.3" cy="-2.6" r="1.6"/></g>';
+  const misiJejak = (sudut) => MISI_SVG(`<g transform="rotate(${sudut} 24 24)" fill="currentColor"><g transform="translate(17 30)">${MISI_TAPAK}</g><g transform="translate(31 18)">${MISI_TAPAK}</g></g>`);
+  const misiLambang = (x) => MISI_SVG(MISI_LAMBANG[x]);
+
+  const MISI_TAHAP = ["Ikuti jejak", "Rapikan rak", "Layani teman"];
+  function misiPenunjuk(aktif) {
+    const ol = el("ol", "misi__tahap");
+    ol.setAttribute("aria-label", `Tahap ${aktif + 1} dari 3: ${MISI_TAHAP[aktif]}`);
+    MISI_TAHAP.forEach((t, i) => {
+      const li = el("li", i < aktif ? "beres" : i === aktif ? "aktif" : "");
+      li.append(el("b", "", i < aktif ? "✓" : String(i + 1)), el("span", "", t));
+      ol.append(li);
+    });
+    return ol;
+  }
+  /* salah ketuk di misi: tanpa memotong nyawa, cuma dicatat untuk skor */
+  const misiMeleset = () => { if (K.habis) return; jejak.salah++; sfx.salah(); };
+
   async function misi() {
-    bintang(0, 3);
-    await misiCari(); ruba.ucap("Misi 1 beres! Bukunya ketemu.", "senang"); await tunda(1100);
-    bintang(1, 3);
-    await misiAntar(); ruba.ucap("Misi 2 beres! Semua buku di rak yang tepat.", "senang"); await tunda(1100);
-    bintang(2, 3);
-    await misiHitung();
-    bintang(3, 3);
-    selesai("Misi selesai, Pustakawan Cilik!", "Kamu menemukan buku, merapikan rak, dan menghitung pengunjung.");
+    K.pakaiNyawa = false; segarNyawa(false);
+    const hilang = { j: Math.floor(Math.random() * 3) };
+    hilang.judul = pilihSatu(MISI_JENIS[hilang.j].judul);
+    await misiBuka(hilang);
+    jejak.mulai = Date.now(); jejak.salah = 0; /* waktu dihitung setelah cerita dibaca */
+    await misiCari(hilang);
+    const rak = [[], [], []];
+    await misiRapikan(hilang, rak);
+    const dilayani = await misiLayani(hilang, rak);
+    if (dilayani == null) return;
+    selesai("Perpustakaan buka, Pustakawan Cilik!", `Kamu menemukan buku “${hilang.judul}”, merapikan rak, dan melayani ${dilayani} teman.`);
   }
-  /* tahap 1: cari buku yang hilang di taman. Ketukan salah memberi petunjuk arah. */
-  function misiCari() {
+  /* 0. cerita pembuka */
+  function misiBuka(hilang) {
     return new Promise((beres) => {
       papan.innerHTML = "";
-      const KOL = 4, BAR = 3, HIAS = ["🌳", "🌼", "🌻", "🌷", "🍄", "🌿"]; /* tanpa 🪨: emoji baru itu jadi kotak kosong di HP/Windows lama */
-      const target = Math.floor(Math.random() * KOL * BAR);
-      papan.append(el("p", "misi__judul", "Misi 1 dari 3 · Cari buku yang hilang"));
-      const kisi = el("div", "misi__taman");
-      ruba.ucap("Buku perpustakaan hilang di taman! Ketuk tempat yang kamu curigai.");
-      for (let i = 0; i < KOL * BAR; i++) {
-        const b = el("button", "misi__petak", pilihSatu(HIAS)); b.type = "button"; b.setAttribute("aria-label", "Tempat " + (i + 1));
-        b.addEventListener("click", () => {
-          if (i === target) { b.textContent = "📖"; b.classList.add("ketemu"); [...kisi.children].forEach((x) => { x.disabled = true; }); setTimeout(beres, 500); return; }
-          keliru(); b.disabled = true; b.classList.add("kosong");
-          const dx = (target % KOL) - (i % KOL), dy = Math.floor(target / KOL) - Math.floor(i / KOL);
-          const arah = [dy < 0 ? "atas" : dy > 0 ? "bawah" : "", dx < 0 ? "kiri" : dx > 0 ? "kanan" : ""].filter(Boolean).join(" ");
-          ruba.ucap(`Bukan di sini. Coba lebih ke ${arah}!`, "sedih");
-        });
-        kisi.append(b);
+      ruba.ucap("Tolong aku, ya! Perpustakaan sebentar lagi buka.");
+      const w = el("div", "misi__buka");
+      const buku = el("div", "misi__buka-buku"); buku.innerHTML = misiBuku(hilang.j);
+      const teks = el("div", "misi__buka-teks");
+      teks.append(buku, el("h2", "misi__buka-judul", "Bukunya hilang!"));
+      const p = el("p");
+      p.append("Kucing Pus membawa buku ", el("b", "", `“${hilang.judul}”`), " main ke taman. Padahal sebentar lagi teman-teman datang mau pinjam buku.");
+      teks.append(p);
+      const daftar = el("ol", "misi__buka-tugas");
+      [["Ikuti jejak kaki Pus di taman sampai bukunya ketemu.", "jejak"],
+       ["Rapikan buku ke rak yang warnanya sama.", "rak"],
+       ["Layani teman yang datang meminjam buku.", "teman"]].forEach(([t, k]) => {
+        const li = el("li", "misi__buka-" + k); li.append(el("span", "", t)); daftar.append(li);
+      });
+      const mulai = el("button", "btn btn--primary misi__mulai", "Mulai misi"); mulai.type = "button";
+      mulai.addEventListener("click", () => beres(), { once: true });
+      teks.append(daftar, mulai);
+      w.append(teks);
+      papan.append(w);
+      mulai.focus({ preventScroll: true });
+    });
+  }
+  /* 1. ikuti jejak sampai ke tempat bukunya disembunyikan */
+  function misiJalur(KOL, BAR, mulai, panjang) {
+    const tetangga = (c) => { const x = c % KOL, y = Math.floor(c / KOL), h = []; if (y > 0) h.push(c - KOL); if (x < KOL - 1) h.push(c + 1); if (y < BAR - 1) h.push(c + KOL); if (x > 0) h.push(c - 1); return h; };
+    for (let coba = 0; coba < 400; coba++) {
+      const jalur = [mulai];
+      while (jalur.length < panjang) {
+        const ujung = jalur[jalur.length - 1];
+        /* petak baru tidak boleh menempel ke jalur lama (kecuali ujungnya), supaya jejaknya jelas satu garis */
+        const bisa = tetangga(ujung).filter((c) => !jalur.includes(c) && tetangga(c).every((t) => t === ujung || !jalur.includes(t)));
+        if (!bisa.length) break;
+        jalur.push(pilihSatu(bisa));
       }
-      papan.append(kisi);
-    });
+      if (jalur.length === panjang) return jalur;
+    }
+    return null;
   }
-  /* tahap 2: antar buku ke rak sesuai warna sampul. Ketuk buku, lalu ketuk raknya. */
-  function misiAntar() {
+  function misiCari(hilang) {
     return new Promise((beres) => {
       papan.innerHTML = "";
-      const JENIS = [{ w: "#B03A48", n: "Cerita", e: "📕" }, { w: "#2F63A8", n: "Sains", e: "📘" }, { w: "#2E8B57", n: "Alam", e: "📗" }];
-      const buku = acak([0, 0, 1, 1, 2, 2]);
-      let dipegang = null, sisa = buku.length;
-      papan.append(el("p", "misi__judul", "Misi 2 dari 3 · Antar buku ke rak yang tepat"));
-      ruba.ucap("Ketuk satu buku, lalu ketuk rak yang warnanya sama.");
-      const meja = el("div", "misi__meja"), rakDaftar = el("div", "misi__rak");
-      buku.forEach((j) => {
-        const b = el("button", "misi__buku", JENIS[j].e); b.type = "button"; b.setAttribute("aria-label", "Buku " + JENIS[j].n);
-        b.addEventListener("click", () => {
-          [...meja.children].forEach((x) => x.classList.remove("dipegang"));
-          dipegang = { b, j }; b.classList.add("dipegang");
-          ruba.ucap(`Buku ${JENIS[j].n}. Ke rak mana?`);
-        });
-        meja.append(b);
-      });
-      JENIS.forEach((x, j) => {
-        const r = el("button", "misi__rak-k"); r.type = "button"; r.style.setProperty("--w", x.w);
-        r.append(el("b", "", "Rak " + x.n), el("span", "misi__isi"));
-        r.addEventListener("click", () => {
-          if (!dipegang) { ruba.ucap("Pilih bukunya dulu, ya."); return; }
-          if (dipegang.j !== j) { keliru(); goyang(r); ruba.ucap("Warnanya beda. Cari rak yang cocok!", "sedih"); return; }
-          r.querySelector(".misi__isi").textContent += x.e;
-          dipegang.b.remove(); dipegang = null; sisa--;
-          if (!sisa) setTimeout(beres, 400); else ruba.ucap(pilihSatu(PUJI) + ` Tinggal ${sisa} buku.`, "senang");
-        });
-        rakDaftar.append(r);
-      });
-      papan.append(meja, rakDaftar);
+      const KOL = 5, BAR = 4, mulai = (BAR - 1) * KOL; /* gerbang di pojok kiri bawah */
+      const jalur = misiJalur(KOL, BAR, mulai, 6 + Math.floor(Math.random() * 2)) || misiJalur(KOL, BAR, mulai, 5);
+      const tujuan = jalur[jalur.length - 1];
+      const JENIS_TEMPAT = Object.keys(MISI_TEMPAT);
+      /* tempat sembunyi pengecoh: di luar jalur, 6 buah */
+      const kosong = acak([...Array(KOL * BAR).keys()].filter((c) => !jalur.includes(c))).slice(0, 6);
+      const tempat = new Map([[tujuan, pilihSatu(JENIS_TEMPAT)], ...kosong.map((c) => [c, pilihSatu(JENIS_TEMPAT)])]);
+      papan.append(misiPenunjuk(0));
+      ruba.ucap("Lihat jejak kaki kecil dari gerbang? Ikuti sampai ujungnya, lalu ketuk tempat bukunya disembunyikan.");
+      const taman = el("div", "misi__taman"); taman.style.setProperty("--kol", KOL);
+      const tampilkanJejak = () => { taman.classList.remove("tunjuk"); void taman.offsetWidth; taman.classList.add("tunjuk"); };
+      for (let i = 0; i < KOL * BAR; i++) {
+        const di = jalur.indexOf(i);
+        let c;
+        if (tempat.has(i)) {
+          c = el("button", "misi__petak misi__petak--tempat"); c.type = "button";
+          const nama = tempat.get(i);
+          c.innerHTML = MISI_TEMPAT[nama];
+          c.setAttribute("aria-label", `${nama[0].toUpperCase() + nama.slice(1)}, baris ${Math.floor(i / KOL) + 1} kolom ${(i % KOL) + 1}${i === tujuan ? ", jejak kaki berhenti di sini" : ""}`);
+          c.addEventListener("click", () => {
+            if (i === tujuan) {
+              taman.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+              c.classList.add("ketemu");
+              const bk = el("span", "misi__temu"); bk.innerHTML = misiBuku(hilang.j); c.append(bk);
+              ruba.ucap(`Ketemu! Itu buku “${hilang.judul}”. Ayo bawa ke perpustakaan.`, "senang");
+              setTimeout(beres, gerakPelan ? 1400 : 1700);
+              return;
+            }
+            misiMeleset(); goyang(c); c.classList.add("dicek");
+            ruba.ucap("Di sini cuma ada daun. Lihat lagi: jejaknya berhenti di mana?", "sedih");
+            tampilkanJejak();
+          });
+        } else {
+          c = el("div", "misi__petak");
+          if (i === mulai) { c.classList.add("misi__petak--gerbang"); c.innerHTML = MISI_GERBANG; c.setAttribute("aria-hidden", "true"); }
+          if (di > 0) {
+            /* telapak menghadap ke petak berikutnya */
+            const lanjut = jalur[di + 1], dx = (lanjut % KOL) - (i % KOL), dy = Math.floor(lanjut / KOL) - Math.floor(i / KOL);
+            c.classList.add("misi__petak--jejak"); c.style.setProperty("--urut", di);
+            c.innerHTML = misiJejak(dx > 0 ? 90 : dx < 0 ? -90 : dy > 0 ? 180 : 0);
+          }
+          /* petak rumput kosong ikut diketuk anak kecil: cukup diberi arahan, tanpa dianggap salah */
+          c.addEventListener("click", () => { ruba.ucap(di >= 0 ? "Betul, itu jejak Pus. Terus ikuti sampai jejaknya habis!" : "Cari jejak kaki kecil yang mulai dari gerbang kayu."); if (di < 0) tampilkanJejak(); });
+        }
+        taman.append(c);
+      }
+      papan.append(taman);
+      setTimeout(tampilkanJejak, 300);
     });
   }
-  /* tahap 3: hitung pengunjung yang lewat sebentar, lalu pilih jumlahnya */
-  async function misiHitung() {
-    for (;;) {
+  /* rak dipakai bersama tahap 2 dan 3; isinya (punggung buku) tetap di antara kedua tahap */
+  function misiBuatRak(rak, ketuk) {
+    const wadah = el("div", "misi__rak");
+    const tombol = MISI_JENIS.map((x, j) => {
+      const r = el("button", "misi__rak-k"); r.type = "button";
+      r.style.setProperty("--w", x.w); r.style.setProperty("--w-gelap", x.gelap); r.style.setProperty("--teks", x.teks);
+      const kepala = el("span", "misi__rak-kepala"); const lb = el("i", "misi__lambang"); lb.innerHTML = misiLambang(x.lambang);
+      const nama = el("b"); nama.append(el("span", "misi__rak-pre", "Rak "), x.n); kepala.append(lb, nama);
+      const isi = el("span", "misi__isi");
+      r.append(kepala, isi);
+      r.setAttribute("aria-label", `Rak ${x.n}`);
+      r.isiUlang = () => { isi.innerHTML = ""; rak[j].forEach((b) => { const p = el("span", "misi__punggung"); p.style.setProperty("--w", MISI_JENIS[b.j].gelap); isi.append(p); }); };
+      r.isiUlang();
+      r.addEventListener("click", () => ketuk(j, r));
+      wadah.append(r);
+      return r;
+    });
+    return { wadah, tombol };
+  }
+  function misiRapikan(hilang, rak) {
+    return new Promise((beres) => {
       papan.innerHTML = "";
-      papan.append(el("p", "misi__judul", "Misi 3 dari 3 · Hitung pengunjung"));
-      const n = 4 + Math.floor(Math.random() * 5);
-      const ruang = el("div", "misi__ruang");
-      const ISI = ["🧒", "👧", "👦", "🧑", "🦊"];
-      for (let i = 0; i < n; i++) { const t = el("span", "misi__orang", pilihSatu(ISI)); t.style.left = 6 + Math.random() * 82 + "%"; t.style.top = 8 + Math.random() * 70 + "%"; ruang.append(t); }
-      papan.append(ruang);
-      ruba.ucap("Pengunjung datang! Hitung cepat sebelum mereka masuk…");
-      await tunda(gerakPelan ? 4000 : 3000);
-      if (!ruang.isConnected) return;
-      ruang.classList.add("hilang");
-      const opsi = acak([n, n - 1, n + 1, n + 2].filter((x, i, a) => x > 0 && a.indexOf(x) === i)).slice(0, 4);
-      if (!opsi.includes(n)) opsi[0] = n;
-      ruba.ucap("Berapa pengunjung yang datang?");
-      const kisi = el("div", "misi__angka");
-      const benar = await new Promise((ok) => {
-        acak(opsi).forEach((x) => { const b = el("button", "btn btn--ghost", String(x)); b.type = "button"; b.onclick = () => ok(x === n); kisi.append(b); });
-        papan.append(kisi);
+      papan.append(misiPenunjuk(1));
+      /* lima buku lain diacak, buku yang ditemukan di taman selalu terakhir */
+      const lain = [];
+      MISI_JENIS.forEach((x, j) => acak(x.judul.filter((t) => t !== hilang.judul)).slice(0, 2).forEach((t) => lain.push({ j, judul: t })));
+      const antre = [...acak(lain).slice(0, 5), { j: hilang.j, judul: hilang.judul, temuan: true }];
+      const meja = el("div", "misi__meja");
+      const pegang = el("div", "misi__pegang"); pegang.setAttribute("aria-live", "polite");
+      const sisa = el("div", "misi__sisa"); sisa.setAttribute("aria-hidden", "true");
+      meja.append(pegang, sisa);
+      let n = 0, kunci = false;
+      const tampil = () => {
+        const b = antre[n], x = MISI_JENIS[b.j];
+        pegang.innerHTML = "";
+        const g = el("span", "misi__pegang-buku"); g.innerHTML = misiBuku(b.j);
+        const t = el("span", "misi__pegang-teks");
+        t.append(el("small", "", b.temuan ? "Buku dari taman" : `Buku ${n + 1} dari ${antre.length}`), el("b", "", b.judul));
+        const label = el("span", "misi__label"); label.style.setProperty("--w", x.w); label.style.setProperty("--teks", x.teks);
+        const lb = el("i", "misi__lambang"); lb.innerHTML = misiLambang(x.lambang); label.append(lb, x.n);
+        t.append(label);
+        pegang.append(g, t);
+        sisa.innerHTML = "";
+        antre.slice(n + 1).forEach((s) => { const p = el("span", "misi__punggung"); p.style.setProperty("--w", MISI_JENIS[s.j].gelap); sisa.append(p); });
+        ruba.ucap(b.temuan ? `Terakhir, buku “${b.judul}” yang tadi kamu temukan. Rak yang mana?` : n === 0 ? "Lihat warna dan lambang di sampulnya, lalu ketuk rak yang sama." : "Buku berikutnya. Rak yang mana?");
+      };
+      const { wadah } = misiBuatRak(rak, (j, r) => {
+        if (kunci) return;
+        const b = antre[n], x = MISI_JENIS[b.j];
+        if (b.j !== j) {
+          misiMeleset(); goyang(r);
+          ruba.ucap(`Sampulnya ${x.n === "Cerita" ? "oranye bergambar bintang" : x.n === "Sains" ? "biru bergambar bulan" : "hijau bergambar daun"}. Cari rak yang sama!`, "sedih");
+          return;
+        }
+        kunci = true;
+        rak[j].push(b); r.isiUlang(); r.classList.remove("terisi"); void r.offsetWidth; r.classList.add("terisi");
+        pegang.classList.add("masuk");
+        n++;
+        if (n === antre.length) { ruba.ucap("Rak sudah rapi semua. Pintu perpustakaan dibuka!", "senang"); setTimeout(beres, 1500); return; }
+        ruba.ucap(pilihSatu(PUJI), "senang");
+        setTimeout(() => { pegang.classList.remove("masuk"); tampil(); kunci = false; }, gerakPelan ? 500 : 750);
       });
-      if (benar) return;
-      keliru(); ruba.ucap(`Belum tepat, tadi ada ${n}. Coba sekali lagi!`, "sedih");
-      await tunda(1400);
+      papan.append(meja, wadah);
+      tampil();
+    });
+  }
+  /* 3. teman datang satu per satu dan minta jenis buku tertentu; yang terakhir mencari buku yang tadi hilang */
+  async function misiLayani(hilang, rak) {
+    papan.innerHTML = "";
+    papan.append(misiPenunjuk(2));
+    const WARNA_TEMAN = ["cokelat", "salju", "emas", "abu", "merah"].filter((w) => R.WARNA[w]);
+    const BAJU_TEMAN = ["anak-sekolah", "santai", "petualang", "batik", "pendongeng"].filter((o) => R.OUTFIT[o]);
+    const jenisLain = acak([0, 1, 2].filter((j) => j !== hilang.j));
+    const tamu = [
+      ...jenisLain.map((j) => ({ j, kata: pilihSatu(MISI_JENIS[j].minta) })),
+      { j: hilang.j, kata: `Ada buku “${hilang.judul}”? Aku mau pinjam!`, temuan: true }
+    ];
+    const pintu = el("div", "misi__pintu");
+    const sosok = el("img", "misi__teman"); sosok.alt = ""; sosok.draggable = false;
+    const balon = el("p", "misi__balon"); balon.setAttribute("aria-live", "polite");
+    pintu.append(sosok, balon);
+    let tunggu = null;
+    const { wadah } = misiBuatRak(rak, (j, r) => { if (tunggu) tunggu(j, r); });
+    papan.append(pintu, wadah);
+    for (let t = 0; t < tamu.length; t++) {
+      const x = tamu[t], jenis = MISI_JENIS[x.j];
+      const baju = { outfit: BAJU_TEMAN[t % BAJU_TEMAN.length], warna: WARNA_TEMAN[t % WARNA_TEMAN.length] || "oranye", tampak: "depan" };
+      sosok.src = `img/ruba/badan/${baju.outfit}-depan.png`;
+      R.gambar(baju).then((s) => { sosok.src = s; }).catch(() => {});
+      pintu.classList.remove("pergi", "datang"); void pintu.offsetWidth; pintu.classList.add("datang");
+      balon.innerHTML = "";
+      const lb = el("i", "misi__lambang"); lb.innerHTML = misiLambang(jenis.lambang); lb.style.color = jenis.gelap;
+      balon.append(lb, el("span", "", x.kata));
+      ruba.ucap(t === 0 ? `Teman pertama datang! Dengar dia mau buku apa, lalu ketuk raknya.` : x.temuan ? "Teman terakhir mencari buku yang tadi hilang. Masih ingat ada di rak mana?" : "Ada teman lagi. Dia mau buku apa?");
+      await new Promise((ok) => {
+        tunggu = (j, r) => {
+          if (j !== x.j) {
+            misiMeleset(); goyang(r);
+            ruba.ucap(`Hmm, bukan buku ${MISI_JENIS[j].n}. Lihat lambang di balon kata temanmu.`, "sedih");
+            return;
+          }
+          tunggu = null;
+          /* satu buku dari rak itu dipinjamkan */
+          const i = x.temuan ? rak[j].findIndex((b) => b.temuan) : rak[j].findIndex((b) => !b.temuan);
+          if (i >= 0) rak[j].splice(i, 1);
+          r.isiUlang();
+          balon.innerHTML = ""; balon.append(el("span", "", "Terima kasih, Pustakawan Cilik!"));
+          ruba.ucap(pilihSatu(PUJI), "senang");
+          setTimeout(() => { pintu.classList.add("pergi"); setTimeout(ok, gerakPelan ? 100 : 450); }, 1100);
+        };
+      });
+      if (!papan || !pintu.isConnected) return null;
     }
+    return tamu.length;
   }
 
   /* =================== daftar permainan =================== */
@@ -930,7 +1119,7 @@
     ingat: { judul: "Ingat Urutan Ruba", jalan: ingat, baju: { outfit: "batik" }, target: 70, waktu: 150 },
     rapikan: { judul: "Rapikan Rak", jalan: rapikan, baju: { outfit: "pustakawan" }, target: 50, waktu: 120 },
     bayangan: { judul: "Tebak Bayangan", jalan: bayangan, baju: { outfit: "petualang" }, target: 35, waktu: 90 },
-    misi: { judul: "Misi Pustakawan Cilik", jalan: misi, baju: { outfit: "pramuka" }, target: 60, waktu: 150 }
+    misi: { judul: "Misi Pustakawan Cilik", jalan: misi, baju: { outfit: "pramuka" }, target: 75, waktu: 150 }
   };
   if (window.PAKET_KUIS) Object.entries(PAKET_KUIS).forEach(([id, p]) => {
     GAME[id] = { judul: p.judul, jalan: () => kuisSendiri(id), baju: { outfit: "pendongeng" }, kuis: true };
