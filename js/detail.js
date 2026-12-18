@@ -18,6 +18,15 @@ const idBuku = new URLSearchParams(location.search).get("id");
 /* mode lomba Hari Lahir RUBAKI: detail.html?id=...&lomba=KODE (lihat js/lomba-pemain.js) */
 const modeLomba = /^[A-Za-z0-9]{4,12}$/.test(new URLSearchParams(location.search).get("lomba") || "");
 const layarKecil = matchMedia("(max-width: 760px)");
+/* Puncak Petualangan dan lomba dimulai dari Arena, jadi tombol kembali dan menu yang menyala
+   mengarah ke Arena, bukan ke Koleksi */
+if (modeLomba) {
+  const balik = document.getElementById("rdBalik");
+  if (balik) { balik.href = "arena.html"; balik.querySelector("span").textContent = "Arena"; }
+  document.querySelectorAll(".nav__link").forEach((a) => {
+    if (a.dataset.route === "arena") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
 let ukuranHuruf = simpan.ambil("ukuran", 1.3);
 let bukuIni = null;
 let isi = [];        // urutan tampilan: sambutan, sampul, halaman 1..n, tamat
@@ -280,7 +289,7 @@ function aturUkuran(n) {
 async function mulai() {
   bukuIni = await ambilBuku(idBuku);
   if (!bukuIni || !bukuIni.halaman || !bukuIni.halaman.length) {
-    location.replace("koleksi.html");
+    location.replace(modeLomba ? "arena.html" : "koleksi.html");
     return;
   }
   isi = [

@@ -175,6 +175,7 @@
   }, true);
   if (bolehMulai()) putar().catch(pasangPemicu);
   /* pindah halaman tanpa muat ulang (navigasi.js): jeda di pembuka, mulai di Beranda, lanjut setelah keluar pembuka */
+  var nomorGanti = 0;
   new MutationObserver(function () {
     var hal = document.body.getAttribute("data-halaman"), boleh = ambil(localStorage, KUNCI_PILIHAN) !== "mati";
     if (hal === "pembuka") {
@@ -183,18 +184,31 @@
       lepasPemicu();
       return;
     }
-    /* masuk atau keluar halaman permainan: ganti lagu, lagu Beranda lanjut dari detik terakhirnya */
+    /* masuk atau keluar halaman permainan: lagu lama diredupkan dulu (0,35 detik), lalu ganti lagu dan
+       naik pelan. Lagu Beranda lanjut dari detik terakhirnya. */
     var mau = laguHalaman();
     if (audio.getAttribute("src") !== mau) {
+      var nomor = ++nomorGanti;
+      var ganti = function () {
+        if (nomor !== nomorGanti) return;
+        if (!audio.paused) { sengajaJeda = true; audio.pause(); }
+        audio.src = mau;
+        detikAwal = 0;
+        if (mau === SUMBER) {
+          var sm = (ambil(sessionStorage, KUNCI_DETIK) || "").split("|"), d = parseFloat(sm[0]);
+          if (d > 0) { detikAwal = d; audio.addEventListener("loadedmetadata", function () { audio.currentTime = d % audio.duration; }, { once: true }); }
+        }
+        if (boleh) putar().catch(pasangPemicu);
+      };
       if (!laguGame() && audio.currentTime > 0) catat();
-      sengajaJeda = true;
-      audio.pause();
-      audio.src = mau;
-      if (mau === SUMBER) {
-        var sm = (ambil(sessionStorage, KUNCI_DETIK) || "").split("|"), d = parseFloat(sm[0]);
-        if (d > 0) audio.addEventListener("loadedmetadata", function () { audio.currentTime = d % audio.duration; }, { once: true });
-      }
-      if (boleh) { detikAwal = 0; putar().catch(pasangPemicu); }
+      if (audio.paused) { ganti(); return; }
+      hentiInterval(fade);
+      var awal = audio.volume, mulai = Date.now();
+      fade = aturInterval(function () {
+        var p = Math.min(1, (Date.now() - mulai) / 350);
+        audio.volume = Math.max(0, awal * (1 - p));
+        if (p >= 1) { hentiInterval(fade); ganti(); }
+      }, 30);
       return;
     }
     if (audio.paused && boleh) { jedaPembuka = false; putar().catch(pasangPemicu); }
