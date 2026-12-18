@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var punya = [];
   try { punya = JSON.parse(localStorage.getItem("rubaki-lencana")) || []; } catch (e) { /* kosong */ }
   var jumlah = LENCANA.filter(function (l) { return punya.indexOf(l.id) >= 0; }).length;
-  document.getElementById("lcRingkas").textContent = "Kamu punya " + jumlah + " dari " + LENCANA.length + " lencana. Kumpulkan sisanya dari event membaca sepanjang tahun!";
+  document.getElementById("lcRingkas").textContent = "Kamu punya " + jumlah + " dari " + LENCANA.length + " lencana. Kumpulkan sisanya dari event membaca dan Peta Petualangan!";
   document.getElementById("lcBar").style.width = (jumlah / LENCANA.length) * 100 + "%";
   LENCANA.forEach(function (l, i) {
     var dapat = punya.indexOf(l.id) >= 0;

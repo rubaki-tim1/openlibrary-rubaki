@@ -1,0 +1,187 @@
+/* Gaya halaman Peta Petualangan (peta.html, js/peta.js). Variabel warna dan komponen umum ada di css/style.css.
+   Sesuai permintaan tim: tidak ada garis tepi hitam atau gelap di mana pun. */
+.peta-hal { padding-bottom: 64px; }
+.peta-balik { min-height: 44px; margin-bottom: 16px; }
+
+/* ---------- kepala halaman ---------- */
+.peta-hero {
+  display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center;
+  background: var(--sand); border-radius: var(--r-lg); padding: 24px 28px;
+}
+.peta-hero__fox { width: 160px; height: 160px; position: relative; z-index: 3; }
+.peta-hero__fox .rs-balon { white-space: normal; width: 150px; text-align: center; font-size: 1.05rem; }
+.peta-hero__teks > p { margin: 14px 0 0; font-size: 1.1rem; max-width: 62ch; }
+.peta-ringkas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+.peta-ringkas__angka { margin: 0; font: 600 1.1rem var(--font-head); flex-basis: 100%; }
+.peta-ringkas__bar { flex: 1 1 200px; max-width: 360px; height: 14px; border-radius: 999px; background: var(--paper); overflow: hidden; }
+.peta-ringkas__bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #4FAF5F, #FFC93C); transition: width .6s ease; }
+
+.peta-ucap {
+  margin: 18px 0 0; padding: 14px 18px; border-radius: 18px;
+  background: #E4F5E7; color: #1F5A2E; font: 600 1.1rem/1.35 var(--font-head);
+}
+.peta-ucap.is-muncul { animation: peta-muncul .45s ease both; }
+@keyframes peta-muncul { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- daftar wilayah ---------- */
+.peta { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 28px; }
+.wil {
+  --wil-atas: #E8F7D9; --wil-bawah: #FFF6D6; --wil-aksen: #4FAF5F; --wil-jalan: rgba(148, 89, 43, .16); --wil-garis: #C98A4B;
+  position: relative; border-radius: var(--r-lg); padding: 22px 22px 18px;
+  background: linear-gradient(180deg, var(--wil-atas), var(--wil-bawah));
+  box-shadow: 0 6px 18px rgba(120, 80, 30, .10);
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+.wil--kebun { --wil-atas: #E3F4E6; --wil-bawah: #FDEFD9; --wil-aksen: #F28C28; }
+.wil--hutan { --wil-atas: #D7EEDD; --wil-bawah: #EAF4E3; --wil-aksen: #2E8B57; }
+.wil--danau { --wil-atas: #DDF0FB; --wil-bawah: #EEF8FF; --wil-aksen: #2F63A8; --wil-jalan: rgba(47, 99, 168, .14); --wil-garis: #6FA3D9; }
+.wil--bukit { --wil-atas: #ECE6FA; --wil-bawah: #FFF1DA; --wil-aksen: #7A5AA6; --wil-jalan: rgba(122, 90, 166, .14); --wil-garis: #A58BCB; }
+
+.wil__kepala { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: start; }
+.wil__hias { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px; background: rgba(255, 255, 255, .7); }
+.wil__hias svg { width: 40px; height: 40px; }
+.wil__judul { display: flex; align-items: center; gap: 10px; font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.15 var(--font-head); }
+.wil__no {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%;
+  background: var(--wil-aksen); color: #fff; font-size: 1.05rem;
+}
+.wil--kebun .wil__no { color: #3B2A1A; }
+.wil__chip { display: inline-block; margin: 6px 0 0; padding: 2px 12px; border-radius: 999px; background: rgba(255, 255, 255, .75); font-weight: 700; font-size: .92rem; }
+.wil__cerita { margin: 8px 0 0; color: var(--ink-soft); max-width: 60ch; }
+.wil__status {
+  margin: 0; padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+  background: rgba(255, 255, 255, .8); font: 600 1rem var(--font-head);
+}
+.wil.is-beres .wil__status { background: #BDEBCB; color: #155C2B; }
+.wil.is-kunci .wil__status { background: rgba(255, 255, 255, .55); color: var(--ink-soft); }
+
+/* ---------- gerbang wilayah yang masih terkunci ---------- */
+.gerbang { margin: 18px 0 4px; padding: 18px 20px; border-radius: 22px; background: var(--paper); box-shadow: 0 4px 0 rgba(148, 89, 43, .18); }
+.gerbang__judul { font: 700 1.25rem var(--font-head); }
+.gerbang__syarat { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.gerbang__syarat li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.gerbang__cek {
+  flex: none; min-width: 62px; text-align: center; padding: 3px 10px; border-radius: 999px;
+  background: var(--sand); color: var(--ink-soft); font: 700 .9rem var(--font-head);
+}
+.gerbang__syarat li.is-beres .gerbang__cek { background: #BDEBCB; color: #155C2B; }
+.gerbang__buku { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.gerbang__buku li { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 16px; background: var(--cream); }
+.gerbang__judul-buku { flex: 1; min-width: 0; font-weight: 700; line-height: 1.25; }
+.gerbang__buku .btn { min-height: 44px; padding: 8px 16px; font-size: .98rem; flex: none; }
+.gerbang__buku li.is-tamat .gerbang__judul-buku { color: #155C2B; }
+.gerbang__semua { display: inline-block; margin-top: 10px; font-weight: 700; }
+.gerbang__catatan { margin: 10px 0 0; color: var(--ink-soft); font-size: .95rem; }
+
+/* ---------- jalur tahap ---------- */
+.wil__tahap { --baris: 132px; list-style: none; position: relative; margin: 14px 0 0; padding: 0; height: calc(var(--n) * var(--baris)); }
+.wil__jalur { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wil__jalur-dasar { fill: none; stroke: var(--wil-jalan); stroke-width: 22; stroke-linecap: round; }
+.wil__jalur-garis { fill: none; stroke: var(--wil-garis); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 12; }
+.wil.is-kunci .wil__jalur-garis { stroke: rgba(148, 89, 43, .3); }
+
+.tahap {
+  position: absolute; left: var(--x); top: calc(var(--y) - 38px);
+  width: 150px; margin-left: -75px; display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.tahap__titik {
+  position: relative; display: block; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--paper); overflow: visible;
+  box-shadow: 0 5px 0 rgba(148, 89, 43, .28), 0 0 0 5px rgba(255, 255, 255, .9);
+  transition: transform .15s ease;
+}
+.tahap__ruba { position: absolute; left: 50%; bottom: 4px; width: 54px; height: 70px; margin-left: -27px; object-fit: contain; object-position: 50% 100%; }
+button.tahap__titik:hover { transform: translateY(-3px); }
+button.tahap__titik:active { transform: translateY(2px); }
+button.tahap__titik:focus-visible { outline: 4px solid var(--orange); outline-offset: 4px; }
+
+.tahap.is-buka .tahap__titik { background: #FFE6CC; box-shadow: 0 5px 0 #D9700F, 0 0 0 5px #FFC93C; }
+.tahap.is-lulus .tahap__titik { background: #DDF3E2; box-shadow: 0 5px 0 rgba(21, 92, 43, .35), 0 0 0 5px #8AD39E; }
+.tahap:not(.is-buka):not(.is-lulus) .tahap__ruba { filter: grayscale(1) opacity(.5); }
+.tahap--bos .tahap__titik { width: 92px; height: 92px; }
+.tahap--bos .tahap__ruba { width: 66px; height: 86px; margin-left: -33px; }
+.tahap--bos { top: calc(var(--y) - 46px); }
+.tahap__gembok {
+  position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--sand); color: var(--wood);
+}
+.tahap__gembok svg { width: 18px; height: 18px; }
+
+.tahap__label { display: flex; flex-direction: column; align-items: center; margin-top: 10px; line-height: 1.2; }
+.tahap__label b { font: 600 1rem/1.15 var(--font-head); padding: 2px 8px; border-radius: 10px; background: rgba(255, 255, 255, .78); }
+.tahap--bos .tahap__label b { background: #FFE08A; color: #49351F; }
+.tahap__lv { font-size: .85rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+.tahap__bintang { display: flex; gap: 2px; margin-top: 2px; }
+.tahap__bintang span { width: 18px; height: 18px; color: rgba(148, 89, 43, .3); }
+.tahap__bintang span.is-isi { color: #F2B01E; }
+.tahap__bintang svg { width: 100%; height: 100%; }
+
+/* Ruba berdiri di samping tahap yang sedang dikejar */
+.tahap__pion { position: absolute; top: -18px; left: -26px; width: 50px; height: 72px; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tahap.is-sasaran .tahap__titik { animation: peta-denyut 1.8s ease-in-out infinite; }
+  .tahap__pion { animation: peta-lompat 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  .tahap.is-baru .tahap__titik { animation: peta-lulus .9s cubic-bezier(.3, 1.6, .5, 1) both; }
+}
+@keyframes peta-denyut { 50% { box-shadow: 0 5px 0 #D9700F, 0 0 0 11px rgba(255, 201, 60, .55); } }
+@keyframes peta-lompat { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-10px); } 90% { transform: translateY(0) scale(1.04, .96); } }
+@keyframes peta-lulus { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+
+.wil__hadiah { margin: 8px 0 0; padding: 10px 14px; border-radius: 16px; background: rgba(255, 255, 255, .7); font-size: .98rem; }
+.wil.is-beres .wil__hadiah { background: #DDF3E2; }
+
+/* layar lebar: jalur mendatar (js/peta.js), tinggi tetap */
+@media (min-width: 760px) {
+  .wil__tahap { height: 330px; margin-bottom: 14px; }
+}
+
+/* ---------- HP ---------- */
+@media (max-width: 599px) {
+  .peta-hero { grid-template-columns: 1fr; text-align: center; padding: 20px; }
+  .peta-hero__fox { margin: 56px auto 0; width: 124px; height: 124px; }
+  .peta-ringkas { justify-content: center; }
+  .peta-ringkas__bar { max-width: none; }
+  .wil { padding: 18px 14px 14px; }
+  .wil__kepala { grid-template-columns: 44px 1fr; }
+  .wil__hias { width: 44px; height: 44px; border-radius: 14px; }
+  .wil__hias svg { width: 32px; height: 32px; }
+  .wil__status { grid-column: 1 / -1; justify-self: start; }
+  /* HP: nama tahap di samping titik, bukan di bawahnya, supaya tidak menimpa tahap berikutnya */
+  .wil__tahap { height: calc(var(--n) * 116px); }
+  .tahap { width: 76px; margin-left: -38px; }
+  .tahap--bos { width: 92px; margin-left: -46px; }
+  .tahap__label { position: absolute; top: 50%; width: 128px; margin: 0; transform: translateY(-50%); }
+  .tahap--bos .tahap__label { top: calc(50% - 8px); }
+  .tahap--kanan .tahap__label { left: calc(100% + 12px); align-items: flex-start; text-align: left; }
+  .tahap--kiri .tahap__label { right: calc(100% + 12px); align-items: flex-end; text-align: right; }
+  .tahap__label b { font-size: .95rem; }
+  .tahap--kiri .tahap__pion { left: auto; right: -26px; }
+  .gerbang { padding: 16px 14px; }
+  .gerbang__syarat li { align-items: flex-start; }
+}
+
+/* ---------- mode gelap ---------- */
+[data-tema="gelap"] .wil { --wil-atas: #1F2A1C; --wil-bawah: #2A2418; --wil-jalan: rgba(240, 200, 150, .10); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+[data-tema="gelap"] .wil--kebun { --wil-atas: #1E2A22; --wil-bawah: #2E2219; }
+[data-tema="gelap"] .wil--hutan { --wil-atas: #16271D; --wil-bawah: #1E2A1F; --wil-aksen: #3FA36B; }
+[data-tema="gelap"] .wil--danau { --wil-atas: #172638; --wil-bawah: #1B2A3A; --wil-aksen: #4E86C8; }
+[data-tema="gelap"] .wil--bukit { --wil-atas: #241F36; --wil-bawah: #2C2219; --wil-aksen: #9077BE; }
+[data-tema="gelap"] .wil__hias,
+[data-tema="gelap"] .wil__chip,
+[data-tema="gelap"] .wil__status,
+[data-tema="gelap"] .wil__hadiah,
+[data-tema="gelap"] .tahap__label b { background: rgba(255, 255, 255, .08); }
+[data-tema="gelap"] .tahap--bos .tahap__label b { background: #5A4416; color: #FFE7B0; }
+[data-tema="gelap"] .wil.is-beres .wil__status,
+[data-tema="gelap"] .gerbang__syarat li.is-beres .gerbang__cek,
+[data-tema="gelap"] .wil.is-beres .wil__hadiah { background: #1F4A2C; color: #BDEBCB; }
+[data-tema="gelap"] .tahap__titik { box-shadow: 0 5px 0 rgba(0, 0, 0, .35), 0 0 0 5px rgba(255, 255, 255, .12); }
+[data-tema="gelap"] .tahap.is-buka .tahap__titik { background: #4A2E17; box-shadow: 0 5px 0 #8A3E06, 0 0 0 5px #C98A1E; }
+[data-tema="gelap"] .tahap.is-lulus .tahap__titik { background: #1F3A27; box-shadow: 0 5px 0 rgba(0, 0, 0, .35), 0 0 0 5px #3F8A55; }
+[data-tema="gelap"] .gerbang { box-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+[data-tema="gelap"] .gerbang__buku li { background: var(--sand); }
+[data-tema="gelap"] .gerbang__buku li.is-tamat .gerbang__judul-buku { color: #8AD39E; }
+[data-tema="gelap"] .peta-ucap { background: #1F3A27; color: #CDEFD6; }
+[data-tema="gelap"] .tahap__bintang span { color: rgba(255, 255, 255, .18); }
+[data-tema="gelap"] .tahap__bintang span.is-isi { color: #F2B01E; }

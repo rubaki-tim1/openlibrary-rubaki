@@ -15,5 +15,11 @@ var LENCANA = [
   { id: "murid-teladan", nama: "Murid Teladan", ikon: "#i-cal", event: "Hari Pendidikan Nasional", cara: "Misinya dibuka saat Hari Pendidikan Nasional." },
   { id: "kawan-pustakawan", nama: "Kawan Pustakawan", ikon: "#i-info", event: "Hari Pustakawan Indonesia", cara: "Misinya dibuka saat Hari Pustakawan Indonesia." },
   { id: "penjaga-perpustakaan", nama: "Penjaga Perpustakaan", ikon: "#i-home", event: "Gerakan Pemberdayaan Perpustakaan", cara: "Misinya dibuka saat Gerakan Pemberdayaan Perpustakaan." },
-  { id: "ulang-tahun-ruba", nama: "Ulang Tahun Ruba", ikon: "#i-clock", event: "Hari Lahir RUBAKI", cara: "Misinya dibuka saat RUBAKI berulang tahun." }
+  { id: "ulang-tahun-ruba", nama: "Ulang Tahun Ruba", ikon: "#i-clock", event: "Hari Lahir RUBAKI", cara: "Misinya dibuka saat RUBAKI berulang tahun." },
+  /* lencana game dari Peta Petualangan (data/peta.js, js/peta.js): satu per wilayah yang tamat */
+  { id: "jelajah-padang", nama: "Penjelajah Padang", ikon: "#i-sun", event: "Peta Petualangan", cara: "Lulus kelima tahap Padang Bunga di Peta Petualangan.", tautan: "peta.html#padang" },
+  { id: "jelajah-kebun", nama: "Sahabat Kebun", ikon: "#i-heart", event: "Peta Petualangan", cara: "Tamatkan satu buku jenjang B1, lalu lulus kelima tahap Kebun Sayur.", tautan: "peta.html#kebun" },
+  { id: "jelajah-hutan", nama: "Pemberani Hutan", ikon: "#i-pin", event: "Peta Petualangan", cara: "Tamatkan satu buku jenjang B2, lalu lulus kelima tahap Hutan Pinus.", tautan: "peta.html#hutan" },
+  { id: "jelajah-danau", nama: "Pelaut Danau", ikon: "#i-search", event: "Peta Petualangan", cara: "Tamatkan satu buku jenjang B3, lalu lulus kelima tahap Danau Biru.", tautan: "peta.html#danau" },
+  { id: "jelajah-bukit", nama: "Bintang Bukit", ikon: "#i-star", event: "Peta Petualangan", cara: "Tamatkan dua buku jenjang C, lalu lulus kelima tahap Bukit Bintang.", tautan: "peta.html#bukit" }
 ];

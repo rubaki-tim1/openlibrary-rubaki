@@ -169,6 +169,9 @@
 .dandan__b[aria-pressed="true"] { background: var(--orange-soft); border-color: var(--orange-deep); color: #7A3606; }
 .dandan__b--warna { width: 44px; padding: 0; border-width: 3px; }
 .dandan__b--warna[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--paper) inset; }
+/* hadiah Peta Petualangan yang belum didapat (js/permainan.js, data/peta.js) */
+.dandan__b--kunci { opacity: .42; filter: grayscale(.6); cursor: not-allowed; }
+.dandan__kunci-cat { margin: 4px 0 0; font-size: .95rem; color: var(--ink-soft); }
 .dandan__aksi { display: flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 760px) {
   .dandan { grid-template-columns: 1fr; }
