@@ -30,7 +30,7 @@
     ingat: "Tombol menyala berurutan. Ingat dan ulangi, makin lama makin panjang.",
     rapikan: "Buku berantakan di meja. Masukkan ke rak dari nomor terkecil.",
     bayangan: "Ada bayangan Ruba. Tebak Ruba yang mana pemiliknya.",
-    misi: "Quest tiga tahap: cari buku hilang, antar ke rak, lalu hitung pengunjung."
+    misi: "Buku perpustakaan hilang! Ikuti jejaknya di taman, rapikan rak, lalu layani teman yang mau pinjam."
   };
   const KUIS = Object.entries(PAKET_KUIS).map(([id, p]) => ({ id, judul: p.judul, ikon: p.ikon, ringkas: p.ringkas, jenis: `Kuis · ${p.soal.length} soal` }));
   const GAME = Object.keys(IKON_GAME).map((id) => ({ id, judul: RubaMain.GAME[id].judul, ikon: `img/ruba/badan/${IKON_GAME[id]}-depan.png`, ringkas: RINGKAS_GAME[id], jenis: "Permainan" }));
