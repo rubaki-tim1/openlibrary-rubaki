@@ -215,6 +215,7 @@
     $("#sbLanjut1").hidden = true;
     $("#sbCekUrut").hidden = false;
     main.urutSelesai = false;
+    ul.classList.toggle("sb-potongan--gambar", main.urut.some((p) => p.gambar));
     acak(main.urut).forEach((p) => {
       const li = el("li");
       const b = el("button", "sb-potong" + (p.gambar ? " sb-potong--gambar" : ""));
@@ -250,11 +251,15 @@
       p.tombol.classList.toggle("is-dipilih", i >= 0);
       p.tombol.setAttribute("aria-label", (i >= 0 ? "Urutan " + (i + 1) + ": " : "Belum diurutkan: ") + (p.teks || "gambar halaman"));
     });
-    $("#sbCekUrut").disabled = main.urutanKu.length !== main.urut.length;
+    $("#sbCekUrut").disabled = main.urutSelesai || main.urutanKu.length !== main.urut.length;
   }
 
   function cekUrut() {
+    /* sekali dicek, urutan dikunci: tombol tidak bisa diketuk lagi (skor tidak bertambah dua kali) */
+    const tombolCek = $("#sbCekUrut");
+    if (main.urutSelesai || tombolCek.disabled) return;
     main.urutSelesai = true;
+    tombolCek.disabled = true;
     let benar = 0;
     /* setelah dicek: kotak meluncur ke urutan yang benar, nomornya jadi nomor yang benar,
        dan kotak yang tadinya salah tempat diberi tahu ditaruh di urutan ke berapa */

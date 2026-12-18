@@ -62,10 +62,19 @@
 .sb-potong.is-benar { background: #DDF0D2; border-color: #9ED08A; color: #1E4512; }
 .sb-potong.is-salah { background: #FADBD6; border-color: #F0A69C; color: #6E1D14; }
 .sb-potong:disabled { cursor: default; }
-.sb-potong--gambar img { display: block; width: 100%; max-height: 160px; object-fit: contain; border-radius: var(--r-sm); background: #F6EAD8; }
+/* potongan bergambar: gambar mengecil ikut layar supaya keempatnya kelihatan sekaligus tanpa menggulir.
+   HP tegak 2 x 2, layar lebar 4 sejajar. Nomor urut menempel di pojok gambar. */
+.sb-potongan--gambar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sb-potong--gambar { position: relative; display: block; padding: 6px; min-height: 0; }
+.sb-potong--gambar i { position: absolute; top: 2px; left: 2px; z-index: 1; width: 34px; height: 34px; font-size: 1.05rem; box-shadow: 0 2px 0 rgba(0, 0, 0, .12); }
+.sb-potong--gambar span { display: block; }
+.sb-potong--gambar img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: contain; border-radius: var(--r-sm); background: #F6EAD8; }
+.sb-potong--gambar small { text-align: center; font-size: .78rem; line-height: 1.3; }
 @media (min-width: 761px) {
-  .sb-potongan:has(.sb-potong--gambar) { grid-template-columns: 1fr 1fr; }
+  .sb-potongan--gambar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 }
+/* tombol yang disembunyikan benar-benar hilang (.btn memakai display sendiri) */
+.sb-kartu .btn[hidden] { display: none; }
 
 /* lengkapi kalimat */
 .sb-soal { background: var(--sand); border-radius: var(--r-md); padding: 16px 18px; margin-bottom: 12px; border-left: 8px solid var(--orange); }
@@ -149,3 +158,6 @@
 @keyframes sb-pop { 40% { transform: scale(1.08); } }
 @keyframes sb-geleng { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .sb-masuk, .sb-potong, .sb-opsi button, .sb-lubang { animation: none !important; transition: none; } }
+
+/* judul langkah hanya diberi fokus lewat kode (untuk pembaca layar), jadi tanpa garis tepi gelap */
+.selesai [tabindex="-1"]:focus { outline: none; }
