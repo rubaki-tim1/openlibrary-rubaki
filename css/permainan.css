@@ -144,6 +144,32 @@
   .lab__pion { transition: none; }
   .lab__lompat.melangkah, .lab__lompat.nabrak, .lab__lompat.sorak { animation: none; }
 }
+/* ---------- tikus usil dan lentera (tanpa garis tepi gelap) ---------- */
+.lab__pion { z-index: 2; }
+.lab__pion.kaget .lab__ruba { filter: saturate(.6) brightness(1.08); }
+.lab__musuh {
+  position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n));
+  display: grid; place-items: center; pointer-events: none; z-index: 1;
+  transform: translate(calc(var(--x, 0) * 100%), calc(var(--y, 0) * 100%));
+  transition: transform var(--lama, 600ms) ease-in-out, opacity .3s ease;
+}
+.lab__musuh.kabur { transition: none; animation: lab-muncul .5s ease-out; }
+.lab__musuh-badan { width: 80%; display: block; animation: lab-goyang 0.9s ease-in-out infinite; transform-origin: 50% 90%; }
+.lab__musuh-badan svg, .lab__lentera svg { width: 100%; height: auto; display: block; }
+.lab__musuh.takut { opacity: .7; }
+.lab__musuh.takut .lab__musuh-badan { animation: lab-gemetar .18s linear infinite; }
+@keyframes lab-goyang { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-4%); } }
+@keyframes lab-gemetar { 0%, 100% { transform: translateX(-4%); } 50% { transform: translateX(4%); } }
+@keyframes lab-muncul { from { opacity: 0; transform: translate(calc(var(--x, 0) * 100%), calc(var(--y, 0) * 100%)) scale(.4); } }
+.lab__lentera { width: 62%; display: block; animation: lab-kelip 1.6s ease-in-out infinite; transition: transform .3s ease, opacity .3s ease; }
+.lab__lentera.diambil { transform: scale(1.6); opacity: 0; animation: none; }
+@keyframes lab-kelip { 0%, 100% { transform: translateY(0); filter: brightness(1); } 50% { transform: translateY(-6%); filter: brightness(1.12); } }
+.lab__kisi.terang { background: #FFF3CC; transition: background-color .4s ease; }
+.lab__kisi.terang .lab__lompat { filter: drop-shadow(0 0 8px rgba(255, 200, 80, .95)); }
+@media (prefers-reduced-motion: reduce) {
+  .lab__musuh { transition: none; }
+  .lab__musuh-badan, .lab__musuh.takut .lab__musuh-badan, .lab__lentera, .lab__musuh.kabur { animation: none; }
+}
 .lab__panah { display: grid; grid-template-columns: repeat(3, 56px); grid-template-areas: ". atas ." "kiri bawah kanan"; gap: 6px; }
 .lab__p { width: 56px; height: 56px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: 700 1.6rem var(--font-head); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .08s ease, filter .08s ease; }
 .lab__p:active { transform: scale(.93); filter: brightness(.92); }
