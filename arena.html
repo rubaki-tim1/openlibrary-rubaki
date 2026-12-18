@@ -8,7 +8,7 @@
        Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
        new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://rubaki-lomba.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Arena Ruba · Lomba dan Permainan · RUBAKI</title>
   <meta name="description" content="Lomba baca bareng di layar besar dan permainan seru bersama Ruba, maskot RUBAKI.">
@@ -36,11 +36,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="stylesheet" href="css/style.css?v=33">
   <!-- potongan maskot terbesar dimuat lebih awal, supaya maskot cepat tampil utuh (js/rubah-hidup.js) -->
   <link rel="preload" as="image" href="img/rubah/dasar.png?v=16">
   <link rel="preload" as="image" href="img/rubah/sampul.png?v=16">
-  <link rel="stylesheet" href="css/arena.css?v=18">
+  <link rel="stylesheet" href="css/arena.css?v=19">
 </head>
 <body data-halaman="arena">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -175,16 +175,26 @@
 
           <div class="arena-blok arena-host arena-host--cara" id="hostCara">
             <h2 class="arena-blok__judul">Jadi host Main Bareng</h2>
-            <p class="arena-blok__sub">Siapa saja boleh jadi host: orang tua di rumah, guru di kelas, atau kakak pendamping di taman baca. Tidak perlu daftar akun dan tidak perlu PIN.</p>
+            <p class="arena-blok__sub">Host dipegang orang dewasa: orang tua di rumah, guru di kelas, atau kakak pendamping di taman baca. Cukup masuk dengan akun Google, tanpa daftar dan tanpa PIN.</p>
             <ol class="arena-cara">
-              <li><b>Buka halaman ini di laptop</b><span>Sambungkan ke proyektor atau TV kalau ada. Layar ini jadi layar depan.</span></li>
+              <li><b>Masuk dengan Google di laptop</b><span>Sambungkan ke proyektor atau TV kalau ada. Layar ini jadi layar depan.</span></li>
               <li><b>Pilih permainan di bawah</b><span>Lalu tekan <i>Buka layar depan</i>. Kode lomba dan QR dibuat otomatis.</span></li>
               <li><b>Anak-anak ikut dari HP</b><span>Pindai QR, atau buka Arena dan ketik kodenya. Kode lomba itulah "PIN" untuk pemain.</span></li>
             </ol>
             <p class="arena-cara__catatan">Perangkat yang membuka layar depan otomatis jadi host. Jangan tutup tab itu sampai lomba selesai.</p>
           </div>
 
-          <div class="arena-blok arena-host" id="hostPilih">
+          <div class="arena-blok arena-host arena-host--masuk" id="hostMasuk">
+            <h2 class="arena-blok__judul">Masuk sebagai host</h2>
+            <div id="hostMasukIsi"><p class="arena-blok__sub">Menyiapkan…</p></div>
+          </div>
+
+          <p class="arena-akun" id="hostAkun" hidden>
+            <span>Kamu host sebagai <b id="hostNama"></b></span>
+            <button class="btn btn--ghost arena-akun__keluar" type="button" id="hostKeluar">Keluar</button>
+          </p>
+
+          <div class="arena-blok arena-host" id="hostPilih" hidden>
             <h2 class="arena-blok__judul">Pilih permainan</h2>
             <p class="arena-blok__sub">Pilih permainan untuk satu rangkaian, urutannya sesuai urutan kamu mencentang. Pemain ikut dari HP lewat QR atau kode, dan podium muncul di akhir rangkaian.</p>
             <button class="btn btn--ghost arena-pilih__semua" type="button" id="pilihSemua">Pilih semua</button>
@@ -236,7 +246,7 @@
             </div>
           </div>
 
-          <div class="arena-blok arena-host arena-host--puncak" id="hostPuncak">
+          <div class="arena-blok arena-host arena-host--puncak" id="hostPuncak" hidden>
             <h2 class="arena-blok__judul">Puncak Petualangan</h2>
             <p class="arena-blok__sub">Lomba baca bareng dengan mesinnya sendiri. Semua pemain membaca buku yang sama, Ruba mereka naik batu demi batu menuju puncak.</p>
             <a class="btn btn--ghost" href="lomba.html?layar=">Buka Puncak di layar depan</a>
@@ -300,12 +310,13 @@
   <script src="js/main.js?v=8" defer></script>
   <script src="js/navigasi.js?v=8" defer></script>
   <script src="js/firebase-config.js" defer></script>
-  <script src="js/kuis-server.js?v=6" defer></script>
+  <script src="js/akun.js?v=1" defer></script>
+  <script src="js/kuis-server.js?v=8" defer></script>
   <script src="js/rubah-lomba.js?v=2" defer></script>
   <script src="data/lomba-kuis.js?v=2" defer></script>
   <script src="js/permainan.js?v=12" defer></script>
   <script src="js/ikon-arena.js?v=1" defer></script>
-  <script src="js/arena.js?v=19" defer></script>
+  <script src="js/arena.js?v=20" defer></script>
   <script src="js/rubah-hidup.js?v=18" defer></script>
   <script src="js/rubah.js?v=8" defer></script>
 </body>

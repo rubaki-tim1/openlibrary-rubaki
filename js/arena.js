@@ -189,6 +189,25 @@
     pindahHalaman(`kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}${atur ? "&atur=" + atur : ""}`);
   });
 
+  /* ---------- host: wajib masuk dengan Google (js/akun.js) ---------- */
+  const A = window.RubakiAkun;
+  function segarHost() {
+    if (!document.getElementById("hostMasuk")) return; /* sudah pindah halaman */
+    const ok = A.host();
+    $("#hostMasuk").hidden = ok;
+    $("#hostPilih").hidden = !ok; $("#hostPuncak").hidden = !ok; $("#hostAkun").hidden = !ok;
+    if (ok) $("#hostNama").textContent = A.nama();
+    else if (!$("#hostMasukIsi .masuk-host")) $("#hostMasukIsi").replaceChildren(A.kotakMasuk({ berhasil: segarHost }));
+    segarkan();
+  }
+  A.siap().then(() => { segarHost(); A.pantau(segarHost); })
+    .catch(() => { $("#hostMasukIsi").replaceChildren(el("p", "arena-blok__sub", "Belum tersambung ke internet. Cek koneksi, lalu muat ulang halaman ini.")); });
+  $("#hostKeluar").addEventListener("click", async () => {
+    $("#hostKeluar").disabled = true;
+    try { await A.keluar(); } catch { /* abaikan */ }
+    $("#hostKeluar").disabled = false;
+  });
+
   /* ---------- tab ---------- */
   const tab = [$("#tabSendiri"), $("#tabBareng")], panel = [$("#panelSendiri"), $("#panelBareng")];
   function pilihTab(i, fokus) {
