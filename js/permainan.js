@@ -18,6 +18,22 @@
    Skor tiap permainan 100 sampai 1000, dihitung dari waktu dan jumlah salah (lihat hitungSkor).
    ========================================================= */
 (function () {
+  /* Halaman permainan sekarang juga dibuka lewat fetch (js/navigasi.js), supaya musik tidak putus saat
+     masuk dan keluar game. Timer, frame animasi, dan pendengar keyboard yang dibuat di tengah permainan
+     dicatat di sini, lalu dihentikan semua saat pengunjung pindah halaman (event rubaki:tinggalkan),
+     supaya game tidak terus berjalan di latar atau berbunyi di halaman lain. */
+  const timerGame = new Set(), ulangGame = new Set(), frameGame = new Set(), dengarGame = [];
+  const setTimeout = (f, ms) => { const id = window.setTimeout(() => { timerGame.delete(id); f(); }, ms); timerGame.add(id); return id; };
+  const setInterval = (f, ms) => { const id = window.setInterval(f, ms); ulangGame.add(id); return id; };
+  const requestAnimationFrame = (f) => { const id = window.requestAnimationFrame((t) => { frameGame.delete(id); f(t); }); frameGame.add(id); return id; };
+  const dengarDokumen = (jenis, fn) => { document.addEventListener(jenis, fn); dengarGame.push([jenis, fn]); };
+  document.addEventListener("rubaki:tinggalkan", () => {
+    timerGame.forEach((id) => window.clearTimeout(id)); timerGame.clear();
+    ulangGame.forEach((id) => window.clearInterval(id)); ulangGame.clear();
+    frameGame.forEach((id) => window.cancelAnimationFrame(id)); frameGame.clear();
+    dengarGame.splice(0).forEach(([j, fn]) => document.removeEventListener(j, fn));
+    K.papan = null; K.selesai = null; K.habis = true;
+  });
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
   const acak = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -402,7 +418,7 @@
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
         gerak(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "kanan" : "kiri") : (dy > 0 ? "bawah" : "atas"));
       };
-      document.addEventListener("keydown", tekan);
+      dengarDokumen("keydown", tekan);
       kisi.addEventListener("pointerdown", mulaiUsap); kisi.addEventListener("pointerup", akhirUsap);
       const lepas = () => document.removeEventListener("keydown", tekan);
       wadah.append(kisi, tombol);
@@ -627,7 +643,7 @@
       kiri.onclick = () => geser(-1); kanan.onclick = () => geser(1);
       arena.addEventListener("pointerdown", (e) => { const r = arena.getBoundingClientRect(); jalur = Math.max(0, Math.min(2, Math.floor(((e.clientX - r.left) / r.width) * 3))); taruh(); });
       const tombol = (e) => { if (e.key === "ArrowLeft") { geser(-1); e.preventDefault(); } if (e.key === "ArrowRight") { geser(1); e.preventDefault(); } };
-      document.addEventListener("keydown", tombol);
+      dengarDokumen("keydown", tombol);
       taruh(); bintang(0, 5);
       ruba.ucap(`Tangkap ${TARGET} buku! Hati-hati, jangan tangkap batu.`);
       const loop = (t) => {
