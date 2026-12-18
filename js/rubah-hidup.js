@@ -117,8 +117,8 @@
   function mata(b) {
     var id = "rhm-" + b[0] + "-" + (++nomor), m = MATA[b[0]], e = m.e;
     return '<span class="rh-bagian rh-mata rh-' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%">' +
-      '<img class="rh-bola" src="' + D + b[0] + '.png?v=15" alt="" draggable="false">' +
-      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=15" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
+      '<img class="rh-bola" src="' + D + b[0] + '.png?v=16" alt="" draggable="false">' +
+      '<img class="rh-kilau" src="' + D + b[0].replace("mata", "kilau") + '.png?v=16" alt="" draggable="false" style="left:' + m.kilau[0] + '%;top:' + m.kilau[1] + '%;width:' + m.kilau[2] + '%;height:' + m.kilau[3] + '%">' +
       '<svg class="rh-kelopak" viewBox="0 0 ' + m.w + ' ' + m.h + '" aria-hidden="true">' +
         '<clipPath id="' + id + '"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/></clipPath>' +
         '<g clip-path="url(#' + id + ')"><g class="rh-kelopak-baca">' +
@@ -129,12 +129,12 @@
   var nomor = 0;
 
   function html() {
-    var s = '<span class="rh-kanvas">';
+    var s = '<span class="rh-kanvas rh-muat">';
     BAGIAN.forEach(function (b) {
       if (b[0] === "halaman") { s += halamanSvg(); return; }
       if (b[0] === "vokal") { s += mulutSvg(); return; }
       if (b[0].indexOf("mata") === 0) { s += mata(b); return; }
-      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=15" alt="" draggable="false" ' +
+      s += '<img class="rh-bagian rh-' + b[0] + '" src="' + D + b[0] + '.png?v=16" alt="" draggable="false" ' +
            'style="left:' + b[1] + '%;top:' + b[2] + '%;width:' + b[3] + '%;height:' + b[4] + '%' +
            (b[5] !== undefined ? ';transform-origin:' + b[5] + '% ' + b[6] + '%' : '') + '">';
     });
@@ -145,7 +145,28 @@
   var pengamat = "IntersectionObserver" in window ? new IntersectionObserver(function (isi) {
     isi.forEach(function (x) { x.target.classList.toggle("rh-jeda", !x.isIntersecting); });
   }) : null;
-  function pasang(kanvas) { if (kanvas && pengamat) pengamat.observe(kanvas); }
+  function pasang(kanvas) { if (!kanvas) return; if (pengamat) pengamat.observe(kanvas); siap(kanvas); }
+
+  /* Tampil utuh sekaligus: semua potongan gambar ditunggu sampai selesai dimuat dan siap digambar (decode),
+     baru kanvas dimunculkan. Jadi maskot tidak lagi muncul sepotong-sepotong (mata dulu, badan belakangan).
+     Kalau jaringan lambat sekali, setelah 8 detik maskot tetap dimunculkan. cb dipanggil saat maskot tampil. */
+  function siap(kanvas, cb) {
+    if (!kanvas) return;
+    if (!kanvas._rhSiap) {
+      var tunggu = [].map.call(kanvas.querySelectorAll("img"), function (img) {
+        return new Promise(function (beres) {
+          function urai() { if (img.decode) img.decode().then(beres, beres); else beres(); }
+          if (img.complete) urai();
+          else { img.addEventListener("load", urai, { once: true }); img.addEventListener("error", beres, { once: true }); }
+        });
+      });
+      kanvas._rhSiap = new Promise(function (beres) {
+        Promise.all(tunggu).then(beres);
+        setTimeout(beres, 8000);
+      }).then(function () { kanvas.classList.remove("rh-muat"); });
+    }
+    if (cb) kanvas._rhSiap.then(cb);
+  }
 
   /* Garis waktu vokal tiap rekaman (detik sejak suara mulai). Dibuat dari waktu tiap kata hasil transkrip:
      vokal tiap suku kata jadi bentuk mulut A I U E O, huruf m b p membuat mulut mingkem sebentar. */
@@ -276,7 +297,7 @@
     })();
   }
 
-  window.RubahHidup = { html: html, pasang: pasang, bicara: bicara, garisWaktu: garisWaktu };
+  window.RubahHidup = { html: html, pasang: pasang, siap: siap, bicara: bicara, garisWaktu: garisWaktu };
 
   /* maskot tanpa sapaan */
   document.querySelectorAll("[data-maskot]").forEach(function (el) {

@@ -643,6 +643,15 @@ html:not(.tema-transisi)::view-transition-new(root) { animation-duration: .22s; 
    lalu rubah menatap pengunjung sambil mengangkat alis. Semua gerak memakai transform, jadi ringan di HP. */
 .rubah-hidup { display: block; }
 .rh-kanvas { position: relative; display: block; aspect-ratio: 482 / 615; height: 100%; max-width: 100%; margin: auto auto 0; }
+/* sampai semua potongan gambar siap, maskot disembunyikan, lalu muncul utuh sekaligus */
+.rh-kanvas { transition: opacity .25s ease; }
+.rh-kanvas.rh-muat { opacity: 0; }
+.rh-muat .rh-bagian { animation-play-state: paused !important; }
+/* Bayangan lembut di bawah maskot (sama dengan Pojok Orang Tua & Guru di Beranda), supaya Ruba tetap terpisah dari latar
+   yang terang atau senada dengan warnanya. Dipasang di potongan siluet luar saja (badan dan ekor), jadi ringan. */
+:root { --bayang-ruba: drop-shadow(0 12px 14px rgba(90, 60, 30, .2)); }
+[data-tema="gelap"] { --bayang-ruba: drop-shadow(0 12px 14px rgba(0, 0, 0, .35)); }
+.rh-dasar, .rh-ekor, .ruba-status__img, .muat-ruba__img, .selesai__maskot { filter: var(--bayang-ruba); }
 .rh-bagian { position: absolute; display: block; max-width: none; margin: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 svg.rh-bagian { overflow: visible; }
 .rh-mata .rh-bola, .rh-kelopak { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

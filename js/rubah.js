@@ -90,7 +90,9 @@
     rubah.addEventListener("click", function () { sapa(true); });
 
     var bolehBersuara = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
-    sapa(bolehBersuara);
+    /* sapaan pertama menunggu maskot tampil utuh (semua potongan gambar sudah dimuat) */
+    if (RubahHidup.siap) RubahHidup.siap(kanvas, function () { if (!sedang) sapa(bolehBersuara); });
+    else sapa(bolehBersuara);
     if (!bolehBersuara) {
       /* belum boleh bersuara: sapa lagi dengan suara pada sentuhan atau tombol pertama */
       var pertama = function (e) {
