@@ -6,7 +6,11 @@
    Cara kerjanya
    - Detik lagu disimpan di sessionStorage, jadi saat pindah halaman musik lanjut dari detik terakhir.
    - Browser tidak mengizinkan suara sebelum pengunjung berinteraksi. Kalau ditolak,
-     musik mulai pada klik atau tombol keyboard pertama.
+     musik mulai pada ketukan, klik, atau tombol keyboard berikutnya. Pemicu baru dilepas setelah musik
+     benar-benar berbunyi: di HP, sentuhan pertama sering berupa geser layar, dan browser HP (terutama Safari)
+     hanya mengizinkan suara saat jari diangkat, bukan saat layar mulai disentuh.
+   - Kalau musik terhenti bukan karena tombol (HP masuk latar, suara lain mengambil alih, jaringan putus),
+     tombol ikut menunjukkan mati dan musik dicoba lagi saat pengunjung kembali atau menyentuh layar.
    - Pengunjung yang mematikan musik tidak diputarkan lagi (disimpan di localStorage).
    - Musik tetap berjalan saat pindah tab browser, tanpa jeda dan tanpa mulai ulang. */
 (function () {
@@ -19,6 +23,12 @@
   function laguGame() { return audio.getAttribute("src") === SUMBER_GAME; }
   var KUNCI_PILIHAN = "rubaki-musik";       // "nyala" atau "mati"
   var KUNCI_DETIK = "rubaki-musik-detik";
+
+  /* timer asli disimpan sebelum js/navigasi.js membungkusnya. Tanpa ini, timer naik-volume yang dibuat
+     saat pindah halaman ikut dicabut navigasi.js, dan musik bisa tertahan di volume hampir nol. */
+  var aturInterval = window.setInterval.bind(window);
+  var hentiInterval = window.clearInterval.bind(window);
+  var aturTunda = window.setTimeout.bind(window);
 
   function ambil(store, k) { try { return store.getItem(k); } catch (e) { return null; } }
   function simpan(store, k, v) { try { store.setItem(k, v); } catch (e) {} }
@@ -75,44 +85,64 @@
 
   var fade = null;
   function naikPelan(lama) {
-    clearInterval(fade);
+    hentiInterval(fade);
     audio.volume = 0;
     var langkah = VOLUME / (lama / 50);
-    fade = setInterval(function () {
+    fade = aturInterval(function () {
       audio.volume = Math.min(VOLUME, audio.volume + langkah);
-      if (audio.volume >= VOLUME) clearInterval(fade);
+      if (audio.volume >= VOLUME) hentiInterval(fade);
     }, 50);
   }
 
+  var sedangDiminta = false; /* menahan play() ganda saat satu ketukan memicu beberapa event sekaligus */
+  var sengajaJeda = false;   /* true kalau musik dijeda oleh kode ini sendiri, bukan oleh browser atau HP */
   function putar() {
+    if (gagalMuat) muatUlang();
     naikPelan(detikAwal > 0 ? 250 : 2000);
     tampil(true);
-    var p = audio.play();
-    if (p && p.catch) {
-      return p.catch(function (e) { clearInterval(fade); tampil(false); throw e; });
-    }
-    return Promise.resolve();
+    sedangDiminta = true;
+    var p;
+    try { p = audio.play(); } catch (e) { p = Promise.reject(e); }
+    if (!p || !p.then) p = Promise.resolve();
+    return p.then(function () {
+      sedangDiminta = false;
+      lepasPemicu();
+    }, function (e) {
+      sedangDiminta = false;
+      hentiInterval(fade);
+      audio.volume = VOLUME; /* jangan sampai tertinggal di volume 0 kalau nanti diputar tanpa naik pelan */
+      tampil(false);
+      throw e;
+    });
   }
   function henti() {
-    clearInterval(fade);
+    hentiInterval(fade);
+    sengajaJeda = true;
     audio.pause();
     tampil(false);
+  }
+
+  /* dipakai pemicu dan saat kembali ke tab: putar kalau pengunjung tidak mematikan musik */
+  function cobaPutar() {
+    if (!audio.paused || sedangDiminta || !bolehMulai()) return;
+    putar().catch(pasangPemicu);
   }
 
   function pemicu(e) {
     if (e.target && e.target.closest && e.target.closest(".musik-btn")) return;
     if (diPembuka()) return; /* di pembuka musik tidak dimulai oleh ketukan */
-    lepasPemicu();
-    if (audio.paused) putar().catch(function () {});
+    if (!bolehMulai()) { lepasPemicu(); return; }
+    cobaPutar();
   }
-  /* dipasang lewat EventTarget.prototype supaya tidak ikut dicabut navigasi.js saat pindah halaman */
+  /* Semua jenis sentuhan ikut didengar, karena tiap browser mengizinkan suara di event yang berbeda:
+     laptop di pointerdown dan keydown, Chrome HP di pointerup, Safari iPhone di touchend dan click.
+     Dipasang lewat EventTarget.prototype supaya tidak ikut dicabut navigasi.js saat pindah halaman. */
+  var EVENT_PEMICU = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
   function pasangPemicu() {
-    EventTarget.prototype.addEventListener.call(document, "pointerdown", pemicu, true);
-    EventTarget.prototype.addEventListener.call(document, "keydown", pemicu, true);
+    EVENT_PEMICU.forEach(function (j) { EventTarget.prototype.addEventListener.call(document, j, pemicu, true); });
   }
   function lepasPemicu() {
-    document.removeEventListener("pointerdown", pemicu, true);
-    document.removeEventListener("keydown", pemicu, true);
+    EVENT_PEMICU.forEach(function (j) { document.removeEventListener(j, pemicu, true); });
   }
 
   tombol.addEventListener("click", function () {
@@ -147,6 +177,7 @@
     var hal = document.body.getAttribute("data-halaman"), boleh = ambil(localStorage, KUNCI_PILIHAN) !== "mati";
     if (hal === "pembuka") {
       if (!audio.paused) { jedaPembuka = true; henti(); }
+      if (!sedangDiminta) audio.volume = VOLUME;
       lepasPemicu();
       return;
     }
@@ -154,6 +185,7 @@
     var mau = laguHalaman();
     if (audio.getAttribute("src") !== mau) {
       if (!laguGame() && audio.currentTime > 0) catat();
+      sengajaJeda = true;
       audio.pause();
       audio.src = mau;
       if (mau === SUMBER) {
@@ -166,12 +198,41 @@
     if (audio.paused && boleh) { jedaPembuka = false; putar().catch(pasangPemicu); }
   }).observe(document.body, { attributes: true, attributeFilter: ["data-halaman"] });
 
-
-  audio.addEventListener("error", function () {
-    lepasPemicu();
+  /* Musik berhenti tanpa lewat tombol: HP masuk latar, panggilan masuk, atau suara lain mengambil alih.
+     Tombol ikut menunjukkan mati (sebelumnya tetap terlihat menyala padahal sunyi), lalu musik dicoba lagi
+     saat pengunjung kembali ke halaman atau menyentuh layar. Musik yang memang selesai atau dijeda kode ini tidak disentuh. */
+  audio.addEventListener("play", function () { sengajaJeda = false; });
+  audio.addEventListener("playing", function () { tampil(true); });
+  audio.addEventListener("pause", function () {
+    if (sengajaJeda) { sengajaJeda = false; return; }
+    hentiInterval(fade);
     tampil(false);
-    tombol.disabled = true;
-    tombol.setAttribute("aria-label", "Musik latar tidak bisa dimuat");
-    tombol.title = "Musik latar tidak bisa dimuat";
+    if (bolehMulai()) pasangPemicu();
   });
+  EventTarget.prototype.addEventListener.call(document, "visibilitychange", function () {
+    if (document.visibilityState === "visible" && !diPembuka()) cobaPutar();
+  });
+  EventTarget.prototype.addEventListener.call(window, "pageshow", function (e) {
+    if (e.persisted && !diPembuka()) cobaPutar();
+  });
+
+  /* Lagu gagal dimuat (misalnya sinyal HP putus sebentar). Dulu tombol langsung dimatikan untuk seterusnya.
+     Sekarang tombol tetap bisa diketuk, dan lagu dimuat ulang pada ketukan berikutnya atau saat diketuk. */
+  var gagalMuat = false, cobaUlang = 0;
+  function muatUlang() {
+    gagalMuat = false;
+    audio.src = laguHalaman();
+    audio.load();
+  }
+  audio.addEventListener("error", function () {
+    hentiInterval(fade);
+    tampil(false);
+    gagalMuat = true;
+    tombol.setAttribute("aria-label", "Musik latar belum bisa dimuat. Ketuk untuk mencoba lagi");
+    tombol.title = "Musik latar belum bisa dimuat. Ketuk untuk mencoba lagi";
+    /* satu kali coba otomatis setelah jeda singkat, lalu menunggu ketukan */
+    if (cobaUlang++ < 1 && bolehMulai()) aturTunda(function () { if (gagalMuat) putar().catch(pasangPemicu); }, 3000);
+    else if (bolehMulai()) pasangPemicu();
+  });
+  audio.addEventListener("canplay", function () { cobaUlang = 0; });
 })();

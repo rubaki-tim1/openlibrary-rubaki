@@ -503,3 +503,15 @@ html.tema-halus .hero__scene .lintasan { transition: transform 1.6s cubic-bezier
 .pengumuman-mini .pengumuman-isi__dalam { padding: 0 6px; }
 @media (prefers-reduced-motion: reduce) { .panel--pengumuman .event-mini__panah { transition: none; } }
 .pengumuman-mini.buka .pengumuman-isi { grid-template-rows: 1fr; opacity: 1; }
+
+/* ---------- Koleksi Buku Favorit: kartu pamit saat dihapus dari favorit (js/beranda.js) ---------- */
+.book--pamit { pointer-events: none; z-index: 1; }
+.hati-lepas {
+  position: fixed; z-index: 60; pointer-events: none;
+  width: 26px; height: 26px; color: #C9B39C;
+  filter: drop-shadow(0 2px 3px rgba(90, 60, 30, .25));
+}
+.hati-lepas svg { width: 100%; height: 100%; display: block; }
+[data-tema="gelap"] .hati-lepas { color: #8A7868; }
+.fav-kosong { padding: 10px 8px 6px; }
+.fav-kosong .ruba-status__img { height: 110px; }
