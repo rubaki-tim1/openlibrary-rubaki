@@ -274,6 +274,12 @@
 /* Ruba di kepala Arena diberi latar langit lembut supaya bulu krem dan putihnya tidak menyatu dengan latar terang */
 .arena-hero { background: linear-gradient(135deg, #CFE8FA 0%, #E3F2FB 55%, #EAF6E1 100%); }
 [data-tema="gelap"] .arena-hero { background: linear-gradient(135deg, #1D3550 0%, #213E52 55%, #24412F 100%); }
+/* level dan bintang tiap permainan (js/level.js) */
+.arena-k__level { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font: 700 .92rem var(--font-head); color: var(--ink-soft); }
+.arena-k__lv { white-space: nowrap; padding: 2px 10px; border-radius: 999px; background: var(--orange-soft); color: var(--orange-deep); }
+[data-tema="gelap"] .arena-k__lv { color: #FFC98F; }
+.arena-k__bin { display: inline-flex; align-items: center; gap: 3px; }
+.arena-k__bin svg { width: 16px; height: 16px; color: #E6A817; }
 
 /* Hiasan latar kepala Arena: ikon garis putih pudar yang menyebar di pojok kanan atas dan kanan bawah,
    gaya yang sama dengan simbol divisi di kartu Kontributor. Lapisannya ikut lengkung kepala (overflow hidden)

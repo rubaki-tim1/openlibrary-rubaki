@@ -93,6 +93,18 @@
     badan.append(el("h3", "arena-k__judul", item.judul), el("p", "arena-k__isi", item.ringkas));
     const skor = terbaik(item.id);
     if (skor) badan.append(el("p", "arena-k__terbaik", `Terbaikmu ${skor}`));
+    /* level dan bintang yang sudah dikumpulkan (js/level.js) */
+    if (window.RubaLevel && RubaMain.BERLEVEL && RubaMain.BERLEVEL.includes(item.id)) {
+      const lv = RubaLevel.levelTerbuka(item.id), bin = RubaLevel.totalBintang(item.id);
+      const p = el("p", "arena-k__level");
+      p.setAttribute("aria-label", `Level ${lv} terbuka, ${bin} dari ${RubaLevel.MAKS * 3} bintang`);
+      p.append(el("span", "arena-k__lv", `Level ${lv}`));
+      const b = el("span", "arena-k__bin");
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="currentColor"/></svg>';
+      b.append(document.createTextNode(`${bin}/${RubaLevel.MAKS * 3}`));
+      p.append(b);
+      badan.append(p);
+    }
     const kaki = el("div", "arena-k__kaki"); aksi.forEach((a) => kaki.append(a)); badan.append(kaki);
     li.append(gbr, badan);
     return li;
