@@ -420,7 +420,7 @@
 /* bayangan: tiga pilihan, dan bayangan separuh badan */
 .bayangan__pilihan--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 500px; }
 @media (max-width: 560px) { .bayangan__pilihan--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bayangan__pilihan--3 .bayangan__k img { height: 80px; } }
-.bayangan__siluet--separuh img { clip-path: inset(0 0 52% 0); }
+.bayangan__siluet--separuh img { clip-path: inset(0 0 40% 0); }
 .bayangan__siluet--separuh.terbuka img { clip-path: none; }
 /* Garis fokus di area permainan: oranye lembut, bukan garis tepi gelap. Elemen yang difokuskan
    lewat kode (tabindex -1, misalnya kisi labirin) tidak diberi garis sama sekali. */
