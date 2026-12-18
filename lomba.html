@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=31">
-  <link rel="stylesheet" href="css/lomba.css?v=2">
+  <link rel="stylesheet" href="css/lomba.css?v=3">
 </head>
 <body class="lomba" data-halaman="lomba">
 
@@ -82,8 +82,13 @@
 
   <!-- ===== LAYAR DEPAN (operator, proyektor) ===== -->
   <main class="ld" id="layarDepan" hidden>
-    <svg class="ld__latar" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="latarBukit"></svg>
-    <div class="ld__rubah" id="lapisRubah" aria-hidden="true"></div>
+    <!-- adegan gunung 16:9: latar, rubah pemain, dan satu label nama per batu -->
+    <div class="ld__adegan">
+      <svg class="ld__latar" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="latarBukit"></svg>
+      <div class="ld__rubah" id="lapisRubah" aria-hidden="true"></div>
+      <div class="ld__label" id="lapisLabel" aria-hidden="true"></div>
+    </div>
+    <ul class="ld__hadir" id="daftarHadir" aria-label="Pemain yang sudah masuk"></ul>
 
     <header class="ld__atas">
       <div class="ld__judul">
@@ -107,9 +112,10 @@
     </section>
 
     <aside class="ld__papan" id="panelPapan" hidden>
-      <h2>Terdepan</h2>
-      <ol id="papanAtas"></ol>
-      <p class="ld__sampai"><span id="jumlahSampai">0</span> sudah di puncak</p>
+      <h2>Papan peringkat</h2>
+      <p class="ld__sampai"><span id="jumlahSampai">0</span> dari <span id="jumlahSemua">0</span> sudah di puncak</p>
+      <ol class="ld__urut" id="papanAtas"></ol>
+      <p class="ld__sisa" id="papanSisa" hidden></p>
       <button type="button" class="btn btn--primary" id="tombolPodium">Tutup lomba &amp; podium</button>
     </aside>
 

@@ -9,6 +9,18 @@
    Pemain cuma bisa menulis dokumennya sendiri. Login tamu Firebase, tanpa layar login.
    ========================================================= */
 (function () {
+  /* Minggu papan peringkat, dihitung dengan jam perangkat (WIB untuk pemain di Indonesia):
+     minggu ISO, mulai Senin 00.00. kode() = "2651" untuk minggu ke-51 tahun 2026. */
+  window.MingguPapan = {
+    senin(t = new Date()) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; },
+    kode(t = new Date()) {
+      const k = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+      k.setDate(k.getDate() + 3 - ((k.getDay() + 6) % 7)); /* Kamis di minggu ini menentukan tahunnya */
+      const awal = new Date(k.getFullYear(), 0, 4);
+      const ke = 1 + Math.round(((k - awal) / 864e5 - 3 + ((awal.getDay() + 6) % 7)) / 7);
+      return String(k.getFullYear() % 100).padStart(2, "0") + String(ke).padStart(2, "0");
+    }
+  };
   const FIREBASE_JS = ["vendor/firebase/app-compat.js", "vendor/firebase/auth-compat.js", "vendor/firebase/firestore-compat.js"];
   const muatSkrip = (src) => new Promise((ok, gagal) => {
     if (document.querySelector(`script[data-fb="${src}"]`)) return ok();
@@ -52,17 +64,26 @@
   const kePemain = (d) => { const x = d.data(); return { uid: d.id, ...x, skor: x.poin || 0 }; };
   const isiPemain = (nama, warna) => ({ nama, warna, langkah: 0, total: 20, skor: 0, aksesori: [], poin: 0, benar: 0, nomor: -1, jawab: "", masuk: waktu() });
 
-  /* Papan peringkat main sendiri */
-  const kodePapan = (game) => ("PP" + game.replace(/[^a-z]/gi, "").toUpperCase()).slice(0, 12);
-  async function siapkanPapan(game) {
-    const r = ref(kodePapan(game));
+  /* Papan peringkat main sendiri: satu papan sepanjang masa (PP<GAME>) dan satu papan per minggu
+     (W<tahun><minggu><GAME>, misalnya W2651EJA). Papan mingguan otomatis mulai kosong tiap Senin,
+     tanpa perlu menghapus apa pun dan tanpa mengubah aturan Firestore. */
+  const hurufGame = (game) => game.replace(/[^a-z]/gi, "").toUpperCase();
+  const kodePapan = (game) => ("PP" + hurufGame(game)).slice(0, 12);
+  const kodeMinggu = (game) => ("W" + window.MingguPapan.kode() + hurufGame(game)).slice(0, 12);
+  async function siapkanPapan(kode, game) {
+    const r = ref(kode);
     const d = await r.get();
     if (!d.exists) { try { await r.set({ host: uid, status: "lobi", jenis: "papan", game, dibuat: waktu() }); } catch { /* sudah dibuat orang lain */ } }
     return r;
   }
+  /* skor dikirim ke papan sepanjang masa dan papan minggu ini; yang dikembalikan skor terbaik sepanjang masa */
   async function kirimSkor(game, nama, skor) {
     await siap();
-    const r = (await siapkanPapan(game)).collection("pemain").doc(uid);
+    const [semua] = await Promise.all([kirimKe(kodePapan(game), game, nama, skor), kirimKe(kodeMinggu(game), game, nama, skor).catch(() => skor)]);
+    return semua;
+  }
+  async function kirimKe(kode, game, nama, skor) {
+    const r = (await siapkanPapan(kode, game)).collection("pemain").doc(uid);
     const lama = await r.get();
     if (lama.exists) {
       const p = lama.data();
@@ -76,9 +97,9 @@
     await r.set({ ...isiPemain(nama, "oranye"), poin: skor });
     return skor;
   }
-  async function ambilPapan(game, n = 10) {
+  async function ambilPapan(game, n = 10, minggu = false) {
     await siap();
-    const q = await ref(kodePapan(game)).collection("pemain").orderBy("poin", "desc").limit(n).get();
+    const q = await ref(minggu ? kodeMinggu(game) : kodePapan(game)).collection("pemain").orderBy("poin", "desc").limit(n).get();
     return q.docs.map((d) => ({ uid: d.id, nama: d.data().nama, skor: d.data().poin || 0 }));
   }
 
@@ -181,8 +202,12 @@
       async jawab(k, nomor, jawab, tambah, benar) { const d = baca(k); const p = d.pemain[id]; Object.assign(p, { nomor, jawab: String(jawab), skor: p.skor + tambah, benar: p.benar + (benar ? 1 : 0) }); tulis(k, d); },
       async keluarkan(k, u) { const d = baca(k); d.sesi.diusir = [...(d.sesi.diusir || []), u]; delete d.pemain[u]; tulis(k, d); },
       async progres(k, langkah, total) { const d = baca(k); Object.assign(d.pemain[id], { langkah, total }); tulis(k, d); },
-      async kirimSkor(game, nama, skor) { const k = "papan:" + game; const p = JSON.parse(localStorage.getItem(k) || "{}"); const lama = p[id]; if (!lama || lama.skor < skor) p[id] = { nama, skor }; else p[id].nama = nama; localStorage.setItem(k, JSON.stringify(p)); return p[id].skor; },
-      async ambilPapan(game, n = 10) { const p = JSON.parse(localStorage.getItem("papan:" + game) || "{}"); return Object.entries(p).map(([u, v]) => ({ uid: u, ...v })).sort((a, b) => b.skor - a.skor).slice(0, n); },
+      async kirimSkor(game, nama, skor) {
+        const kirim = (k) => { const p = JSON.parse(localStorage.getItem(k) || "{}"); const lama = p[id]; if (!lama || lama.skor < skor) p[id] = { nama, skor }; else p[id].nama = nama; localStorage.setItem(k, JSON.stringify(p)); return p[id].skor; };
+        kirim("papan:" + kodeMinggu(game));
+        return kirim("papan:" + game);
+      },
+      async ambilPapan(game, n = 10, minggu = false) { const p = JSON.parse(localStorage.getItem("papan:" + (minggu ? kodeMinggu(game) : game)) || "{}"); return Object.entries(p).map(([u, v]) => ({ uid: u, ...v })).sort((a, b) => b.skor - a.skor).slice(0, n); },
       async tutup(k) { const d = baca(k); if (d) { d.sesi.status = "selesai"; tulis(k, d); } },
       async yangDibuka() { return Object.keys(localStorage).filter((x) => x.startsWith("kuis:")).map((x) => ({ kode: x.slice(5), jenis: "kuis", ...baca(x.slice(5)).sesi })).filter((x) => x.status !== "selesai"); }
     };
