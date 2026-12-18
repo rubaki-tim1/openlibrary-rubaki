@@ -308,18 +308,42 @@
   }
 
   /* =================== 4. LABIRIN =================== */
-  const UKURAN = [6, 8, 10];
+  /* Tiap level punya tiga putaran. Putaran pertama selalu tanpa musuh supaya anak belajar geraknya dulu.
+     tikus  : tikus usil yang jalan-jalan sendiri (patroli). Disenggol = nyawa berkurang, Ruba balik ke pintu.
+     kejar  : tikus usil yang pelan-pelan mendekati Ruba.
+     lentera: diambil Ruba, tikus takut cahaya beberapa detik dan lari ke sarangnya kalau tersenggol.
+     tempo  : ms per langkah tikus. Ruba tetap 190 ms per petak, jadi tikus selalu jauh lebih lambat. */
+  const LEVEL_LAB = [
+    null,
+    [{ n: 6 }, { n: 8, tikus: 1, lentera: 1 }, { n: 10, tikus: 1, kejar: 1, lentera: 1 }],
+    [{ n: 7 }, { n: 9, tikus: 2, lentera: 1 }, { n: 10, tikus: 1, kejar: 1, lentera: 1 }],
+    [{ n: 8 }, { n: 10, tikus: 2, kejar: 1, lentera: 1 }, { n: 11, tikus: 2, kejar: 1, lentera: 2 }],
+    [{ n: 8, tikus: 1 }, { n: 10, tikus: 2, kejar: 1, lentera: 1 }, { n: 12, tikus: 2, kejar: 2, lentera: 2 }],
+    [{ n: 9, tikus: 1, kejar: 1, lentera: 1 }, { n: 11, tikus: 2, kejar: 1, lentera: 1 }, { n: 12, tikus: 3, kejar: 2, lentera: 2 }]
+  ];
+  const TEMPO_TIKUS = [0, 640, 600, 560, 520, 480];
+  /* level dibaca dari js/level.js kalau sudah ada, kalau belum dari ?level= di alamat; default 1 */
+  function levelLabirin() {
+    let v = 0;
+    /* saat Main Bareng (tertanam di HP pemain) semua pemain dapat level 1 yang sama */
+    if (K.tertanam) return 1;
+    try { if (window.RubaLevel && typeof window.RubaLevel.level === "function") v = Number(window.RubaLevel.level("labirin")); } catch { v = 0; }
+    if (!v) v = Number(new URLSearchParams(location.search).get("level"));
+    return Math.min(LEVEL_LAB.length - 1, Math.max(1, Math.round(v) || 1));
+  }
   async function labirin() {
-    for (let r = 0; r < UKURAN.length; r++) {
-      bintang(r, UKURAN.length);
-      await satuLabirin(UKURAN[r]);
-      ruba.ucap("Sampai di rak buku! Yuk ke labirin berikutnya.", "senang");
+    const lv = levelLabirin(), putaran = LEVEL_LAB[lv];
+    for (let r = 0; r < putaran.length; r++) {
+      bintang(r, putaran.length);
+      const ok = await satuLabirin({ ...putaran[r], tempo: TEMPO_TIKUS[lv] });
+      if (!ok || K.habis) return;
+      ruba.ucap(r < putaran.length - 1 ? "Sampai di rak buku! Yuk ke labirin berikutnya." : "Sampai di rak buku!", "senang");
       await tunda(1200);
     }
-    bintang(UKURAN.length, UKURAN.length);
+    bintang(putaran.length, putaran.length);
     selesai("Ruba sampai di perpustakaan!", "Terima kasih sudah menunjukkan jalannya.");
   }
-  function buatLabirin(n) {
+  function buatLabirin(n, bolong = 0) {
     /* tiap sel menyimpan dinding atas, kanan, bawah, kiri. Dibuat dengan penelusuran mundur (DFS). */
     const sel = Array.from({ length: n * n }, () => ({ d: [1, 1, 1, 1], lewat: false }));
     const arah = [[0, -1, 0, 2], [1, 0, 1, 3], [0, 1, 2, 0], [-1, 0, 3, 1]];
@@ -331,13 +355,48 @@
       const [dx, dy, a, b] = pilihSatu(bisa), t = (y + dy) * n + x + dx;
       sel[c].d[a] = 0; sel[t].d[b] = 0; sel[t].lewat = true; tumpuk.push(t);
     }
+    /* Labirin DFS cuma punya satu jalan. Kalau ada tikus, beberapa dinding dalam dibuka supaya ada jalan
+       memutar untuk menghindar. Yang dibuka diutamakan ujung buntu, supaya anak tidak gampang terjepit. */
+    for (let k = 0, coba = 0; k < bolong && coba < bolong * 30; coba++) {
+      const c = Math.floor(Math.random() * n * n), x = c % n, y = Math.floor(c / n);
+      const buntu = sel[c].d.reduce((a, b) => a + b, 0) === 3;
+      if (!buntu && Math.random() < .6) continue;
+      const pilihan = [[1, 0, 1, 3], [0, 1, 2, 0], [-1, 0, 3, 1], [0, -1, 0, 2]].filter(([dx, dy, a]) => sel[c].d[a] && x + dx >= 0 && y + dy >= 0 && x + dx < n && y + dy < n);
+      if (!pilihan.length) continue;
+      const [dx, dy, a, b] = pilihSatu(pilihan);
+      sel[c].d[a] = 0; sel[(y + dy) * n + x + dx].d[b] = 0; k++;
+    }
     return sel;
   }
-  function satuLabirin(n) {
+  /* jarak langkah dari satu petak ke semua petak (BFS), dipakai tikus pengejar dan untuk menaruh tikus */
+  function jarakDari(sel, n, asal) {
+    const jarak = new Array(n * n).fill(Infinity); jarak[asal] = 0;
+    const antri = [asal];
+    while (antri.length) {
+      const c = antri.shift();
+      tetangga(sel, n, c).forEach((t) => { if (jarak[t] === Infinity) { jarak[t] = jarak[c] + 1; antri.push(t); } });
+    }
+    return jarak;
+  }
+  function tetangga(sel, n, c) {
+    const x = c % n, y = Math.floor(c / n), hasil = [];
+    if (!sel[c].d[0]) hasil.push(c - n);
+    if (!sel[c].d[1]) hasil.push(c + 1);
+    if (!sel[c].d[2]) hasil.push(c + n);
+    if (!sel[c].d[3]) hasil.push(c - 1);
+    return hasil.filter((t) => t >= 0 && t < n * n && (t % n === x || Math.floor(t / n) === y));
+  }
+  /* gambar tikus usil dan lentera: SVG sendiri berwarna lembut, tanpa garis tepi gelap, tanpa emoji baru */
+  const SVG_TIKUS = '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 40c-6 1-7 7-2 9" fill="none" stroke="#E8A3A8" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="38" rx="22" ry="15" fill="#A9A2B3"/><ellipse cx="32" cy="42" rx="14" ry="9" fill="#D9D3E0"/><circle cx="17" cy="17" r="10" fill="#A9A2B3"/><circle cx="17" cy="17" r="6" fill="#F4C4CB"/><circle cx="47" cy="17" r="10" fill="#A9A2B3"/><circle cx="47" cy="17" r="6" fill="#F4C4CB"/><ellipse cx="32" cy="28" rx="17" ry="14" fill="#BDB6C6"/><circle cx="25" cy="27" r="3.4" fill="#3B3346"/><circle cx="39" cy="27" r="3.4" fill="#3B3346"/><circle cx="26.2" cy="25.8" r="1.2" fill="#fff"/><circle cx="40.2" cy="25.8" r="1.2" fill="#fff"/><ellipse cx="32" cy="34" rx="3.2" ry="2.4" fill="#E58C9A"/><circle cx="21" cy="34" r="3" fill="#F4C4CB" opacity=".7"/><circle cx="43" cy="34" r="3" fill="#F4C4CB" opacity=".7"/></svg>';
+  const SVG_LENTERA = '<svg viewBox="0 0 48 64" aria-hidden="true"><circle cx="24" cy="38" r="22" fill="#FFE7A3" opacity=".55"/><path d="M17 12a7 7 0 0 1 14 0" fill="none" stroke="#C98B3B" stroke-width="3" stroke-linecap="round"/><rect x="14" y="14" width="20" height="6" rx="3" fill="#D9973F"/><rect x="15" y="20" width="18" height="28" rx="6" fill="#FFD66B"/><ellipse cx="24" cy="35" rx="5" ry="8" fill="#FFF4C9"/><rect x="13" y="47" width="22" height="6" rx="3" fill="#D9973F"/></svg>';
+  function satuLabirin(atur) {
+    const n = atur.n, jumlahTikus = (atur.tikus || 0) + (atur.kejar || 0);
     return new Promise((beres) => {
       papan.innerHTML = "";
-      ruba.ucap("Bantu aku ke rak buku! Pakai tombol panah atau usap layar.");
-      const sel = buatLabirin(n);
+      ruba.ucap(jumlahTikus
+        ? (atur.lentera ? "Ada tikus usil! Jangan sampai disenggol. Ambil lentera biar tikusnya takut." : "Ada tikus usil! Hindari dia, ya, lalu bawa aku ke rak buku.")
+        : "Bantu aku ke rak buku! Pakai tombol panah atau usap layar.");
+      const sel = buatLabirin(n, jumlahTikus ? Math.round(n * n * .07) : 0);
       const wadah = el("div", "lab");
       const kisi = el("div", "lab__kisi"); kisi.style.setProperty("--n", n);
       kisi.setAttribute("role", "application"); kisi.setAttribute("aria-label", "Labirin. Pakai tombol panah untuk menggerakkan Ruba ke rak buku.");
@@ -375,6 +434,100 @@
       };
       const taruh = () => { pion.style.setProperty("--x", pos % n); pion.style.setProperty("--y", Math.floor(pos / n)); };
       taruh();
+      /* ---------- tikus usil dan lentera ----------
+         Tikus jalan sendiri di lapisan yang sama dengan Ruba. Patroli: terus maju, belok acak di
+         persimpangan, balik arah hanya di jalan buntu. Pengejar: kebanyakan melangkah mendekati Ruba,
+         sesekali salah belok, dan selalu jauh lebih lambat dari Ruba. Tikus tidak masuk petak pintu,
+         petak rak, dan petak tepat di depan rak, jadi awal dan akhir selalu aman. Disenggol tikus: nyawa
+         berkurang, Ruba kaget sebentar di tempat, dan tikusnya lari pulang ke sarang (Ruba tidak
+         dikembalikan ke pintu supaya anak tidak putus asa di labirin besar). Setelah lentera diambil,
+         tikus lari menjauh dan yang tersenggol pulang ke sarang tanpa mengurangi nyawa. */
+      const TEMPO = atur.tempo || 600, TERANG = 6000;
+      const tikus = [], lentera = new Map();
+      let terangSampai = 0, kebalSampai = 0, putarTikus = null;
+      const aman = new Set([0, tujuan, ...tetangga(sel, n, tujuan)]);
+      const sekarang = () => Date.now();
+      if (jumlahTikus) {
+        const dariAwal = jarakDari(sel, n, 0), jauhMin = Math.max(4, Math.floor(n * .8));
+        const terpakai = new Set([0, tujuan, ...tetangga(sel, n, tujuan)]);
+        const ambilPetak = (syarat) => {
+          const c = acak([...Array(n * n).keys()].filter((i) => !terpakai.has(i) && syarat(i)))[0];
+          if (c == null) return null;
+          terpakai.add(c); tetangga(sel, n, c).forEach((t) => terpakai.add(t)); return c;
+        };
+        for (let i = 0; i < jumlahTikus; i++) {
+          const c = ambilPetak((x) => dariAwal[x] >= jauhMin);
+          if (c == null) break;
+          const e = el("span", "lab__musuh"), badan = el("span", "lab__musuh-badan");
+          badan.innerHTML = SVG_TIKUS; e.append(badan); e.style.setProperty("--lama", TEMPO + "ms");
+          const t = { pos: c, sarang: c, dari: -1, kejar: i >= (atur.tikus || 0), el: e, istirahat: sekarang() + 1600 };
+          e.style.setProperty("--x", c % n); e.style.setProperty("--y", Math.floor(c / n));
+          tikus.push(t); kisi.append(e);
+        }
+        for (let i = 0; i < (atur.lentera || 0); i++) {
+          const c = ambilPetak((x) => dariAwal[x] >= 2 && dariAwal[x] <= Math.max(5, n));
+          if (c == null) break;
+          const e = el("span", "lab__lentera"); e.innerHTML = SVG_LENTERA;
+          kisi.children[c].append(e); lentera.set(c, e);
+        }
+        if (tikus.length) kisi.setAttribute("aria-label", `Labirin dengan ${tikus.length} tikus usil. Pakai tombol panah untuk menggerakkan Ruba ke rak buku tanpa disenggol tikus.`);
+      }
+      const letakTikus = (t, loncat) => {
+        t.el.classList.toggle("kabur", !!loncat);
+        t.el.style.setProperty("--x", t.pos % n); t.el.style.setProperty("--y", Math.floor(t.pos / n));
+      };
+      const berhentiTikus = () => { clearInterval(putarTikus); putarTikus = null; };
+      /* Ruba disenggol tikus: kaget sebentar, lalu kembali ke pintu masuk */
+      const disenggol = (t) => {
+        if (sekarang() < kebalSampai || beresSudah || K.habis) return false;
+        const pulang = () => { t.pos = t.sarang; t.dari = -1; t.istirahat = sekarang() + 2500; letakTikus(t, true); };
+        if (sekarang() < terangSampai) { pulang(); return false; }
+        kebalSampai = sekarang() + 1500; antre.length = 0;
+        keliru();
+        if (K.habis) { beresSudah = true; berhentiTikus(); lepas(); beres(false); return true; }
+        ruba.ucap(pilihSatu(["Eh, tikus usil menyenggolku! Untung dia langsung lari.", "Kaget! Tikusnya iseng. Hati-hati, ya.", "Wah, kesenggol tikus! Coba lewat jalan lain."]), "sedih");
+        ulangAnimasi(lompat, "nabrak"); pion.classList.add("kaget");
+        setTimeout(pulang, 250);
+        setTimeout(() => { pion.classList.remove("kaget"); hadapkan("diam"); }, 450);
+        return true;
+      };
+      const cekSenggol = (dari) => {
+        const t = tikus.find((x) => x.pos === pos || (dari != null && x.pos === dari && x.dari === pos));
+        return t ? disenggol(t) : false;
+      };
+      const ambilLentera = () => {
+        const e = lentera.get(pos); if (!e) return;
+        lentera.delete(pos); e.classList.add("diambil"); setTimeout(() => e.remove(), 300);
+        terangSampai = sekarang() + TERANG; kisi.classList.add("terang");
+        tikus.forEach((t) => t.el.classList.add("takut"));
+        ruba.ucap("Lenteranya menyala! Tikus takut cahaya, ayo cepat ke rak.", "senang");
+        setTimeout(() => {
+          if (sekarang() < terangSampai - 50) return;
+          kisi.classList.remove("terang"); tikus.forEach((t) => t.el.classList.remove("takut"));
+        }, TERANG);
+      };
+      const langkahTikus = () => {
+        if (beresSudah || K.habis) { berhentiTikus(); return; }
+        const terang = sekarang() < terangSampai;
+        let jarakRuba = null;
+        tikus.forEach((t) => {
+          if (sekarang() < t.istirahat) return;
+          const bisa = tetangga(sel, n, t.pos).filter((c) => !aman.has(c) && !tikus.some((x) => x !== t && x.pos === c));
+          if (!bisa.length) return;
+          let ke;
+          if (terang || (t.kejar && Math.random() < .75)) {
+            jarakRuba = jarakRuba || jarakDari(sel, n, pos);
+            const urut = bisa.slice().sort((a, b) => (terang ? jarakRuba[b] - jarakRuba[a] : jarakRuba[a] - jarakRuba[b]));
+            ke = urut[0];
+          } else {
+            const maju = bisa.filter((c) => c !== t.dari);
+            ke = pilihSatu(maju.length ? maju : bisa);
+          }
+          t.dari = t.pos; t.pos = ke; letakTikus(t, false);
+          if (t.pos === pos) disenggol(t);
+        });
+      };
+      if (tikus.length) putarTikus = setInterval(langkahTikus, TEMPO);
       const ulangAnimasi = (node, kelas) => { node.classList.remove("melangkah", "nabrak", "sorak"); void node.offsetWidth; node.classList.add(kelas); };
       /* antrean langkah: tombol yang ditekan cepat atau ditahan tetap dijalankan satu per satu dengan
          irama yang sama, paling banyak dua langkah menunggu supaya Ruba tidak terus jalan setelah dilepas */
@@ -393,19 +546,22 @@
           setTimeout(() => { jalan = false; }, gerakPelan ? 0 : 200);
           return;
         }
+        const sebelum = pos;
         pos = (y + t[1]) * n + x + t[0];
         taruh(); sfx.langkah();
         if (t[0]) lompat.style.setProperty("--condong", t[0]);
         ulangAnimasi(lompat, "melangkah");
+        if (tikus.length && cekSenggol(sebelum)) { setTimeout(() => { jalan = false; }, 420); return; }
+        if (lentera.size) ambilLentera();
         if (pos === tujuan) {
-          beresSudah = true; lepas(); antre.length = 0;
-          setTimeout(() => { hadapkan("diam"); clearTimeout(diam); kisi.classList.add("sampai"); ulangAnimasi(lompat, "sorak"); beres(); }, LAMA);
+          beresSudah = true; lepas(); antre.length = 0; berhentiTikus();
+          setTimeout(() => { hadapkan("diam"); clearTimeout(diam); kisi.classList.add("sampai"); ulangAnimasi(lompat, "sorak"); beres(true); }, LAMA);
           return;
         }
         setTimeout(langkahBerikut, LAMA);
       };
       const gerak = (k) => {
-        if (beresSudah || !ARAH[k]) return;
+        if (beresSudah || K.habis || !ARAH[k] || pion.classList.contains("kaget")) return;
         if (antre.length < 2) antre.push(k);
         if (!jalan) langkahBerikut();
       };
@@ -437,7 +593,7 @@
       };
       dengarDokumen("keydown", tekan);
       kisi.addEventListener("pointerdown", mulaiUsap); kisi.addEventListener("pointerup", akhirUsap);
-      const lepas = () => document.removeEventListener("keydown", tekan);
+      function lepas() { document.removeEventListener("keydown", tekan); }
       wadah.append(kisi, tombol);
       papan.append(wadah);
       kisi.focus({ preventScroll: true });
