@@ -277,7 +277,7 @@
 
 /* rubah di kepala halaman bergoyang pelan, sama dengan rubah di Tentang dan Event */
 @media (prefers-reduced-motion: no-preference) {
-  .pg .pg-hero__fox { transform-origin: 50% 95%; animation: rs-diam 3.4s ease-in-out infinite; }
+  .pg .pg-hero__fox:not(.rubah-sapa) { transform-origin: 50% 95%; animation: rs-diam 3.4s ease-in-out infinite; }
 }
 
 /* ---------- Pengunjung yang mematikan animasi: semua gerak berhenti, fungsi tetap jalan ---------- */
