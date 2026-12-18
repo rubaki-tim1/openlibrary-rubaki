@@ -6,7 +6,7 @@
      kuis    { host, jenis: "kuis", paket, status: lobi|soal|hasil|selesai, nomor, mulai, dibuat }
      pemain  { nama, warna, skor, benar, nomor, jawab, masuk }
      papan   papan peringkat main sendiri, skor terbaik per orang
-   Pemain cuma bisa menulis dokumennya sendiri. Login tamu Firebase, tanpa layar login.
+   Pemain cuma bisa menulis dokumennya sendiri. Pemain login tamu tanpa layar login, host masuk dengan Google (js/akun.js).
    ========================================================= */
 (function () {
   /* Minggu papan peringkat, dihitung dengan jam perangkat (WIB untuk pemain di Indonesia):
@@ -21,33 +21,21 @@
       return String(k.getFullYear() % 100).padStart(2, "0") + String(ke).padStart(2, "0");
     }
   };
-  const FIREBASE_JS = ["vendor/firebase/app-compat.js", "vendor/firebase/auth-compat.js", "vendor/firebase/firestore-compat.js"];
-  const muatSkrip = (src) => new Promise((ok, gagal) => {
-    if (document.querySelector(`script[data-fb="${src}"]`)) return ok();
-    const s = document.createElement("script");
-    s.src = src; s.dataset.fb = src;
-    s.onload = ok;
-    s.onerror = () => gagal(new Error("Gagal memuat " + src));
-    document.head.append(s);
-  });
-
+  /* login (tamu untuk pemain, Google untuk host) diurus js/akun.js */
   let db = null, uid = null, siapJanji = null;
-  /* kuis.html?...&tamu=baru: setiap tab jadi pemain baru (login tamu tidak disimpan). Hanya untuk uji coba. */
-  const tamuBaru = new URLSearchParams(location.search).get("tamu") === "baru";
   function siap() {
     if (siapJanji) return siapJanji;
     siapJanji = (async () => {
-      for (const src of FIREBASE_JS) if (!window.firebase || !firebase.firestore) await muatSkrip(src);
-      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.RUBAKI_FIREBASE);
-      db = app.firestore();
-      if (tamuBaru) await app.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
-      const k = await app.auth().signInAnonymously();
-      uid = k.user.uid;
+      await window.RubakiAkun.siap();
+      db = firebase.app().firestore();
+      uid = window.RubakiAkun.uid;
       return uid;
     })();
     siapJanji.catch(() => { siapJanji = null; });
     return siapJanji;
   }
+  /* uid bisa berubah saat host masuk dengan Google atau keluar */
+  if (window.RubakiAkun) window.RubakiAkun.pantau(() => { if (uid) uid = window.RubakiAkun.uid; });
   /* Semua data menumpang di koleksi "sesi" milik lomba Puncak, supaya cukup memakai aturan Firestore
      yang sudah terpasang. Aturan itu hanya mengenal status lobi, main, selesai dan membatasi skor pemain
      sampai 200, jadi:

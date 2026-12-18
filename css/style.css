@@ -854,3 +854,45 @@ html { scrollbar-gutter: stable; }
 
 /* lencana jenjang di kanan kategori pada kartu buku (sama dengan contoh di Panduan) */
 .book__foot .chip--usia { flex: none; background: var(--paper); box-shadow: inset 0 0 0 2px var(--sand-line); color: var(--ink); font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+
+/* Saklar bikinan sendiri (dipakai Pengaturan lomba di Arena dan kotak masuk host). Input asli tetap ada, disembunyikan. */
+.saklar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px 6px 8px; border-radius: var(--r-sm);
+  cursor: pointer; font-weight: 600; transition: background .2s ease; }
+.saklar input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.saklar__jalur { position: relative; flex: none; width: 56px; height: 32px; border-radius: 999px; background: var(--sand-line);
+  box-shadow: inset 0 2px 4px rgba(59, 42, 26, .18); transition: background .3s ease; }
+.saklar__bulat { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 4px rgba(59, 42, 26, .3); display: grid; place-items: center;
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), width .2s ease; }
+/* centang kecil di bulatan, muncul saat saklar menyala */
+.saklar__bulat::after { content: ""; width: 9px; height: 5px; border: solid var(--orange-deep); border-width: 0 0 2.5px 2.5px;
+  transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1) .08s; }
+.saklar:active .saklar__bulat { width: 30px; }
+.saklar input:checked + .saklar__jalur { background: var(--orange-deep); }
+.saklar input:checked + .saklar__jalur .saklar__bulat { transform: translateX(24px); }
+.saklar:active input:checked + .saklar__jalur .saklar__bulat { transform: translateX(18px); }
+.saklar input:checked + .saklar__jalur .saklar__bulat::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+.saklar:has(input:focus-visible) .saklar__jalur { outline: 3px solid var(--focus); outline-offset: 2px; }
+[data-tema="gelap"] .saklar__bulat { background: #F5E8D8; }
+@media (hover: hover) { .saklar:hover { background: var(--sand); } }
+@media (prefers-reduced-motion: reduce) { .saklar__bulat, .saklar__bulat::after { transition: none; } }
+
+/* Kotak masuk host Main Bareng (js/akun.js): di Arena tertanam, di layar depan menutupi halaman */
+.masuk-host { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 560px; }
+.masuk-host__teks { margin: 0; color: var(--ink-soft); }
+.masuk-host__setuju { background: var(--sand); }
+.masuk-host__tombol.btn { gap: 10px; }
+.masuk-host__tombol svg { background: #fff; border-radius: 50%; padding: 2px; width: 24px; height: 24px; }
+.masuk-host__tombol:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; transform: none; }
+.masuk-host__err { margin: 0; min-height: 1.2em; color: #A3261B; font-weight: 700; }
+[data-tema="gelap"] .masuk-host__err { color: #FFB4A8; }
+.masuk-host__catatan { margin: 0; font-size: .88rem; color: var(--ink-soft); }
+.masuk-host-latar { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+  background: linear-gradient(#BFE3F7, #E8F5FD 60%, #CDEBB8); }
+[data-tema="gelap"] .masuk-host-latar { background: linear-gradient(#1B2A3C, #22344A 60%, #23331F); }
+.masuk-host--melayang { width: min(440px, 100%); align-items: center; text-align: center; background: var(--paper);
+  border-radius: var(--r-lg); padding: 26px 22px; box-shadow: 0 10px 30px rgba(73, 53, 31, .18); }
+.masuk-host--melayang .saklar { text-align: left; }
+.masuk-host--melayang .btn { width: 100%; justify-content: center; }
+.masuk-host__judul { margin: 0; font: 700 1.6rem var(--font-head); }
+.masuk-host__balik { font-weight: 600; color: var(--blue-deep); }

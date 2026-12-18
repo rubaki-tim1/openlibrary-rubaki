@@ -10,20 +10,10 @@
    Data di Firestore
      sesi/{kode}                 { host, status: lobi|main|selesai, buku, judul, mulai, dibuat }
      sesi/{kode}/pemain/{uid}    { nama, warna, aksesori, aksen, langkah, total, skor, selesai, masuk }
-   Tiap pemain hanya bisa menulis dokumennya sendiri (login tamu Firebase, tanpa layar login).
+   Tiap pemain hanya bisa menulis dokumennya sendiri (pemain login tamu, host masuk dengan Google lewat js/akun.js).
    ========================================================= */
 (function () {
   const SERVER = new URLSearchParams(location.search).get("server") === "lokal" ? "lokal" : "firestore";
-
-  const FIREBASE_JS = ["vendor/firebase/app-compat.js", "vendor/firebase/auth-compat.js", "vendor/firebase/firestore-compat.js"];
-
-  const muatSkrip = (src) => new Promise((ok, gagal) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = ok;
-    s.onerror = () => gagal(new Error("Gagal memuat " + src));
-    document.head.append(s);
-  });
 
   /* ---------- Firestore ---------- */
   function buatFirestore() {
@@ -32,15 +22,17 @@
     function siap() {
       if (siapJanji) return siapJanji;
       siapJanji = (async () => {
-        for (const src of FIREBASE_JS) await muatSkrip(src);
-        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.RUBAKI_FIREBASE);
-        db = app.firestore();
-        const kredensial = await app.auth().signInAnonymously();
-        uid = kredensial.user.uid;
+        await window.RubakiAkun.siap(); /* tamu untuk pemain, Google untuk host (js/akun.js) */
+        db = firebase.app().firestore();
+        uid = window.RubakiAkun.uid;
         return uid;
       })();
+      siapJanji.catch(() => { siapJanji = null; });
       return siapJanji;
     }
+
+    /* uid bisa berubah saat host masuk dengan Google atau keluar */
+    if (window.RubakiAkun) window.RubakiAkun.pantau(() => { if (uid) uid = window.RubakiAkun.uid; });
 
     const sesiRef = (kode) => db.collection("sesi").doc(kode);
     const waktu = () => firebase.firestore.FieldValue.serverTimestamp();

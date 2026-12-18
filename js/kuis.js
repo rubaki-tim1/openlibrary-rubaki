@@ -81,7 +81,8 @@
 
   const kodeLayar = (q.get("layar") || "").toUpperCase();
   const kodePemain = (q.get("kode") || "").toUpperCase();
-  if (kodeLayar) layarDepan(kodeLayar, q.get("paket") || "kuis-kilat", q.get("atur") || "");
+  /* layar depan hanya untuk host yang masuk dengan Google (js/akun.js); mode uji lokal tidak memakai server */
+  if (kodeLayar) (q.get("server") === "lokal" || !window.RubakiAkun ? Promise.resolve(true) : RubakiAkun.gerbang()).then(() => layarDepan(kodeLayar, q.get("paket") || "kuis-kilat", q.get("atur") || ""));
   else if (KODE_OK.test(kodePemain)) pemain(kodePemain);
   else pesan("Kode lomba tidak ada", "Buka lomba dari halaman Arena atau Event, ya.");
 

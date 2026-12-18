@@ -670,7 +670,8 @@
   };
 
   /* ============================== MULAI ============================== */
-  if (q.has("layar")) host((q.get("layar") || "").toUpperCase());
+  /* layar depan hanya untuk host yang masuk dengan Google (js/akun.js) */
+  if (q.has("layar")) (q.get("server") === "lokal" || !window.RubakiAkun ? Promise.resolve(true) : RubakiAkun.gerbang()).then(() => host((q.get("layar") || "").toUpperCase()));
   else if (q.get("kode")) pemain(q.get("kode").toUpperCase());
   else pesan("Kode lomba belum ada", "Pindai QR di layar depan untuk bergabung ke lomba.");
 })();
