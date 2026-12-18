@@ -2,19 +2,30 @@ rules_version = '2';
 // Aturan keamanan Firestore RUBAKI. Lomba Puncak, lomba kuis (kuis.html) dan papan peringkat main sendiri
 // semuanya memakai koleksi sesi (lihat js/kuis-server.js), jadi aturan ini sudah cukup untuk semuanya.
 // Tempel isi file ini di Firebase Console → Firestore Database → Rules → Publish.
+// Membuka lomba (kuis atau Puncak) hanya boleh dari akun Google (email terverifikasi), yaitu host dewasa
+// yang masuk lewat js/akun.js. Pemain dan papan peringkat tetap memakai login tamu.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function masuk() { return request.auth != null; }
+    // host dewasa: akun Google. Akun tamu tidak punya email, jadi tidak lolos.
+    function hostDewasa() { return masuk() && request.auth.token.get('email_verified', false) == true; }
 
     match /sesi/{kode} {
       allow read: if true;
+      // papan peringkat main sendiri (PP<GAME> dan W<minggu><GAME>) dibuat pemain mana saja;
+      // lomba lain hanya oleh host dewasa
       allow create: if masuk()
         && kode.size() >= 4 && kode.size() <= 12
         && request.resource.data.host == request.auth.uid
-        && request.resource.data.status == 'lobi';
+        && request.resource.data.status == 'lobi'
+        && (request.resource.data.get('jenis', '') == 'papan'
+              ? kode.matches('^(PP[A-Z]+|W[0-9]{4}[A-Z]+)$')
+              : hostDewasa());
+      // jenis tidak boleh diganti, supaya papan peringkat tidak bisa diubah jadi lomba
       allow update: if masuk() && resource.data.host == request.auth.uid
         && request.resource.data.host == resource.data.host
+        && request.resource.data.get('jenis', '') == resource.data.get('jenis', '')
         && request.resource.data.status in ['lobi', 'main', 'selesai'];
 
       match /pemain/{uid} {

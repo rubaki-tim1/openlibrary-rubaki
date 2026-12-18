@@ -8,7 +8,7 @@
        Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
        new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; frame-src https://rubaki-lomba.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>RUBAKI (Ruang Baca Kita) · Open Library Buku Cerita Anak Gratis</title>
   <meta name="description" content="RUBAKI (Ruang Baca Kita) adalah open library buku cerita anak berlisensi terbuka. Baca dongeng, cerita rakyat, dan buku sains gratis, tanpa iklan dan tanpa akun.">
@@ -21,20 +21,44 @@
   <meta property="og:title" content="RUBAKI (Ruang Baca Kita) · Open Library Buku Cerita Anak Gratis">
   <meta property="og:description" content="RUBAKI (Ruang Baca Kita) adalah open library buku cerita anak berlisensi terbuka. Baca dongeng, cerita rakyat, dan buku sains gratis, tanpa iklan dan tanpa akun.">
   <meta property="og:url" content="https://rubaki-tim1.github.io/openlibrary-rubaki/">
-  <meta property="og:image" content="https://rubaki-tim1.github.io/openlibrary-rubaki/img/og-rubaki.jpg">
+  <meta property="og:image" content="https://rubaki-tim1.github.io/openlibrary-rubaki/img/og-rubaki.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Ruba si rubah membaca buku di padang pertanian, dengan tulisan RUBAKI Ruang Baca Kita">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image:alt" content="Ruba si rubah membaca buku di padang pertanian, dengan tulisan RUBAKI Ruang Baca Kita">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "RUBAKI",
-    "alternateName": ["Ruang Baca Kita", "RUBAKI Open Library"],
-    "url": "https://rubaki-tim1.github.io/openlibrary-rubaki/",
-    "description": "Open library buku cerita anak berlisensi terbuka, gratis dibaca tanpa iklan dan tanpa akun.",
-    "inLanguage": "id",
-    "publisher": { "@type": "Organization", "name": "RUBAKI (Tim 1 IPII UIN Sunan Gunung Djati Bandung)", "logo": "https://rubaki-tim1.github.io/openlibrary-rubaki/img/maskot.png" }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://rubaki-tim1.github.io/openlibrary-rubaki/#website",
+        "name": "RUBAKI",
+        "alternateName": ["Ruang Baca Kita", "RUBAKI Open Library", "RUBAKI Ruang Baca Kita"],
+        "url": "https://rubaki-tim1.github.io/openlibrary-rubaki/",
+        "description": "RUBAKI (Ruang Baca Kita) adalah open library, yaitu perpustakaan digital terbuka berisi buku cerita anak berbahasa Indonesia yang bisa dibaca gratis tanpa iklan dan tanpa akun.",
+        "inLanguage": "id",
+        "publisher": { "@id": "https://rubaki-tim1.github.io/openlibrary-rubaki/#organisasi" },
+        "audience": { "@type": "EducationalAudience", "educationalRole": "student", "audienceType": "Anak usia dini sampai 13 tahun, orang tua, dan guru" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://rubaki-tim1.github.io/openlibrary-rubaki/#organisasi",
+        "name": "RUBAKI (Ruang Baca Kita)",
+        "alternateName": ["RUBAKI", "Ruang Baca Kita"],
+        "url": "https://rubaki-tim1.github.io/openlibrary-rubaki/",
+        "logo": "https://rubaki-tim1.github.io/openlibrary-rubaki/img/maskot.png",
+        "image": "https://rubaki-tim1.github.io/openlibrary-rubaki/img/og-rubaki.jpg?v=2",
+        "description": "Perpustakaan digital terbuka (open library) buku cerita anak berbahasa Indonesia, dibuat oleh Tim 1 mata kuliah Jaringan Komputer dan Desain Web, Program Studi Ilmu Perpustakaan dan Informasi Islam, UIN Sunan Gunung Djati Bandung.",
+        "foundingDate": "2026",
+        "areaServed": "ID",
+        "knowsAbout": ["buku cerita anak", "literasi anak", "perpustakaan digital", "open library", "jenjang baca"],
+        "parentOrganization": { "@type": "CollegeOrUniversity", "name": "UIN Sunan Gunung Djati Bandung" },
+        "sameAs": ["https://github.com/rubaki-tim1/openlibrary-rubaki"]
+      }
+    ]
   }
   </script>
   <meta name="color-scheme" content="light dark">

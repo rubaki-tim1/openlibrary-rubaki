@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Keamanan (CSP). Selain situs ini, halaman lomba boleh menghubungi Firebase (login tamu dan Firestore). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://rubaki-lomba.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex">
   <title>Lomba Kuis Ruba · RUBAKI</title>
@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="stylesheet" href="css/style.css?v=33">
   <link rel="stylesheet" href="css/lomba.css?v=1">
-  <link rel="stylesheet" href="css/permainan.css?v=10">
+  <link rel="stylesheet" href="css/permainan.css?v=12">
   <link rel="stylesheet" href="css/kuis.css?v=6">
 </head>
 <body class="lomba kuis">
@@ -106,11 +106,12 @@
   </main>
 
   <script src="js/firebase-config.js?v=1"></script>
-  <script src="js/kuis-server.js?v=6"></script>
+  <script src="js/akun.js?v=1"></script>
+  <script src="js/kuis-server.js?v=8"></script>
   <script src="js/rubah-lomba.js?v=2"></script>
   <script src="data/lomba-kuis.js?v=2"></script>
-  <script src="js/permainan.js?v=12"></script>
+  <script src="js/permainan.js?v=14"></script>
   <script src="vendor/qrcode.js"></script>
-  <script src="js/kuis.js?v=7"></script>
+  <script src="js/kuis.js?v=8"></script>
 </body>
 </html>

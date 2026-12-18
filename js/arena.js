@@ -30,7 +30,7 @@
     ingat: "Tombol menyala berurutan. Ingat dan ulangi, makin lama makin panjang.",
     rapikan: "Buku berantakan di meja. Masukkan ke rak dari nomor terkecil.",
     bayangan: "Ada bayangan Ruba. Tebak Ruba yang mana pemiliknya.",
-    misi: "Quest tiga tahap: cari buku hilang, antar ke rak, lalu hitung pengunjung."
+    misi: "Buku perpustakaan hilang! Ikuti jejaknya di taman, rapikan rak, lalu layani teman yang mau pinjam."
   };
   const KUIS = Object.entries(PAKET_KUIS).map(([id, p]) => ({ id, judul: p.judul, ikon: p.ikon, ringkas: p.ringkas, jenis: `Kuis · ${p.soal.length} soal` }));
   const GAME = Object.keys(IKON_GAME).map((id) => ({ id, judul: RubaMain.GAME[id].judul, ikon: `img/ruba/badan/${IKON_GAME[id]}-depan.png`, ringkas: RINGKAS_GAME[id], jenis: "Permainan" }));
@@ -93,6 +93,18 @@
     badan.append(el("h3", "arena-k__judul", item.judul), el("p", "arena-k__isi", item.ringkas));
     const skor = terbaik(item.id);
     if (skor) badan.append(el("p", "arena-k__terbaik", `Terbaikmu ${skor}`));
+    /* level dan bintang yang sudah dikumpulkan (js/level.js) */
+    if (window.RubaLevel && RubaMain.BERLEVEL && RubaMain.BERLEVEL.includes(item.id)) {
+      const lv = RubaLevel.levelTerbuka(item.id), bin = RubaLevel.totalBintang(item.id);
+      const p = el("p", "arena-k__level");
+      p.setAttribute("aria-label", `Level ${lv} terbuka, ${bin} dari ${RubaLevel.MAKS * 3} bintang`);
+      p.append(el("span", "arena-k__lv", `Level ${lv}`));
+      const b = el("span", "arena-k__bin");
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="currentColor"/></svg>';
+      b.append(document.createTextNode(`${bin}/${RubaLevel.MAKS * 3}`));
+      p.append(b);
+      badan.append(p);
+    }
     const kaki = el("div", "arena-k__kaki"); aksi.forEach((a) => kaki.append(a)); badan.append(kaki);
     li.append(gbr, badan);
     return li;
@@ -187,6 +199,25 @@
     if (!dipilih.length) return;
     const atur = aturTeks();
     pindahHalaman(`kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}${atur ? "&atur=" + atur : ""}`);
+  });
+
+  /* ---------- host: wajib masuk dengan Google (js/akun.js) ---------- */
+  const A = window.RubakiAkun;
+  function segarHost() {
+    if (!document.getElementById("hostMasuk")) return; /* sudah pindah halaman */
+    const ok = A.host();
+    $("#hostMasuk").hidden = ok;
+    $("#hostPilih").hidden = !ok; $("#hostPuncak").hidden = !ok; $("#hostAkun").hidden = !ok;
+    if (ok) $("#hostNama").textContent = A.nama();
+    else if (!$("#hostMasukIsi .masuk-host")) $("#hostMasukIsi").replaceChildren(A.kotakMasuk({ berhasil: segarHost }));
+    segarkan();
+  }
+  A.siap().then(() => { segarHost(); A.pantau(segarHost); })
+    .catch(() => { $("#hostMasukIsi").replaceChildren(el("p", "arena-blok__sub", "Belum tersambung ke internet. Cek koneksi, lalu muat ulang halaman ini.")); });
+  $("#hostKeluar").addEventListener("click", async () => {
+    $("#hostKeluar").disabled = true;
+    try { await A.keluar(); } catch { /* abaikan */ }
+    $("#hostKeluar").disabled = false;
   });
 
   /* ---------- tab ---------- */

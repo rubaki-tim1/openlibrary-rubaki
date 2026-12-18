@@ -8,7 +8,7 @@
        Semua skrip wajib berupa file .js di situs ini: skrip inline, onclick="...", eval dan
        new Function diblokir. Gaya juga wajib dari file .css; hanya atribut style="..." yang boleh.
        Kalau menambah layanan luar baru (font, API, video), tambahkan domainnya di sini. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://script.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://script.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://rubaki-lomba.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Membaca · RUBAKI</title>
   <meta name="description" content="Baca buku cerita anak di RUBAKI halaman demi halaman.">
@@ -280,7 +280,8 @@
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=8" defer></script>
   <script src="js/firebase-config.js?v=1" defer></script>
-  <script src="js/lomba-server.js?v=1" defer></script>
+  <script src="js/akun.js?v=1" defer></script>
+  <script src="js/lomba-server.js?v=3" defer></script>
   <script src="js/lomba-pemain.js?v=3" defer></script>
   <script src="js/selesai.js?v=3" defer></script>
   <script src="js/mode-parallax.js?v=2" defer></script>
