@@ -743,32 +743,37 @@
     pratinjau.append(img, ucap);
     const panel = el("div", "dandan__panel");
     const segar = () => R.gambar(pilih).then((s) => { img.src = s; }).catch(() => {});
-    function grup(judul, isi, aktif, klik, gaya) {
+    /* sebagian barang adalah hadiah Peta Petualangan (data/peta.js): terkunci saat main sendiri sampai wilayahnya tamat */
+    let punyaHadiah = []; try { punyaHadiah = JSON.parse(localStorage.getItem("rubaki:hadiah-dandan")) || []; } catch { /* kosong */ }
+    const terkunci = (jenis, k) => !K.tertanam && Array.isArray(window.HADIAH_DANDAN) && HADIAH_DANDAN.includes(jenis + ":" + k) && !punyaHadiah.includes(jenis + ":" + k);
+    function grup(judul, isi, aktif, klik, gaya, jenis) {
       const g = el("fieldset", "dandan__grup"); g.append(el("legend", "", judul));
       const baris = el("div", "dandan__opsi");
       Object.entries(isi).forEach(([k, v]) => {
         const b = el("button", "dandan__b" + (gaya ? " " + gaya : ""), typeof v === "string" ? v : ""); b.type = "button";
         if (typeof v !== "string") { b.style.background = v.contoh; b.setAttribute("aria-label", "Bulu " + v.nama); }
         b.setAttribute("aria-pressed", String(aktif(k)));
+        if (jenis && terkunci(jenis, k)) { b.disabled = true; b.classList.add("dandan__b--kunci"); b.setAttribute("aria-label", (typeof v === "string" ? v : "Bulu " + v.nama) + ", terkunci, hadiah Peta Petualangan"); }
         b.addEventListener("click", () => { klik(k); [...baris.children].forEach((x, i) => x.setAttribute("aria-pressed", String(aktif(Object.keys(isi)[i])))); segar(); });
         baris.append(b);
       });
       g.append(baris); return g;
     }
     panel.append(
-      grup("Baju", R.OUTFIT, (k) => pilih.outfit === k, (k) => { pilih.outfit = k; ucap.textContent = `Baju ${R.OUTFIT[k].toLowerCase()}! Aku suka.`; }),
-      grup("Warna bulu", R.WARNA, (k) => pilih.warna === k, (k) => { pilih.warna = k; ucap.textContent = `Bulu ${R.WARNA[k].nama.toLowerCase()}? Keren juga!`; }, "dandan__b--warna"),
+      grup("Baju", R.OUTFIT, (k) => pilih.outfit === k, (k) => { pilih.outfit = k; ucap.textContent = `Baju ${R.OUTFIT[k].toLowerCase()}! Aku suka.`; }, "", "outfit"),
+      grup("Warna bulu", R.WARNA, (k) => pilih.warna === k, (k) => { pilih.warna = k; ucap.textContent = `Bulu ${R.WARNA[k].nama.toLowerCase()}? Keren juga!`; }, "dandan__b--warna", "warna"),
       grup("Aksesori (boleh dua)", Object.fromEntries(Object.entries(R.AKSESORI)), (k) => pilih.aksesori.includes(k), (k) => {
         const i = pilih.aksesori.indexOf(k);
         if (i >= 0) pilih.aksesori.splice(i, 1); else { pilih.aksesori.push(k); if (pilih.aksesori.length > 2) pilih.aksesori.shift(); }
         ucap.textContent = pilih.aksesori.length ? "Pas sekali di kepalaku!" : "Tanpa aksesori juga manis.";
-      }),
+      }, "", "aksesori"),
       grup("Gaya berdiri", { depan: "Menghadap depan", serong: "Serong" }, (k) => pilih.tampak === k, (k) => { pilih.tampak = k; })
     );
     const aksi = el("div", "dandan__aksi");
     const acakB = el("button", "btn btn--soft", "Acak"); acakB.type = "button";
     acakB.addEventListener("click", () => {
-      pilih.outfit = pilihSatu(OUTFIT); pilih.warna = pilihSatu(WARNA); pilih.aksesori = acak(Object.keys(R.AKSESORI)).slice(0, Math.floor(Math.random() * 3));
+      const boleh = (jenis, daftar) => daftar.filter((k) => !terkunci(jenis, k));
+      pilih.outfit = pilihSatu(boleh("outfit", OUTFIT)); pilih.warna = pilihSatu(boleh("warna", WARNA)); pilih.aksesori = acak(boleh("aksesori", Object.keys(R.AKSESORI))).slice(0, Math.floor(Math.random() * 3));
       dandan.ulangPanel(); ucap.textContent = "Tada! Gaya kejutan!";
     });
     const simpanB = el("button", "btn btn--primary", "Simpan gambar"); simpanB.type = "button";
@@ -786,6 +791,11 @@
       aksi.append(kirimB);
     }
     panel.append(aksi);
+    if (panel.querySelector(".dandan__b--kunci")) {
+      const cat = el("p", "dandan__kunci-cat", "Barang yang pudar adalah hadiah. Buka dengan menamatkan wilayah di ");
+      const a = el("a", "", "Peta Petualangan"); a.href = "peta.html"; cat.append(a, document.createTextNode("."));
+      panel.append(cat);
+    }
     dandan.ulangPanel = () => {
       const grupList = panel.querySelectorAll(".dandan__grup");
       const kunciGrup = [Object.keys(R.OUTFIT), Object.keys(R.WARNA), Object.keys(R.AKSESORI), ["depan", "serong"]];
