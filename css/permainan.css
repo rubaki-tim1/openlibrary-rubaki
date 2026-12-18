@@ -349,3 +349,67 @@
 .bayangan__clue { display: flex; gap: 10px; align-items: baseline; max-width: 460px; margin: 0 auto 14px; padding: 10px 14px; border-radius: 14px; background: #FFF4E2; color: #5B3A12; font-weight: 600; }
 .bayangan__clue b { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--orange-deep, #C9620C); color: #fff; font: 700 .85rem var(--font-head); }
 [data-tema="gelap"] .bayangan__clue { background: #3A2A18; color: #FFE2BF; }
+
+/* ---------- Level 1-5 (js/level.js) ---------- */
+/* bar pilih level di bawah judul: angka level dan bintang terbaiknya, level terkunci bergembok */
+.game__level { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
+.game__level-judul { flex: none; font: 700 1rem var(--font-head); color: var(--ink-soft); }
+.game__lv { flex: 1 1 0; max-width: 76px; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 4px; border: 0; border-radius: 14px; background: var(--sand); color: var(--ink); font: 700 1.15rem/1 var(--font-head); cursor: pointer;
+  box-shadow: 0 3px 0 rgba(120, 72, 20, .14); transition: transform .12s ease, background-color .15s ease; touch-action: manipulation; }
+.game__lv:not(:disabled):hover { transform: translateY(-2px); }
+.game__lv:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(120, 72, 20, .14); }
+.game__lv[aria-pressed="true"] { background: var(--orange-deep); color: #fff; }
+.game__lv:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.game__lv.terkunci { cursor: not-allowed; opacity: .6; box-shadow: none; }
+.game__lv-bintang { display: flex; gap: 1px; color: var(--sand-line); }
+.game__lv-bintang span { display: flex; }
+.game__lv-bintang svg { width: 12px; height: 12px; }
+.game__lv-bintang .isi { color: #E6A817; }
+.game__lv[aria-pressed="true"] .game__lv-bintang { color: rgba(255, 255, 255, .4); }
+.game__lv[aria-pressed="true"] .game__lv-bintang .isi { color: #FFD34D; }
+.game__lv-gembok { display: flex; color: var(--ink-soft); }
+.game__lv-gembok svg { width: 13px; height: 13px; }
+@media (max-width: 420px) {
+  .game__level { gap: 5px; }
+  .game__level-judul { font-size: .9rem; }
+  .game__lv { min-height: 50px; font-size: 1.05rem; }
+  .game__lv-bintang svg { width: 10px; height: 10px; }
+}
+/* bintang hasil setelah level selesai */
+.game__hasil-level { margin: 12px 0 0; }
+.game__hasil-bintang { display: inline-flex; gap: 6px; color: var(--sand-line); }
+.game__hasil-bintang span { display: flex; }
+.game__hasil-bintang svg { width: 44px; height: 44px; }
+.game__hasil-bintang .isi { color: #E6A817; }
+@media (prefers-reduced-motion: no-preference) {
+  .game__hasil-bintang .isi { animation: bintang-muncul .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .game__hasil-bintang .isi:nth-child(2) { animation-delay: .18s; }
+  .game__hasil-bintang .isi:nth-child(3) { animation-delay: .36s; }
+}
+@keyframes bintang-muncul { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
+.game__hasil-pesan { margin: 4px 0 0; font: 700 1.05rem var(--font-head); color: var(--ink-soft); }
+@media (orientation: landscape) and (min-width: 760px) {
+  .game__selesai:has(#gamePapanSkor:not([hidden])) .game__hasil-level { text-align: left; }
+}
+
+/* eja level 4-5: tanpa gambar, cuma petunjuk dari Ruba */
+.eja__gambar--tebak { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--sand); color: var(--orange-deep); font: 700 3.4rem var(--font-head); }
+/* pasang: 8 dan 16 kartu tetap 4 kolom di HP supaya barisnya penuh */
+@media (max-width: 520px) { .pasang--8, .pasang--16 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } }
+/* pasang level 5: kartu judul buku */
+.pasang__depan--judul { display: grid; place-items: center; padding: 6px; background: #FFF4E2; color: #5B3A12; text-align: center;
+  font: 700 clamp(.72rem, 2.6vw, 1rem)/1.2 var(--font-head); overflow-wrap: anywhere; }
+[data-tema="gelap"] .pasang__depan--judul { background: #3A2A18; color: #FFE2BF; }
+/* tangkap: empat jalur */
+.tangkap--4::before { left: 25%; } .tangkap--4::after { left: 75%; }
+.tangkap--4 { background: linear-gradient(to right, transparent calc(50% - 1px), rgba(255, 255, 255, .7) calc(50% - 1px), rgba(255, 255, 255, .7) calc(50% + 1px), transparent calc(50% + 1px)) top / 100% 70% no-repeat,
+  linear-gradient(#CDEBFA, #EAF6FD 70%, #9BD27A 70%); }
+/* rapikan: label tiga angka (nomor panggil) */
+.rapikan__buku--panjang { font-size: .95rem; }
+.rapikan__buku--rak.rapikan__buku--panjang { width: 40px; font-size: .72rem; }
+/* bayangan: tiga pilihan, dan bayangan separuh badan */
+.bayangan__pilihan--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 500px; }
+@media (max-width: 560px) { .bayangan__pilihan--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bayangan__pilihan--3 .bayangan__k img { height: 80px; } }
+.bayangan__siluet--separuh img { clip-path: inset(0 0 52% 0); }
+.bayangan__siluet--separuh.terbuka img { clip-path: none; }
