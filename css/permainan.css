@@ -90,17 +90,55 @@
 /* ---------- labirin ---------- */
 .lab { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .lab__kisi {
-  --n: 6; display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  --n: 6; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
   width: min(520px, 92vw); aspect-ratio: 1; background: #EAF6E0; border: 0; box-shadow: 0 0 0 6px #C9E3B3; border-radius: 14px; touch-action: none;
 }
 .lab__kisi:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .lab__sel { border: 0 solid #A9743F; display: grid; place-items: center; position: relative; min-width: 0; }
-.lab__ruba { width: 84%; height: auto; transition: transform .1s; }
+.lab__kisi { position: relative; }
 .lab__rak { font-size: clamp(1rem, 5vw, 2rem); }
-.lab__ruba + .lab__rak, .lab__rak + .lab__ruba { position: absolute; }
-.lab__kisi.sampai { background: #DDF0D2; }
+.lab__kisi.sampai { background: #DDF0D2; transition: background-color .4s ease; }
+/* Ruba di lapisan sendiri: meluncur antar petak (lama 150ms, sama dengan LAMA di js/permainan.js) */
+.lab__pion {
+  position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n));
+  display: grid; place-items: center; pointer-events: none; z-index: 1;
+  transform: translate(calc(var(--x, 0) * 100%), calc(var(--y, 0) * 100%));
+  transition: transform .15s cubic-bezier(.33, .9, .4, 1);
+}
+.lab__lompat { width: 84%; display: block; --bx: 0; --by: 0; --condong: 0; }
+.lab__ruba { width: 100%; height: auto; max-height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
+/* tiap langkah: melompat kecil dan condong ke arah jalan, mendarat dengan sedikit gepeng */
+.lab__lompat.melangkah { animation: lab-langkah .15s ease-out; }
+@keyframes lab-langkah {
+  0%   { transform: translateY(0) rotate(0) scale(1, 1); }
+  45%  { transform: translateY(-16%) rotate(calc(var(--condong) * 7deg)) scale(.96, 1.05); }
+  80%  { transform: translateY(0) rotate(calc(var(--condong) * 3deg)) scale(1.05, .94); }
+  100% { transform: translateY(0) rotate(0) scale(1, 1); }
+}
+/* menabrak dinding: terdorong sedikit ke arah dinding, lalu memantul balik */
+.lab__lompat.nabrak { animation: lab-nabrak .22s ease-out; }
+@keyframes lab-nabrak {
+  0%   { transform: translate(0, 0); }
+  35%  { transform: translate(calc(var(--bx) * 14%), calc(var(--by) * 14%)) scale(calc(1 - (var(--bx) * var(--bx)) * .08), calc(1 - (var(--by) * var(--by)) * .08)); }
+  70%  { transform: translate(calc(var(--bx) * -4%), calc(var(--by) * -4%)); }
+  100% { transform: translate(0, 0); }
+}
+/* sampai di rak: lompat gembira dua kali */
+.lab__lompat.sorak { animation: lab-sorak .7s ease-in-out; }
+@keyframes lab-sorak {
+  0%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(-28%) scale(1.06); }
+  40% { transform: translateY(0) scale(1.06, .92); }
+  60% { transform: translateY(-18%) scale(1.04); }
+  80% { transform: translateY(0) scale(1.03, .96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab__pion { transition: none; }
+  .lab__lompat.melangkah, .lab__lompat.nabrak, .lab__lompat.sorak { animation: none; }
+}
 .lab__panah { display: grid; grid-template-columns: repeat(3, 56px); grid-template-areas: ". atas ." "kiri bawah kanan"; gap: 6px; }
-.lab__p { width: 56px; height: 56px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: 700 1.6rem var(--font-head); cursor: pointer; }
+.lab__p { width: 56px; height: 56px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: 700 1.6rem var(--font-head); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .08s ease, filter .08s ease; }
+.lab__p:active { transform: scale(.93); filter: brightness(.92); }
 .lab__p--atas { grid-area: atas; } .lab__p--kiri { grid-area: kiri; } .lab__p--bawah { grid-area: bawah; } .lab__p--kanan { grid-area: kanan; }
 
 /* ---------- pasangkan sampul ---------- */

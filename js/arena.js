@@ -13,6 +13,8 @@
   const $ = (s) => document.querySelector(s);
   const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
   const KODE_OK = /^[A-Z0-9]{4,12}$/;
+  /* pindah ke layar kuis/lomba: musik latar diredupkan dulu (js/musik.js), tidak putus mendadak */
+  const pindahHalaman = (alamat) => { if (window.RubakiMusik) window.RubakiMusik.redupLaluPindah(alamat); else location.href = alamat; };
   const terbaik = (id) => { try { return JSON.parse(localStorage.getItem("rubaki:terbaik-" + id)) || 0; } catch { return 0; } };
 
   /* gambar Ruba untuk kartu permainan mini */
@@ -184,7 +186,7 @@
   $("#bukaRangkaian").addEventListener("click", () => {
     if (!dipilih.length) return;
     const atur = aturTeks();
-    location.href = `kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}${atur ? "&atur=" + atur : ""}`;
+    pindahHalaman(`kuis.html?layar=${kodeBaru()}&paket=${dipilih.join(",")}${atur ? "&atur=" + atur : ""}`);
   });
 
   /* ---------- tab ---------- */
@@ -208,7 +210,7 @@
     $("#errKode").textContent = "";
     let ke = `lomba.html?kode=${kode}`;
     try { if (await window.KuisServer.ambil(kode)) ke = `kuis.html?kode=${kode}`; } catch { /* tanpa internet: coba halaman lomba */ }
-    location.href = ke;
+    pindahHalaman(ke);
   });
 
   /* lomba yang dibuka dari perangkat ini, diperbarui tiap 20 detik. Lomba host lain tidak ditampilkan,
