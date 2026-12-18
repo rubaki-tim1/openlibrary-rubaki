@@ -37,7 +37,7 @@
   <!-- potongan maskot terbesar dimuat lebih awal, supaya maskot cepat tampil utuh (js/rubah-hidup.js) -->
   <link rel="preload" as="image" href="img/rubah/dasar.png?v=16">
   <link rel="preload" as="image" href="img/rubah/sampul.png?v=16">
-  <link rel="stylesheet" href="css/arena.css?v=18">
+  <link rel="stylesheet" href="css/arena.css?v=19">
 </head>
 <body data-halaman="arena">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -128,6 +128,17 @@
     <section class="halaman" aria-labelledby="arena-title">
       <div class="wrap page">
         <div class="arena-hero">
+          <!-- Hiasan latar: ikon game, balok huruf/angka, dan tanda hitung, pudar di pojok kanan (seperti simbol divisi di kartu Kontributor) -->
+          <div class="arena-hias" aria-hidden="true">
+            <span class="arena-hias__i arena-hias__i--pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a4.5 4.5 0 0 1 4.4 3.6l1 5a2.6 2.6 0 0 1-4.5 2.3L15.5 15.5h-7l-2.4 2.4a2.6 2.6 0 0 1-4.5-2.3l1-5A4.5 4.5 0 0 1 7 7z"/><path d="M7.5 9.8v3.6M5.7 11.6h3.6"/><circle cx="16" cy="10.4" r=".5" fill="currentColor"/><circle cx="18" cy="12.4" r=".5" fill="currentColor"/><circle cx="14" cy="12.4" r=".5" fill="currentColor"/><circle cx="16" cy="14.2" r=".5" fill="currentColor"/></svg></span>
+            <span class="arena-hias__i arena-hias__i--a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13v13H3z"/><path d="M3 8l4-4h13v13l-4 4M16 8l4-4"/><text x="9.5" y="18.4" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">A</text></svg></span>
+            <span class="arena-hias__i arena-hias__i--tambah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span class="arena-hias__i arena-hias__i--kali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+            <span class="arena-hias__i arena-hias__i--tujuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13v13H3z"/><path d="M3 8l4-4h13v13l-4 4M16 8l4-4"/><text x="9.5" y="18.4" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">7</text></svg></span>
+            <span class="arena-hias__i arena-hias__i--bagi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg></span>
+            <span class="arena-hias__i arena-hias__i--kurang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></span>
+            <span class="arena-hias__i arena-hias__i--b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13v13H3z"/><path d="M3 8l4-4h13v13l-4 4M16 8l4-4"/><text x="9.5" y="18.4" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">B</text></svg></span>
+          </div>
           <button type="button" class="arena-hero__fox rubah-sapa" data-rubah="tunjuk" data-balon="atas" data-ucapan="Ayo main bareng aku!" data-suara="audio/rubah-arena.mp3" aria-label="Sapa Ruba"></button>
           <div class="arena-hero__teks">
             <h1 class="plank plank--lg" id="arena-title">Arena Ruba</h1>
@@ -281,16 +292,16 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/musik.js?v=13" defer></script>
+  <script src="js/musik.js?v=14" defer></script>
   <script src="data/buku.js?v=2" defer></script>
   <script src="js/main.js?v=8" defer></script>
-  <script src="js/navigasi.js?v=7" defer></script>
+  <script src="js/navigasi.js?v=8" defer></script>
   <script src="js/firebase-config.js" defer></script>
   <script src="js/kuis-server.js?v=6" defer></script>
   <script src="js/rubah-lomba.js?v=2" defer></script>
   <script src="data/lomba-kuis.js?v=2" defer></script>
   <script src="js/level.js?v=1" defer></script>
-  <script src="js/permainan.js?v=12" defer></script>
+  <script src="js/permainan.js?v=14" defer></script>
   <script src="js/ikon-arena.js?v=1" defer></script>
   <script src="js/arena.js?v=20" defer></script>
   <script src="js/rubah-hidup.js?v=18" defer></script>

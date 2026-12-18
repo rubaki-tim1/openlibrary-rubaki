@@ -298,3 +298,33 @@
 [data-tema="gelap"] .arena-k__lv { color: #FFC98F; }
 .arena-k__bin { display: inline-flex; align-items: center; gap: 3px; }
 .arena-k__bin svg { width: 16px; height: 16px; color: #E6A817; }
+
+/* Hiasan latar kepala Arena: ikon garis putih pudar yang menyebar di pojok kanan atas dan kanan bawah,
+   gaya yang sama dengan simbol divisi di kartu Kontributor. Lapisannya ikut lengkung kepala (overflow hidden)
+   tapi tidak memotong balon ucapan Ruba, karena balon ada di luar lapisan ini. */
+.arena-hero { position: relative; isolation: isolate; }
+.arena-hias { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; color: #fff; }
+.arena-hias__i { position: absolute; display: block; opacity: .95; }
+.arena-hias__i svg { width: 100%; height: 100%; display: block; }
+/* pojok kanan atas */
+.arena-hias__i--pad    { width: 120px; height: 120px; top: -22px; right: -12px; transform: rotate(-14deg); }
+.arena-hias__i--a      { width: 64px;  height: 64px;  top: 14px;  right: 150px; transform: rotate(9deg); }
+.arena-hias__i--tambah { width: 38px;  height: 38px;  top: 92px;  right: 108px; transform: rotate(12deg); }
+.arena-hias__i--kali   { width: 32px;  height: 32px;  top: 22px;  right: 236px; transform: rotate(-8deg); }
+/* pojok kanan bawah */
+.arena-hias__i--tujuh  { width: 92px;  height: 92px;  bottom: -18px; right: 20px; transform: rotate(-11deg); }
+.arena-hias__i--bagi   { width: 44px;  height: 44px;  bottom: 84px;  right: 18px; transform: rotate(10deg); }
+.arena-hias__i--kurang { width: 38px;  height: 38px;  bottom: 30px;  right: 138px; transform: rotate(-18deg); }
+.arena-hias__i--b      { width: 58px;  height: 58px;  bottom: 62px;  right: 196px; transform: rotate(14deg); }
+[data-tema="gelap"] .arena-hias { color: #CFE8FA; }
+[data-tema="gelap"] .arena-hias__i { opacity: .16; }
+@media (max-width: 599px) {
+  .arena-hias__i--pad    { width: 92px; height: 92px; top: -16px; right: -10px; }
+  .arena-hias__i--a      { width: 46px; height: 46px; top: 10px; right: 96px; }
+  .arena-hias__i--tambah { width: 28px; height: 28px; top: 82px; right: 62px; }
+  .arena-hias__i--kali   { display: none; }
+  .arena-hias__i--tujuh  { width: 70px; height: 70px; bottom: -14px; right: 8px; }
+  .arena-hias__i--bagi   { width: 32px; height: 32px; bottom: 66px; right: 10px; }
+  .arena-hias__i--kurang { width: 28px; height: 28px; bottom: 20px; right: 92px; }
+  .arena-hias__i--b      { display: none; }
+}

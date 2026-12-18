@@ -18,6 +18,22 @@
    Skor tiap permainan 100 sampai 1000, dihitung dari waktu dan jumlah salah (lihat hitungSkor).
    ========================================================= */
 (function () {
+  /* Halaman permainan sekarang juga dibuka lewat fetch (js/navigasi.js), supaya musik tidak putus saat
+     masuk dan keluar game. Timer, frame animasi, dan pendengar keyboard yang dibuat di tengah permainan
+     dicatat di sini, lalu dihentikan semua saat pengunjung pindah halaman (event rubaki:tinggalkan),
+     supaya game tidak terus berjalan di latar atau berbunyi di halaman lain. */
+  const timerGame = new Set(), ulangGame = new Set(), frameGame = new Set(), dengarGame = [];
+  const setTimeout = (f, ms) => { const id = window.setTimeout(() => { timerGame.delete(id); f(); }, ms); timerGame.add(id); return id; };
+  const setInterval = (f, ms) => { const id = window.setInterval(f, ms); ulangGame.add(id); return id; };
+  const requestAnimationFrame = (f) => { const id = window.requestAnimationFrame((t) => { frameGame.delete(id); f(t); }); frameGame.add(id); return id; };
+  const dengarDokumen = (jenis, fn) => { document.addEventListener(jenis, fn); dengarGame.push([jenis, fn]); };
+  document.addEventListener("rubaki:tinggalkan", () => {
+    timerGame.forEach((id) => window.clearTimeout(id)); timerGame.clear();
+    ulangGame.forEach((id) => window.clearInterval(id)); ulangGame.clear();
+    frameGame.forEach((id) => window.cancelAnimationFrame(id)); frameGame.clear();
+    dengarGame.splice(0).forEach(([j, fn]) => document.removeEventListener(j, fn));
+    K.papan = null; K.selesai = null; K.habis = true;
+  });
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
   const acak = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -389,7 +405,7 @@
       const wadah = el("div", "lab");
       const kisi = el("div", "lab__kisi"); kisi.style.setProperty("--n", n);
       kisi.setAttribute("role", "application"); kisi.setAttribute("aria-label", "Labirin. Pakai tombol panah untuk menggerakkan Ruba ke rak buku.");
-      kisi.tabIndex = 0;
+      kisi.tabIndex = -1; /* tombol panah didengar di seluruh halaman, jadi kisi tidak perlu garis fokus */
       sel.forEach((s) => {
         const c = el("div", "lab__sel");
         c.style.borderWidth = s.d.map((w) => (w ? "3px" : "0")).join(" ");
@@ -400,11 +416,27 @@
       /* Ruba berjalan di lapisan sendiri di atas kisi dan meluncur dari petak ke petak (transform),
          bukan dipindah ke petak berikutnya sekaligus. Tiap langkah: meluncur, melompat kecil, condong
          ke arah jalan. Menabrak dinding: terdorong sedikit ke dinding lalu memantul balik. */
-      const pion = el("span", "lab__pion"), lompat = el("span", "lab__lompat"), img = el("img", "lab__ruba");
-      img.alt = ""; img.src = "img/maskot-kecil.png"; img.draggable = false;
-      lompat.append(img); pion.append(lompat); kisi.append(pion);
-      let pos = 0;
-      const LAMA = gerakPelan ? 0 : 150; /* ms per petak; sama dengan transisi di css/permainan.css */
+      /* Ruba berdiri utuh (baju pustakawan, sama dengan Ruba di samping). Diam: menghadap depan.
+         Jalan ke kiri/kanan: tampak serong menghadap arah jalan. Ke atas/bawah: tetap menghadap arah
+         samping terakhir. Dua gambar dimuat sekaligus lalu ditukar lewat kelas, jadi tidak berkedip. */
+      const pion = el("span", "lab__pion"), lompat = el("span", "lab__lompat");
+      const sosok = {};
+      ["depan", "serong"].forEach((tampak) => {
+        const im = el("img", "lab__ruba lab__ruba--" + tampak);
+        im.alt = ""; im.draggable = false; im.src = `img/ruba/badan/pustakawan-${tampak}.png`;
+        R.gambar({ outfit: "pustakawan", warna: "oranye", tampak }).then((x) => { im.src = x; }).catch(() => {});
+        sosok[tampak] = im; lompat.append(im);
+      });
+      pion.append(lompat); kisi.append(pion);
+      let pos = 0, hadap = 1, diam = null;
+      const LAMA = gerakPelan ? 0 : 190; /* ms per petak; sama dengan transisi di css/permainan.css */
+      const hadapkan = (k) => {
+        clearTimeout(diam);
+        if (k === "kiri") hadap = -1; else if (k === "kanan") hadap = 1;
+        pion.style.setProperty("--hadap", hadap);
+        pion.classList.toggle("jalan", k !== "diam");
+        if (k !== "diam") diam = setTimeout(() => hadapkan("diam"), LAMA + 160);
+      };
       const taruh = () => { pion.style.setProperty("--x", pos % n); pion.style.setProperty("--y", Math.floor(pos / n)); };
       taruh();
       const ulangAnimasi = (node, kelas) => { node.classList.remove("melangkah", "nabrak", "sorak"); void node.offsetWidth; node.classList.add(kelas); };
@@ -417,6 +449,7 @@
         if (beresSudah || !antre.length) { jalan = false; return; }
         jalan = true;
         const k = antre.shift(), t = ARAH[k], x = pos % n, y = Math.floor(pos / n);
+        hadapkan(k);
         lompat.style.setProperty("--bx", t[0]); lompat.style.setProperty("--by", t[1]);
         if (sel[pos].d[t[2]]) {
           sfx.nabrak(); ulangAnimasi(lompat, "nabrak");
@@ -430,7 +463,7 @@
         ulangAnimasi(lompat, "melangkah");
         if (pos === tujuan) {
           beresSudah = true; lepas(); antre.length = 0;
-          setTimeout(() => { kisi.classList.add("sampai"); ulangAnimasi(lompat, "sorak"); beres(); }, LAMA);
+          setTimeout(() => { hadapkan("diam"); clearTimeout(diam); kisi.classList.add("sampai"); ulangAnimasi(lompat, "sorak"); beres(); }, LAMA);
           return;
         }
         setTimeout(langkahBerikut, LAMA);
@@ -466,7 +499,7 @@
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
         gerak(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "kanan" : "kiri") : (dy > 0 ? "bawah" : "atas"));
       };
-      document.addEventListener("keydown", tekan);
+      dengarDokumen("keydown", tekan);
       kisi.addEventListener("pointerdown", mulaiUsap); kisi.addEventListener("pointerup", akhirUsap);
       const lepas = () => document.removeEventListener("keydown", tekan);
       wadah.append(kisi, tombol);
@@ -733,7 +766,7 @@
       kiri.onclick = () => geser(-1); kanan.onclick = () => geser(1);
       arena.addEventListener("pointerdown", (e) => { const r = arena.getBoundingClientRect(); jalur = Math.max(0, Math.min(J - 1, Math.floor(((e.clientX - r.left) / r.width) * J))); taruh(); });
       const tombol = (e) => { if (e.key === "ArrowLeft") { geser(-1); e.preventDefault(); } if (e.key === "ArrowRight") { geser(1); e.preventDefault(); } };
-      document.addEventListener("keydown", tombol);
+      dengarDokumen("keydown", tombol);
       taruh(); bintang(0, 5);
       ruba.ucap(`Tangkap ${TARGET} buku! Hati-hati, jangan tangkap batu.`);
       const loop = (t) => {
@@ -744,7 +777,9 @@
         const laju = a.laju + dapat * a.naik; /* persen tinggi per detik, makin cepat */
         if (tunggu <= 0) {
           const batu = Math.random() < a.batu;
-          const b = el("span", "tangkap__benda", batu ? "🪨" : pilihSatu(BUKU));
+          const b = el("span", "tangkap__benda", batu ? null : pilihSatu(BUKU));
+          /* batu memakai gambar, bukan emoji 🪨 yang tampil sebagai kotak kosong di HP/Windows lama */
+          if (batu) { const im = el("img", "tangkap__batu"); im.src = "img/ruba/jalur/batu.png"; im.alt = ""; im.draggable = false; b.append(im); }
           b.dataset.batu = batu ? "1" : ""; const j = Math.floor(Math.random() * J);
           b.style.left = tengah(j);
           arena.append(b); benda.push({ b, j, y: -8, batu });
@@ -955,7 +990,7 @@
   function misiCari() {
     return new Promise((beres) => {
       papan.innerHTML = "";
-      const KOL = 4, BAR = 3, HIAS = ["🌳", "🌼", "🪨", "🌷", "🍄", "🌿"];
+      const KOL = 4, BAR = 3, HIAS = ["🌳", "🌼", "🌻", "🌷", "🍄", "🌿"]; /* tanpa 🪨: emoji baru itu jadi kotak kosong di HP/Windows lama */
       const target = Math.floor(Math.random() * KOL * BAR);
       papan.append(el("p", "misi__judul", "Misi 1 dari 3 · Cari buku yang hilang"));
       const kisi = el("div", "misi__taman");
