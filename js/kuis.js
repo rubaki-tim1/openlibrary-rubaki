@@ -81,7 +81,7 @@
 
   const kodeLayar = (q.get("layar") || "").toUpperCase();
   const kodePemain = (q.get("kode") || "").toUpperCase();
-  if (kodeLayar) (window.KunciHost ? KunciHost.minta() : Promise.resolve(true)).then(() => layarDepan(kodeLayar, q.get("paket") || "kuis-kilat", q.get("atur") || ""));
+  if (kodeLayar) layarDepan(kodeLayar, q.get("paket") || "kuis-kilat", q.get("atur") || "");
   else if (KODE_OK.test(kodePemain)) pemain(kodePemain);
   else pesan("Kode lomba tidak ada", "Buka lomba dari halaman Arena atau Event, ya.");
 
@@ -94,14 +94,14 @@
       return pesan("Belum tersambung", "Cek internet HP-mu, lalu muat ulang halaman ini.");
     }
     const sesi = await S.ambil(kode).catch(() => null);
-    if (!sesi) return pesan("Lomba belum dibuka", "Tunggu kakak panitia membuka lombanya, lalu coba lagi.");
+    if (!sesi) return pesan("Lomba belum dibuka", "Tunggu kakak pemandu membuka lombanya, lalu coba lagi.");
     const paket = rangkai(sesi.paket, sesi.atur);
     if (!paket) return pesan("Lomba tidak dikenal", "");
     if (sesi.status === "selesai") return pesan("Lomba sudah selesai", "Terima kasih sudah mampir!");
-    if ((sesi.diusir || []).includes(S.uid)) return pesan("Kamu dikeluarkan", "Kakak panitia mengeluarkanmu dari lomba ini.");
+    if ((sesi.diusir || []).includes(S.uid)) return pesan("Kamu dikeluarkan", "Kakak pemandu mengeluarkanmu dari lomba ini.");
     const aku = await S.aku(kode).catch(() => null);
     if (aku) return main(kode, paket, aku);
-    if (sesi.terkunci) return pesan("Lomba sudah dikunci", "Kakak panitia sudah menutup pendaftaran. Ikut lomba berikutnya, ya!");
+    if (sesi.terkunci) return pesan("Lomba sudah dikunci", "Kakak pemandu sudah menutup pendaftaran. Ikut lomba berikutnya, ya!");
     daftar(kode, paket);
   }
 
@@ -143,12 +143,12 @@
     let saya = aku, nomorKini = -2, mulaiLihat = 0, statusKini = "";
     S.pantauAku(kode, (d) => { saya = d; $("#pSkor").textContent = d.skor + " poin"; });
     const tunggu = (judul, teks) => { $("#pSoal").hidden = true; $("#pTunggu").hidden = false; $("#pTungguJudul").textContent = judul; $("#pTungguTeks").textContent = teks; };
-    tunggu("Kamu sudah masuk!", "Lihat layar depan. Soal muncul begitu kakak panitia memulai.");
+    tunggu("Kamu sudah masuk!", "Lihat layar depan. Soal muncul begitu kakak pemandu memulai.");
 
     S.pantau(kode, (s) => {
-      if ((s.diusir || []).includes(S.uid)) { statusKini = "keluar"; return pesan("Kamu dikeluarkan", "Kakak panitia mengeluarkanmu dari lomba ini."); }
+      if ((s.diusir || []).includes(S.uid)) { statusKini = "keluar"; return pesan("Kamu dikeluarkan", "Kakak pemandu mengeluarkanmu dari lomba ini."); }
       statusKini = s.status;
-      if (s.status === "lobi") return tunggu("Kamu sudah masuk!", "Lihat layar depan. Soal muncul begitu kakak panitia memulai.");
+      if (s.status === "lobi") return tunggu("Kamu sudah masuk!", "Lihat layar depan. Soal muncul begitu kakak pemandu memulai.");
       if (s.status === "selesai") return tunggu("Lomba selesai!", `Poinmu ${saya.skor}. Lihat layar depan untuk juaranya.`);
       const soal = paket.soal[s.nomor];
       if (!soal) return;
@@ -278,7 +278,7 @@
     let sesi = await S.ambil(kode).catch(() => null);
     if (!sesi) { await S.buka(kode, idPaket, aturTeks); sesi = await S.ambil(kode); }
     paket = rangkai(sesi.paket, sesi.atur) || paket; /* sesi lama dibuka ulang: pakai pengaturan yang tersimpan */
-    if (sesi.host !== S.uid) { $("#dPesan").textContent = `Kode ${kode} sudah dibuka dari perangkat lain. Pakai kode lain.`; $("#dMulai").hidden = true; return; }
+    if (sesi.host !== S.uid) { $("#dPesan").textContent = `Kode ${kode} sudah dipakai host lain. Buka lagi dari Arena supaya dapat kode baru.`; $("#dMulai").hidden = true; return; }
 
     const alamat = new URL("kuis.html?kode=" + kode, location.href).toString();
     $("#dAlamat").textContent = alamat.replace(/^https?:\/\//, "");

@@ -14,7 +14,7 @@
     const sesi = await ambilAsli(kode);
     if (sesi) return sesi;
     document.getElementById("judulPesan").textContent = "Lombanya belum dibuka";
-    document.getElementById("teksPesan").textContent = "Tunggu kakak panitia membuka lomba di layar depan ya. Halaman ini masuk sendiri, tidak perlu memindai ulang.";
+    document.getElementById("teksPesan").textContent = "Tunggu kakak pemandu membuka lomba di layar depan ya. Halaman ini masuk sendiri, tidak perlu memindai ulang.";
     return new Promise((ok) => {
       let beres = false;
       let henti = null;

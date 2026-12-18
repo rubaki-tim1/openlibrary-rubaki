@@ -3,8 +3,10 @@
    Halaman Arena Ruba, dua cara bermain:
    - Main Sendiri: semua permainan (7 kuis, Puncak, 6 permainan mini) dimainkan sendiri,
      skor terbaik masuk papan peringkat (permainan.html).
-   - Main Bareng di Event: host mencentang beberapa permainan jadi satu rangkaian lalu membuka
-     layar depan (kuis.html?layar=KODE&paket=id1,id2,...). Puncak punya layar depannya sendiri.
+   - Main Bareng: siapa saja (orang tua, guru, panitia) bisa jadi host tanpa PIN. Host mencentang
+     beberapa permainan jadi satu rangkaian lalu membuka layar depan (kuis.html?layar=KODE&paket=id1,id2,...).
+     Kode lomba dibuat acak dan perangkat yang membukanya tercatat sebagai host di Firestore.
+     Puncak punya layar depannya sendiri.
    arena.html?mode=bareng langsung membuka tab Main Bareng.
    ========================================================= */
 (function () {
@@ -151,7 +153,7 @@
   const kodeBaru = () => { const h = "ABCDEFGHJKMNPQRSTUVWXYZ"; return "RB" + h[Math.floor(Math.random() * h.length)] + String(Math.floor(100 + Math.random() * 900)); };
   /* pengaturan lomba dikemas pendek, misalnya n5.w15.a1.b12345, lalu disimpan di sesi oleh layar depan */
   const aturTeks = () => {
-    const v = (id) => +$("#" + id).value || 0;
+    const v = (nama) => +(document.querySelector(`input[name="${nama}"]:checked`) || {}).value || 0;
     const bagian = [];
     if (v("aturJumlah")) bagian.push("n" + v("aturJumlah"));
     if (v("aturWaktu")) bagian.push("w" + v("aturWaktu"));
@@ -161,6 +163,24 @@
     if (bagian.some((x) => x[0] === "a" || x[0] === "j")) bagian.push("b" + (1 + Math.floor(Math.random() * 2e9)));
     return bagian.join(".");
   };
+  /* pilihan pil di Pengaturan lomba: sorotan oranye meluncur ke pilihan yang diketuk.
+     Posisinya dihitung ulang saat ukuran berubah (panel baru terlihat, layar diputar, teks membungkus). */
+  document.querySelectorAll(".pil").forEach((pil) => {
+    const sorot = pil.querySelector(".pil__sorot");
+    const geser = () => {
+      const c = pil.querySelector("input:checked"); if (!c) return;
+      const o = c.parentElement;
+      sorot.style.width = o.offsetWidth + "px"; sorot.style.height = o.offsetHeight + "px";
+      sorot.style.transform = `translate(${o.offsetLeft}px, ${o.offsetTop}px)`;
+    };
+    pil.addEventListener("change", (e) => {
+      geser();
+      const o = e.target.parentElement; o.classList.remove("pil__opsi--pop"); void o.offsetWidth; o.classList.add("pil__opsi--pop");
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(geser).observe(pil);
+    geser();
+    requestAnimationFrame(() => pil.classList.add("pil--siap")); /* posisi awal tanpa animasi meluncur */
+  });
   $("#bukaRangkaian").addEventListener("click", () => {
     if (!dipilih.length) return;
     const atur = aturTeks();
@@ -191,7 +211,8 @@
     location.href = ke;
   });
 
-  /* lomba yang sedang dibuka, diperbarui tiap 20 detik */
+  /* lomba yang dibuka dari perangkat ini, diperbarui tiap 20 detik. Lomba host lain tidak ditampilkan,
+     supaya kelas atau keluarga lain tidak kedatangan pemain asing; pemain masuk lewat QR atau kode. */
   const judulSesi = (x) => {
     if (x.jenis === "puncak") return "Puncak Petualangan";
     const ids = String(x.paket || "").split(",");
@@ -199,7 +220,7 @@
   };
   async function segarkan() {
     let daftar = [];
-    try { daftar = await window.KuisServer.yangDibuka(); } catch { return; }
+    try { daftar = (await window.KuisServer.yangDibuka()).filter((x) => x.host && x.host === window.KuisServer.uid); } catch { return; }
     $("#blokBuka").hidden = daftar.length === 0;
     const ul = $("#daftarBuka"); ul.innerHTML = "";
     daftar.slice(0, 8).forEach((x) => {
@@ -207,56 +228,19 @@
       const teks = el("div");
       teks.append(el("b", "", judulSesi(x)), el("span", "", `Kode ${x.kode} · ${x.status === "lobi" ? "menunggu pemain" : "sedang berlangsung"}`));
       const aksi = el("div", "arena-buka__aksi");
-      aksi.append(tautan("Ikut", x.jenis === "puncak" ? `lomba.html?kode=${x.kode}` : `kuis.html?kode=${x.kode}`, "btn--primary"));
-      /* host dikenali dari perangkatnya: perangkat yang membuka layar depan tercatat sebagai host di sesi */
-      if (x.host && x.host === window.KuisServer.uid) {
-        teks.append(el("span", "arena-buka__host", "Kamu host lomba ini"));
-        const tutup = el("button", "btn btn--ghost arena-buka__tutup", "Tutup lomba"); tutup.type = "button";
-        tutup.addEventListener("click", async () => {
-          if (!confirm(`Tutup lomba ${x.kode}? Pemain tidak bisa ikut lagi dan lombanya hilang dari daftar ini.`)) return;
-          tutup.disabled = true; tutup.textContent = "Menutup…";
-          try { await window.KuisServer.tutup(x.kode); li.classList.add("is-tutup"); setTimeout(segarkan, 350); }
-          catch { tutup.disabled = false; tutup.textContent = "Tutup lomba"; alert("Belum bisa menutup. Cek internet, lalu coba lagi."); }
-        });
-        aksi.append(tutup);
-      }
+      aksi.append(tautan("Kembali ke layar depan", x.jenis === "puncak" ? `lomba.html?layar=${x.kode}` : `kuis.html?layar=${x.kode}&paket=${x.paket || ""}`, "btn--primary"));
+      const tutup = el("button", "btn btn--ghost arena-buka__tutup", "Tutup lomba"); tutup.type = "button";
+      tutup.addEventListener("click", async () => {
+        if (!confirm(`Tutup lomba ${x.kode}? Pemain tidak bisa ikut lagi dan lombanya hilang dari daftar ini.`)) return;
+        tutup.disabled = true; tutup.textContent = "Menutup…";
+        try { await window.KuisServer.tutup(x.kode); li.classList.add("is-tutup"); setTimeout(segarkan, 350); }
+        catch { tutup.disabled = false; tutup.textContent = "Tutup lomba"; alert("Belum bisa menutup. Cek internet, lalu coba lagi."); }
+      });
+      aksi.append(tutup);
       li.append(el("span", "arena-buka__titik"), teks, aksi);
       ul.append(li);
     });
   }
   segarkan();
   setInterval(() => { if (!document.hidden) segarkan(); }, 20000);
-})();
-
-/* ---------- Main Sendiri terkunci sampai event Peluncuran RUBAKI selesai; host (sudah isi PIN) tetap bisa mencoba ---------- */
-(function () {
-  const BUKA = new Date("2026-12-14T21:00:00+07:00");
-  const terkunci = () => Date.now() < BUKA.getTime() && !(window.KunciHost && KunciHost.sudah());
-  function terapkan() {
-    const kunci = terkunci();
-    document.getElementById("panelSendiri").classList.toggle("is-terkunci", kunci);
-    let info = document.getElementById("infoKunci");
-    if (kunci && !info) {
-      info = document.createElement("p"); info.id = "infoKunci"; info.className = "arena-kunci";
-      info.textContent = "Permainan dibuka setelah event malam ini, Senin 14 Desember pukul 21.00. Ikuti dulu lombanya di layar depan, ya!";
-      document.getElementById("daftarSendiri").before(info);
-    } else if (!kunci && info) info.remove();
-    document.querySelectorAll("#daftarSendiri a.btn").forEach((a) => {
-      if (kunci) { a.dataset.href = a.dataset.href || a.getAttribute("href"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
-      else if (a.dataset.href) { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); }
-    });
-  }
-  terapkan();
-
-  /* Main Bareng: tombol host, PIN, lalu pilihan permainan */
-  function bukaHost() {
-    document.getElementById("hostKunci").hidden = true;
-    document.getElementById("hostPilih").hidden = false;
-    document.getElementById("hostPuncak").hidden = false;
-    terapkan();
-  }
-  if (window.KunciHost && KunciHost.sudah()) bukaHost();
-  document.getElementById("masukHost").addEventListener("click", () => {
-    KunciHost.minta().then((boleh) => { if (boleh) bukaHost(); });
-  });
 })();

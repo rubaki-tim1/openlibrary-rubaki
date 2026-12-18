@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=31">
-  <link rel="stylesheet" href="css/arena.css?v=15">
+  <link rel="stylesheet" href="css/arena.css?v=17">
 </head>
 <body data-halaman="arena">
   <!-- Ikon dan maskot dipakai ulang lewat <use href="#..."> -->
@@ -128,11 +128,11 @@
           <button type="button" class="arena-hero__fox rubah-sapa" data-rubah="tunjuk" data-balon="atas" data-ucapan="Halo!" data-suara="audio/rubah-halo.mp3" aria-label="Sapa Ruba"></button>
           <div class="arena-hero__teks">
             <h1 class="plank plank--lg" id="arena-title">Arena Ruba</h1>
-            <p>Main sendiri kapan saja dan kejar papan peringkat, atau main bareng teman di layar besar saat event. Semua permainannya dari buku-buku di rak RUBAKI.</p>
+            <p>Main sendiri kapan saja dan kejar papan peringkat, atau main bareng teman di layar besar bersama orang tua atau guru. Semua permainannya dari buku-buku di rak RUBAKI.</p>
             <form class="arena-kode" id="formKode" novalidate>
               <label for="isiKode">Punya kode lomba dari layar depan?</label>
               <div class="arena-kode__baris">
-                <input id="isiKode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Contoh: RUBAKI26">
+                <input id="isiKode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Contoh: RBK482">
                 <button class="btn btn--primary" type="submit">Ikut</button>
               </div>
               <p class="arena-kode__err" id="errKode" role="alert"></p>
@@ -146,37 +146,72 @@
         </div>
 
         <section class="arena-panel" id="panelSendiri" role="tabpanel" aria-labelledby="tabSendiri">
-          <p class="arena-blok__sub">Main kapan saja dari HP atau laptop. Skor terbaikmu masuk papan peringkat tiap permainan, untuk seru-seruan saja. Hadiah hanya untuk juara Main Bareng di event.</p>
+          <p class="arena-blok__sub">Main kapan saja dari HP atau laptop. Skor terbaikmu masuk papan peringkat tiap permainan, untuk seru-seruan saja.</p>
           <ul class="arena-kartu arena-kartu--main" id="daftarSendiri"></ul>
         </section>
 
         <section class="arena-panel" id="panelBareng" role="tabpanel" aria-labelledby="tabBareng" hidden>
           <div class="arena-blok" id="blokBuka" hidden>
-            <h2 class="arena-blok__judul">Sedang dibuka sekarang</h2>
+            <h2 class="arena-blok__judul">Lomba yang kamu buka</h2>
             <ul class="arena-buka" id="daftarBuka"></ul>
           </div>
 
-          <div class="arena-blok arena-host arena-host--kunci" id="hostKunci">
-            <h2 class="arena-blok__judul">Jadi host di layar depan</h2>
-            <p class="arena-blok__sub">Khusus panitia, memerlukan PIN. Setelah PIN benar, kamu bisa memilih permainan untuk rangkaian lomba.</p>
-            <button class="btn btn--primary" type="button" id="masukHost"><svg aria-hidden="true"><use href="#i-star"/></svg>Masuk sebagai host</button>
+          <div class="arena-blok arena-host arena-host--cara" id="hostCara">
+            <h2 class="arena-blok__judul">Jadi host Main Bareng</h2>
+            <p class="arena-blok__sub">Siapa saja boleh jadi host: orang tua di rumah, guru di kelas, atau kakak pendamping di taman baca. Tidak perlu daftar akun dan tidak perlu PIN.</p>
+            <ol class="arena-cara">
+              <li><b>Buka halaman ini di laptop</b><span>Sambungkan ke proyektor atau TV kalau ada. Layar ini jadi layar depan.</span></li>
+              <li><b>Pilih permainan di bawah</b><span>Lalu tekan <i>Buka layar depan</i>. Kode lomba dan QR dibuat otomatis.</span></li>
+              <li><b>Anak-anak ikut dari HP</b><span>Pindai QR, atau buka Arena dan ketik kodenya. Kode lomba itulah "PIN" untuk pemain.</span></li>
+            </ol>
+            <p class="arena-cara__catatan">Perangkat yang membuka layar depan otomatis jadi host. Jangan tutup tab itu sampai lomba selesai.</p>
           </div>
 
-          <div class="arena-blok arena-host" id="hostPilih" hidden>
+          <div class="arena-blok arena-host" id="hostPilih">
             <h2 class="arena-blok__judul">Pilih permainan</h2>
-            <p class="arena-blok__sub">Pilih permainan untuk satu rangkaian, urutannya sesuai urutan kamu mencentang. Penonton ikut dari HP lewat QR atau kode, dan podium rangkaian inilah papan hadiahnya.</p>
+            <p class="arena-blok__sub">Pilih permainan untuk satu rangkaian, urutannya sesuai urutan kamu mencentang. Pemain ikut dari HP lewat QR atau kode, dan podium muncul di akhir rangkaian.</p>
             <button class="btn btn--ghost arena-pilih__semua" type="button" id="pilihSemua">Pilih semua</button>
             <ol class="arena-pilih" id="daftarPilih"></ol>
             <fieldset class="arena-atur">
               <legend>Pengaturan lomba</legend>
-              <label class="arena-atur__baris">Soal per kuis
-                <select id="aturJumlah"><option value="0">Semua soal</option><option value="3">3 soal</option><option value="5">5 soal</option><option value="8">8 soal</option><option value="10">10 soal</option></select></label>
-              <label class="arena-atur__baris">Waktu menjawab
-                <select id="aturWaktu"><option value="0">Bawaan (20 detik)</option><option value="10">10 detik</option><option value="15">15 detik</option><option value="30">30 detik</option><option value="45">45 detik</option><option value="60">60 detik</option></select></label>
-              <label class="arena-atur__baris">Waktu tiap permainan
-                <select id="aturGame"><option value="0">Bawaan</option><option value="60">1 menit</option><option value="90">1,5 menit</option><option value="120">2 menit</option><option value="180">3 menit</option></select></label>
-              <label class="arena-atur__cek"><input type="checkbox" id="aturAcak"> Acak urutan soal</label>
-              <label class="arena-atur__cek"><input type="checkbox" id="aturAcakJawab"> Acak urutan pilihan jawaban</label>
+              <fieldset class="arena-atur__grup">
+                <legend>Soal per kuis</legend>
+                <div class="pil">
+                  <span class="pil__sorot" aria-hidden="true"></span>
+                  <label class="pil__opsi"><input type="radio" name="aturJumlah" value="0" checked><span>Semua</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturJumlah" value="3"><span>3</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturJumlah" value="5"><span>5</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturJumlah" value="8"><span>8</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturJumlah" value="10"><span>10</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="arena-atur__grup">
+                <legend>Waktu menjawab</legend>
+                <div class="pil">
+                  <span class="pil__sorot" aria-hidden="true"></span>
+                  <label class="pil__opsi"><input type="radio" name="aturWaktu" value="10"><span>10 dtk</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturWaktu" value="15"><span>15 dtk</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturWaktu" value="0" checked><span>20 dtk</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturWaktu" value="30"><span>30 dtk</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturWaktu" value="45"><span>45 dtk</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturWaktu" value="60"><span>60 dtk</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="arena-atur__grup">
+                <legend>Waktu tiap permainan</legend>
+                <div class="pil">
+                  <span class="pil__sorot" aria-hidden="true"></span>
+                  <label class="pil__opsi"><input type="radio" name="aturGame" value="0" checked><span>Bawaan</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturGame" value="60"><span>1 mnt</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturGame" value="90"><span>1,5 mnt</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturGame" value="120"><span>2 mnt</span></label>
+                  <label class="pil__opsi"><input type="radio" name="aturGame" value="180"><span>3 mnt</span></label>
+                </div>
+              </fieldset>
+              <div class="arena-atur__saklar">
+                <label class="saklar"><input type="checkbox" id="aturAcak" role="switch"><span class="saklar__jalur" aria-hidden="true"><span class="saklar__bulat"></span></span><span class="saklar__teks">Acak urutan soal</span></label>
+                <label class="saklar"><input type="checkbox" id="aturAcakJawab" role="switch"><span class="saklar__jalur" aria-hidden="true"><span class="saklar__bulat"></span></span><span class="saklar__teks">Acak urutan pilihan jawaban</span></label>
+              </div>
             </fieldset>
             <div class="arena-host__kaki">
               <p class="arena-host__urut" id="urutanPilih" aria-live="polite">Belum ada permainan yang dipilih.</p>
@@ -184,7 +219,7 @@
             </div>
           </div>
 
-          <div class="arena-blok arena-host arena-host--puncak" id="hostPuncak" hidden>
+          <div class="arena-blok arena-host arena-host--puncak" id="hostPuncak">
             <h2 class="arena-blok__judul">Puncak Petualangan</h2>
             <p class="arena-blok__sub">Lomba baca bareng dengan mesinnya sendiri. Semua pemain membaca buku yang sama, Ruba mereka naik batu demi batu menuju puncak.</p>
             <a class="btn btn--ghost" href="lomba.html?layar=">Buka Puncak di layar depan</a>
@@ -252,9 +287,8 @@
   <script src="js/rubah-lomba.js?v=2" defer></script>
   <script src="data/lomba-kuis.js?v=2" defer></script>
   <script src="js/permainan.js?v=9" defer></script>
-  <script src="js/kunci-host.js?v=2" defer></script>
   <script src="js/ikon-arena.js?v=1" defer></script>
-  <script src="js/arena.js?v=16" defer></script>
+  <script src="js/arena.js?v=18" defer></script>
   <script src="js/rubah-hidup.js?v=17" defer></script>
   <script src="js/rubah.js?v=7" defer></script>
 </body>
