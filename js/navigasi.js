@@ -2,7 +2,7 @@
    Pindah halaman tanpa memuat ulang, supaya musik latar tidak terputus.
 
    Cara kerjanya
-   - Klik tautan ke halaman RUBAKI (kecuali halaman baca buku dan halaman permainan) diambil alih: halaman tujuan
+   - Klik tautan ke halaman RUBAKI (kecuali halaman baca buku dan layar Main Bareng kuis/lomba) diambil alih: halaman tujuan
      diambil dengan fetch, lalu hanya <main>, judul tab, CSS halaman, dan script halaman yang ditukar.
      Header, footer, dialog, dan musik tetap di tempatnya.
    - Script halaman dijalankan lagi dengan menyisipkan tag <script src> satu per satu, berurutan.
@@ -15,8 +15,10 @@
    - Kalau ada yang gagal, halaman dibuka dengan cara biasa (muat ulang).
    - Tombol kembali dan maju di browser tetap berfungsi. */
 (function () {
-  /* Halaman permainan (permainan.html, kuis.html, lomba.html) dan halaman baca (detail.html) tetap dibuka biasa. */
-  var HALAMAN = ["index.html", "koleksi.html", "event.html", "tentang.html", "pembuka.html", "arena.html", "lencana.html", "event-hbn.html"];
+  /* permainan.html ikut dibuka lewat fetch supaya musik tidak putus saat masuk dan keluar game, termasuk
+     saat tombol Kembali di HP ditekan. Layar Main Bareng (kuis.html, lomba.html) dan halaman baca (detail.html)
+     tetap dibuka biasa. */
+  var HALAMAN = ["index.html", "koleksi.html", "event.html", "tentang.html", "pembuka.html", "arena.html", "lencana.html", "event-hbn.html", "permainan.html"];
   /* script yang dimuat sekali dan dipakai bersama semua halaman, tidak ikut ditukar */
   var SCRIPT_BERSAMA = ["js/tema.js", "js/musik.js", "data/buku.js", "js/main.js", "js/navigasi.js"];
   var CSS_BERSAMA = ["css/style.css"];
@@ -69,6 +71,8 @@
 
   var milikHalaman = null;
   function bersihkanHalaman() {
+    /* kabar ke script halaman (misalnya permainan.js) supaya menghentikan timer yang dibuatnya sendiri */
+    try { document.dispatchEvent(new Event("rubaki:tinggalkan")); } catch (e) { /* abaikan */ }
     kembalikanBuku();
     /* navbar bening hanya untuk halaman yang punya banner di paling atas */
     var topbar = document.querySelector(".topbar");
