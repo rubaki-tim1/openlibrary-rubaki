@@ -154,11 +154,14 @@ function pilihNilai(i, fokus, awal) {
   if (awal) tulis(); else gantiTeks(balonNilai, tulis);
   if (fokus) punggung[i].focus();
 }
+/* tiap buku di rak berbunyi glockenspiel rekaman asli (VCSL), nadanya naik dari kiri ke kanan: G5, C6, G6, C7 */
+const NADA_RAK = [["bintang-1", 1], ["bintang-2", 1], ["bintang-3", 1], ["bintang-3", 1.335]];
+function bunyiRak(i) { const [n, laju] = NADA_RAK[i]; bunyiFile(`audio/sfx/${n}.mp3`, .55, laju); }
 punggung.forEach((b, i) => {
-  b.addEventListener("click", () => { if (b.getAttribute("aria-selected") !== "true") pilihNilai(i); });
+  b.addEventListener("click", () => { bunyiRak(i); if (b.getAttribute("aria-selected") !== "true") pilihNilai(i); });
   b.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); pilihNilai((i + 1) % 4, true); }
-    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); pilihNilai((i + 3) % 4, true); }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); bunyiRak((i + 1) % 4); pilihNilai((i + 1) % 4, true); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); bunyiRak((i + 3) % 4); pilihNilai((i + 3) % 4, true); }
   });
 });
 pilihNilai(0, false, true);
@@ -225,6 +228,18 @@ function bunyi(nama, kuat = 1) {
     s.buffer = buf; g.gain.value = vol * kuat;
     s.connect(g).connect(a.destination); s.start();
   }).catch(() => {});
+}
+
+/* putar file suara mana saja lewat Web Audio; laju > 1 menaikkan nada (dipakai rak nilai) */
+const bufferFile = {};
+function bunyiFile(jalur, kuat = 1, laju = 1) {
+  const a = audio(); if (!a) return;
+  if (!bufferFile[jalur]) bufferFile[jalur] = fetch(jalur).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, gagal) => a.decodeAudioData(b, ok, gagal)));
+  bufferFile[jalur].then((buf) => {
+    const s = a.createBufferSource(), g = a.createGain();
+    s.buffer = buf; s.playbackRate.value = laju; g.gain.value = vol * kuat;
+    s.connect(g).connect(a.destination); s.start();
+  }).catch(() => { delete bufferFile[jalur]; });
 }
 
 const SEMUA_EFEK = ["bintang-1", "bintang-2", "bintang-3", "not-1", "not-2", "not-3", "huruf-1", "huruf-2", "huruf-3", "hati-1", "hati-2", "hati-3", "daun-1", "daun-2", "daun-3", "hore", "balas", "muncul"];
@@ -574,6 +589,57 @@ $("#divisi").addEventListener("click", (e) => { const k = e.target.closest(".div
     if (buka) $$("details.terbuka", faq).forEach((x) => { if (x !== d) lipat(x, false); });
     lipat(d, buka);
   }));
+})();
+
+/* ---------- sambutan: bunyi "cring" lalu Ruba di atas menyapa "Haii!" (sekali per kunjungan) ----------
+   Browser sering menahan suara sebelum pengunjung menyentuh halaman. Kalau tertahan, sambutan diputar
+   pada ketukan atau tombol pertama, selama pengunjung masih di bagian atas halaman. */
+(function sambutan() {
+  const fox = $(".buka__fox"), KUNCI = "rubaki-sambut-kenalan";
+  if (!fox) return;
+  try { if (sessionStorage.getItem(KUNCI)) return; } catch (e) { /* mode privat: tetap menyapa */ }
+  const cring = new Audio("audio/sfx/muncul.mp3?v=2"), haii = new Audio("audio/rubah-haii.mp3?v=1");
+  cring.volume = 0.55; haii.volume = 0.9; cring.preload = haii.preload = "auto";
+  /* sebelum rekaman "Haii!" ada di repo, Ruba memakai rekaman "Halo!" yang sudah ada */
+  const garis = () => RubahHidup.garisWaktu(haii.src.includes("rubah-halo") ? "rubah-halo.mp3" : "rubah-haii.mp3");
+  let sudah = false, bicaraMulai = false;
+  function ucapHaii() {
+    if (!fox.isConnected) return;
+    bicaraMulai = true;
+    haii.muted = false; haii.currentTime = 0;
+    const p = haii.play(); if (p && p.catch) p.catch(() => {});
+    const kanvas = fox.querySelector(".rh-kanvas");
+    if (window.RubahHidup && kanvas) RubahHidup.bicara(kanvas, garis(), haii);
+  }
+  haii.addEventListener("error", () => {
+    if (haii.src.includes("rubah-halo")) return;
+    haii.src = "audio/rubah-halo.mp3?v=2";
+    if (bicaraMulai) ucapHaii();
+  });
+  function sapa() {
+    if (sudah) return;
+    sudah = true;
+    try { sessionStorage.setItem(KUNCI, "1"); } catch (e) {}
+    setTimeout(() => {
+      if (!fox.isConnected) return;
+      ucapHaii();
+      if (bolehGerak()) fox.animate([{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }, { transform: "translateY(0)" }], { duration: 420, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    }, 450);
+  }
+  function tunggu() {
+    const coba = () => {
+      document.removeEventListener("pointerdown", coba, true); document.removeEventListener("keydown", coba, true);
+      if (!fox.isConnected || sudah || scrollY > innerHeight) return;
+      const p = cring.play(); if (p && p.catch) p.catch(() => {});
+      /* iPhone hanya mengizinkan suara yang mulai di dalam ketukan, jadi "Haii!" dibuka dulu di sini lalu diputar sebentar lagi */
+      haii.muted = true;
+      const h = haii.play(); if (h && h.then) h.then(() => { if (!bicaraMulai) { haii.pause(); haii.currentTime = 0; } haii.muted = false; }).catch(() => { haii.muted = false; });
+      sapa();
+    };
+    document.addEventListener("pointerdown", coba, true); document.addEventListener("keydown", coba, true);
+  }
+  const p = cring.play();
+  if (p && p.then) p.then(sapa, tunggu); else sapa();
 })();
 
 /* ---------- mulai ---------- */
