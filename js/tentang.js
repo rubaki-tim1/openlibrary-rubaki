@@ -204,10 +204,13 @@ function audio() {
   if (ctx.state === "suspended") ctx.resume();
   return ctx;
 }
+/* bintang, hore, dan muncul di bab Maskot tetap memakai bunyi lama buatan RUBAKI (audio/sfx/kenalan/);
+   file dengan nama sama di audio/sfx/ sudah diganti rekaman alat musik khusus untuk permainan Arena */
+const EFEK_KENALAN = new Set(["bintang-1", "bintang-2", "bintang-3", "hore", "muncul"]);
 function muat(nama) {
   if (!buffer[nama]) {
     const a = audio(); if (!a) return Promise.reject();
-    buffer[nama] = fetch(`audio/sfx/${nama}.mp3`).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, gagal) => a.decodeAudioData(b, ok, gagal)));
+    buffer[nama] = fetch(`audio/sfx/${EFEK_KENALAN.has(nama) ? "kenalan/" : ""}${nama}.mp3?v=2`).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, gagal) => a.decodeAudioData(b, ok, gagal)));
   }
   return buffer[nama];
 }

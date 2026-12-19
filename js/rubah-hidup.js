@@ -265,9 +265,25 @@
       if (giliran !== kanvas._bicara) return;           // sudah diganti ucapan baru
       kini = kini || performance.now();
       var dt = Math.min(0.05, Math.max(0, (kini - lalu) / 1000)); lalu = kini;
-      var t = audio && !audio.paused && audio.currentTime > 0 ? audio.currentTime : (kini - awal) / 1000;
+      /* Kalau ada rekaman, jamnya diambil dari rekaman itu sendiri (audio.currentTime), bukan dari stopwatch.
+         Jadi saat sinyal lambat dan suara belum keluar atau tersendat, mulut ikut mingkem dan menunggu,
+         lalu bergerak lagi tepat bersama suaranya. Tanpa rekaman, garis waktu berjalan dengan jam biasa. */
+      var t = (kini - awal) / 1000, tunggu = false;
+      if (audio) {
+        var mulai = audio.currentTime > 0 || audio.ended;
+        tunggu = !mulai || (!audio.paused && !audio.ended && audio.readyState < 3);
+        t = audio.currentTime;
+      }
       var v = "M", buka = 1, habis;
-      if (anal) {
+      if (audio && !anal) {
+        /* suara gagal dimuat, diblokir browser (berhenti sebelum mulai), atau tidak pernah mulai dalam 15 detik: berhenti bicara */
+        var dt0 = (kini - awal) / 1000, belum = audio.currentTime === 0 && !audio.ended;
+        var gagal = !!audio.error || (belum && audio.paused && dt0 > 0.5) || (belum && dt0 > 15);
+        if (!tunggu) { for (var g = 0; g < garis.length; g++) { if (t >= garis[g][0]) v = garis[g][1]; } }
+        habis = gagal || audio.ended || (audio.paused && audio.currentTime > 0) || v === null
+          || (audio.duration && t > audio.duration + 0.3);
+        if (v === null) v = "M";
+      } else if (anal) {
         /* dibaca langsung dari suara; vokal baru dipakai setelah muncul dua frame berturut-turut supaya tidak bergetar */
         var s = audio.paused || audio.ended ? { keras: 0, v: "M" } : bacaSuara(anal);
         if (s.v === vLalu) kembar++; else { kembar = 0; vLalu = s.v; }

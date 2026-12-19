@@ -18,3 +18,8 @@ Tiap file dipotong, dijadikan mono, dan disamakan kerasnya. Tidak ada nada buata
 | muncul.mp3 | pemain baru masuk (layar Puncak) | Bell Tree `BellTree_Stroke_1` |
 
 File lain di folder ini (balas, daun, hati, huruf, not) dipakai halaman Tentang dan belum diganti.
+
+## Bab Maskot (halaman Kenalan)
+
+Folder `kenalan/` berisi versi lama `bintang-1..3`, `hore`, dan `muncul` (bunyi lembut buatan RUBAKI, sebelum diganti rekaman VCSL).
+Bab Maskot di halaman Kenalan (`js/tentang.js`) tetap memakai versi lama ini; permainan Arena memakai rekaman VCSL di atas.
