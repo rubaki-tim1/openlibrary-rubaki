@@ -8,7 +8,7 @@ var PENGUMUMAN = [
     judul: "Peluncuran RUBAKI!",
     tanggal: "2026-12-15",
     ringkas: "Ikut lomba Puncak Petualangan bareng teman-teman lewat menu Event.",
-    isi: "RUBAKI resmi dibuka hari ini. Rayakan dengan lomba membaca Puncak Petualangan. Setiap halaman yang kamu baca membuat Ruba-mu naik satu batu menuju puncak.\n\nTekan Ikut lomba, lalu tunggu aba-aba dari kakak panitia.",
+    isi: "RUBAKI resmi dibuka pada 15 Desember 2026. Rayakan dengan lomba membaca Puncak Petualangan. Setiap halaman yang kamu baca membuat Ruba-mu naik satu batu menuju puncak.\n\nTekan Ikut lomba, lalu tunggu aba-aba dari kakak panitia.",
     tautan: "event.html",
     tombol: "Buka Event"
   },

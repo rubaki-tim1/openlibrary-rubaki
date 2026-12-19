@@ -538,6 +538,13 @@ document.addEventListener("DOMContentLoaded", function () {
      Kartu tetap bisa diketuk untuk membuka isi lengkapnya. */
   var BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   var JENIS = { event: "Hari ini", baru: "Baru", segera: "Segera hadir" };
+  /* Label "Hari ini" hanya dipakai pada tanggal event itu sendiri; setelah lewat, labelnya jadi "Event". */
+  var kini = new Date();
+  var hariIni = kini.getFullYear() + "-" + String(kini.getMonth() + 1).padStart(2, "0") + "-" + String(kini.getDate()).padStart(2, "0");
+  function labelJenis(p) {
+    if (p.jenis === "event" && p.tanggal && p.tanggal !== hariIni) return "Event";
+    return JENIS[p.jenis];
+  }
   var daftarP = el("ol", "event-mini-list");
   daftarP.setAttribute("aria-label", "Pengumuman terbaru");
   data.forEach(function (p, i) {
@@ -555,7 +562,7 @@ document.addEventListener("DOMContentLoaded", function () {
     else { tgl.appendChild(el("b", "", "!")); }
 
     var teks = el("span", "event-mini__teks");
-    if (p.jenis && JENIS[p.jenis]) teks.appendChild(el("span", "event-mini__label pengumuman-label--" + p.jenis, JENIS[p.jenis]));
+    if (p.jenis && JENIS[p.jenis]) teks.appendChild(el("span", "event-mini__label pengumuman-label--" + p.jenis, labelJenis(p)));
     teks.appendChild(el("span", "event-mini__nama", p.judul));
     if (p.ringkas) teks.appendChild(el("span", "event-mini__ringkas", p.ringkas));
     var fmt = formatTanggal(p.tanggal);
